@@ -5,39 +5,39 @@ function helpCode() {
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
-exports.register = async (req, res, next) => {
+exports.register = async (req, res) => {
   try {
     const id = await authService.registerUser(req.body);
     return res.status(201).json({
       ok: true,
       id,
-      message: "Usuario creado correctamente. Ya puede iniciar sesión con su email"
+      message: "Usuario creado correctamente. Ya puede iniciar sesión con su email",
     });
   } catch (err) {
-    const status = err.status || 500;
-    
+    const status = err.status || err.statusCode || 500;
+
     if (err.code === "DUPLICATE_INSTITUTION_USER" || err.code === "DUPLICATE_USER") {
       const code = helpCode();
       return res.status(409).json({
         ok: false,
         error: err.message,
         helpCode: code,
-        message: `${err.message}. Número de ayuda: ${code}`
+        message: `${err.message}. Número de ayuda: ${code}`,
       });
     }
 
-    return res.status(status).json({ 
-      ok: false, 
-      error: err.message || "Error al registrar usuario", 
-      details: err.message 
+    const isProd = process.env.NODE_ENV === "production";
+    return res.status(status).json({
+      ok: false,
+      error: status < 500 || !isProd ? err.message || "Error al registrar usuario" : "Error al registrar usuario",
     });
   }
 };
 
-exports.login = async (req, res, next) => {
+exports.login = async (req, res) => {
   try {
     const { user, institucionInfo } = await authService.loginUser(req.body);
-    
+
     const token = jwt.sign(
       {
         sub: user.id_usuario,
@@ -47,9 +47,9 @@ exports.login = async (req, res, next) => {
         dni: user.dni,
         role: user.role,
         nivel_educativo: user.nivel_educativo || null,
-        director_area_id: user.director_area_id || null
+        director_area_id: user.director_area_id || null,
       },
-      process.env.JWT_SECRET || "dev-secret",
+      process.env.JWT_SECRET,
       { expiresIn: "8h" }
     );
 
@@ -66,15 +66,14 @@ exports.login = async (req, res, next) => {
         role: user.role,
         institucion: institucionInfo,
         nivel_educativo: user.nivel_educativo || null,
-        director_area_id: user.director_area_id || null
-      }
+        director_area_id: user.director_area_id || null,
+      },
     });
   } catch (err) {
-    const status = err.status || 500;
-    // Don't leak technical details on login, just the exact error message we crafted
-    return res.status(status).json({ 
-      error: err.message || "Error en login",
-      code: err.code || "INTERNAL_ERROR"
+    const status = err.status || err.statusCode || 500;
+    return res.status(status).json({
+      error: status < 500 ? err.message || "Error en login" : "Error en login",
+      code: err.code || "INTERNAL_ERROR",
     });
   }
 };

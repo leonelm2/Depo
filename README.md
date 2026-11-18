@@ -1,227 +1,99 @@
-# Depo Stock
+# Depo Stock — Ministerio de Educación (Gobierno de San Juan)
 
-Aplicacion web para gestion de stock, pedidos y distribucion para instituciones educativas.
+Aplicación web integral para la gestión de stock de depósitos, pedidos institucionales anuales y de refuerzo, supervisión por niveles y zonas, licitaciones/compras y distribución logística a establecimientos educativos.
 
-Hoy el proyecto ya no es una base "simple" de stock: incluye autenticacion JWT, roles y permisos, pedidos anuales y de refuerzo, supervision por niveles, compras, recepcion de licitaciones, depositos, distribucion y modulos operativos por rol.
+## Stack Tecnológico
 
-## Stack real
+- **Backend**: Node.js + Express (Arquitectura en capas: `routes` → `controllers` → `services` → `db.pg.js`)
+- **Base de Datos**: PostgreSQL (Pool nativo `pg` con soporte de transacciones atómicas y migraciones versionadas)
+- **Frontend**: React 18 + Vite (Componentes modulares y hooks personalizados)
+- **Documentación API**: OpenAPI 3.0 (`/api/openapi.json`) + Visor interactivo **Scalar** (`/api/docs`)
 
-- Backend: Node.js + Express
-- Base de datos: PostgreSQL
-- Frontend: React + Vite
+## Estructura Principal
 
-## Estructura principal
+- `backend/src/routes`: Definición de rutas HTTP y middlewares RBAC (`authenticate`, `authorizePermissions`)
+- `backend/src/controllers`: Adaptadores HTTP delgados (`< 200` líneas, sin acceso directo a base de datos)
+- `backend/src/services`: Lógica de dominio modularizada por subdominio (`< 400` líneas por módulo)
+- `backend/src/migrations/sql`: Fuente canónica única de esquema base y migraciones SQL versionadas (`000_base_schema.sql` a `006_...sql`)
+- `backend/openapi.json`: Especificación OpenAPI 3.0 sincronizada con `backend/ENDPOINTS.md`
+- `frontend/src/components` y `frontend/src/pages`: Vistas y subcomponentes modulares (`< 500` líneas)
+- `frontend/src/hooks`: Hooks personalizados de estado y comunicación con la API
+- `tests/`: Suites automatizadas con Playwright y Supertest (`nivel-1-smoke`, `nivel-2-api`, `nivel-3-seguridad`, `nivel-4-e2e`)
 
-- `backend/src`: servidor, rutas, middleware y acceso a datos
-- `backend/scripts`: scripts auxiliares de base de datos y usuarios
-- `backend/base_prueba.sql`: esquema base minimo
-- `backend/depo_stock_dump.sql`: dump mas cercano al estado funcional completo
-- `frontend/src`: aplicacion React
-- `frontend/public`: assets publicos
-- `frontend/dist`: build generado para produccion
+## Requisitos Previos
 
-## Modos de trabajo
+- Node.js 18+
+- PostgreSQL 14+
 
-### 1. Desarrollo
+## Configuración de Variables de Entorno
 
-En desarrollo se usa:
+Copiar `.env.example` como `.env` en la raíz del proyecto y completar los valores:
 
-- backend en `http://localhost:4000`
-- frontend Vite en `http://localhost:5173`
+```bash
+cp .env.example .env
+```
 
-El backend y el frontend corren por separado.
+Variables principales (ver descripción detallada en `.env.example`):
 
-### 2. Ejecucion unificada
+- `NODE_ENV`: `development` | `test` | `production`
+- `PORT`: Puerto del backend (por defecto `4000`)
+- `JWT_SECRET`: Secreto criptográfico para firma de tokens JWT (**obligatorio en producción**)
+- `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` (o `DATABASE_URL` para conexión por URI/Pooler)
+- `CORS_ORIGINS`: Lista de orígenes permitidos separados por coma (**obligatorio en producción**)
 
-Cuando existe `frontend/dist`, el backend sirve ese build estatico.
+## Instalación y Puesta en Marcha
 
-Si `frontend/dist` no existe, el backend cae a `frontend/public`, lo cual solo sirve como fallback minimo y no reemplaza el frontend React completo.
-
-## Requisitos
-
-- Node.js
-- PostgreSQL accesible desde la maquina local o la red
-
-## Variables de entorno
-
-Crear `.env` en la raiz a partir de `.env.example`.
-
-Variables esperadas:
-
-- `PORT`
-- `JWT_SECRET`
-- `DB_HOST`
-- `DB_PORT`
-- `DB_NAME`
-- `DB_USER`
-- `DB_PASSWORD`
-
-## Instalacion
-
-Instalar dependencias en ambos niveles:
+### 1. Instalar dependencias
 
 ```bash
 npm install
-cd frontend
-npm install
+cd frontend && npm install
 ```
 
-## Base de datos
+### 2. Inicializar y migrar la base de datos PostgreSQL
 
-Hay dos escenarios posibles:
-
-### Escenario A. Esquema base minimo
-
-Usar `backend/base_prueba.sql` si solo se necesita una estructura inicial para desarrollo controlado.
-
-Importante:
-
-- este archivo no representa todo el sistema actual
-- varios modulos reales requieren tablas y columnas adicionales
-- algunas rutas agregan columnas faltantes al iniciar, pero no reemplazan un esquema funcional completo
-
-### Escenario B. Esquema mas completo
-
-Usar `backend/depo_stock_dump.sql` si se necesita un entorno mas cercano al estado funcional real del proyecto.
-
-Recomendacion:
-
-- para revisar todos los modulos, trabajar con el esquema mas completo
-- para pruebas aisladas de backend base, `base_prueba.sql` puede alcanzar
-
-## Puesta en marcha
-
-### Backend
-
-Desde la raiz:
+Para crear la base de datos local, aplicar todas las migraciones versionadas (`backend/src/migrations/sql/`) y configurar el usuario administrador inicial:
 
 ```bash
-npm run dev
+npm run setup
 ```
 
-o:
+Para aplicar únicamente migraciones versionadas pendientes sobre una base existente:
 
 ```bash
-npm start
+npm run db:migrate
 ```
 
-### Frontend
+### 3. Ejecutar en Desarrollo
 
-Desde `frontend`:
+- **Backend** (`http://localhost:4000`):
+  ```bash
+  npm run dev
+  ```
+- **Frontend Vite** (`http://localhost:5173`):
+  ```bash
+  cd frontend
+  npm run dev
+  ```
 
-```bash
-npm run dev
-```
-
-### Scripts Windows
-
-En Windows tambien podes usar:
-
-- `INICIAR.bat`
-- `CERRAR.bat`
-- `start-dev.ps1`
-- `stop-dev.ps1`
-
-Los scripts estan pensados para arrancar y detener solo este proyecto.
-
-## URLs
-
-- Backend: `http://localhost:4000`
-- Frontend Vite: `http://localhost:5173`
-- Healthcheck: `http://localhost:4000/api/health`
-
-## Acceso inicial
-
-Usuario administrador por defecto:
-
-- Email: `admin@depo.local`
-- Contrasena: `Admin123!`
-
-Si el acceso falla:
-
-```bash
-npm run reset-admin
-```
-
-## Alcance funcional actual
-
-Entre los modulos presentes hoy en el repositorio:
-
-- Login, registro directivo y sesion con JWT
-- Gestion de usuarios, roles y permisos
-- Productos, movimientos y stock por depositos
-- Pedidos anuales y pedidos de refuerzo
-- Supervisor, Director de Area y gestion de zonas
-- Compras, licitacion y adjudicacion
-- Recepcion de licitaciones y distribucion a escuelas
-- Bajas y descarte de mercaderia (scrap) con evidencia fotografica
-- Diagnostico y reconciliacion atomica de inventario por depositos
-- Instituciones, proveedores, auditoria, patrimonio y stock escolar
-
-## Flujo logistico actualizado (Mayo 2026)
-
-El circuito de entregas ahora contempla dos modalidades de salida para instituciones:
-
-- Retiro presencial (flujo tradicional)
-- Envio por departamento (flujo nuevo)
-
-### Envio por departamento
-
-1. El directivo crea la solicitud de retiro y marca la opcion de solicitar envio.
-2. El sistema agrupa solicitudes pendientes por departamento.
-3. El operador entra en Distribucion a Escuelas -> Envio por Departamento.
-4. Desde el detalle del departamento, arma cantidades por solicitud y producto.
-5. El sistema registra el egreso multiple y actualiza estados/entregas.
-
-Notas operativas:
-
-- El detalle incluye resumen por solicitud (solicitado, entregado, pendiente).
-- Se muestra un bloque de instituciones faltantes por solicitar retiro en ese departamento.
-- Las validaciones funcionales del egreso multiple ahora devuelven `400` con mensaje explicito (ya no `500` para errores de negocio).
-
-## Documentacion recomendada
-
-Para revisar el estado actual del sistema usar:
-
-- `docs/documento_completo_depo.md` (Documento de Tesis/Informe Técnico Consolidado)
-- Carpeta `docs/` (Contiene los 18 capítulos individuales de la documentación técnica y académica)
-- `README.md` (visión general y arranque rápido)
-- `backend/ENDPOINTS.md` (referencia actualizada de la API)
-- `GUIA_ROLES_SISTEMA.md` (flujo operativo detallado por rol)
-- `DIAGRAMA_Y_FLUJO_SISTEMA.md` (diagramas de secuencias, flujos de envío y casos de uso)
-- `ROLES_Y_PERMISOS.md` (matriz de permisos y lógica RBAC)
-
-## Build
-
-Backend:
+### 4. Compilación para Producción
 
 ```bash
 npm run build
 ```
 
-Nota:
+Verifica la sintaxis del servidor, compila el bundle de producción en `frontend/dist` y sincroniza `dist/`.
 
-- hoy este comando solo valida sintaxis del backend
-- el build real del frontend se ejecuta dentro de `frontend`
+## Endpoints de Verificación y Documentación
 
-Frontend:
+- **Health Check (PostgreSQL)**: `GET http://localhost:4000/api/health`
+- **Especificación OpenAPI 3.0**: `GET http://localhost:4000/api/openapi.json`
+- **Visor Interactivo Scalar**: `http://localhost:4000/api/docs` (protegido bajo rol `admin` en producción)
 
-```bash
-cd frontend
-npm run build
-```
+## Documentación Técnica y de Negocio Relacionada
 
-## Estado de la documentacion
-
-La documentacion del repositorio esta siendo alineada con el estado real del sistema.
-
-Si estas revisando la API, toma como referencia principal:
-
-- `backend/ENDPOINTS.md`
-- las rutas reales dentro de `backend/src/routes`
-
-## Notas
-
-- El proyecto esta orientado a PostgreSQL.
-- No se incluyen datos productivos reales en el repositorio.
-- Algunas guias funcionales describen el flujo objetivo y no siempre el nivel exacto de implementacion de cada modulo.
+- [ENDPOINTS.md](file:///c:/Users/Docente/Depo/backend/ENDPOINTS.md): Contrato detallado de endpoints REST, payloads y códigos HTTP.
+- [ROLES_Y_PERMISOS.md](file:///c:/Users/Docente/Depo/ROLES_Y_PERMISOS.md): Matriz RBAC de roles y permisos del sistema.
+- [GUIA_ROLES_SISTEMA.md](file:///c:/Users/Docente/Depo/GUIA_ROLES_SISTEMA.md): Reglas de negocio operativas por perfil de usuario.
+- [DIAGRAMA_Y_FLUJO_SISTEMA.md](file:///c:/Users/Docente/Depo/DIAGRAMA_Y_FLUJO_SISTEMA.md): Flujos de pedidos anuales/refuerzo, licitaciones y distribución a escuelas.
+- [PDR.md](file:///c:/Users/Docente/Depo/PDR.md): Documento de requerimientos y arquitectura del producto.

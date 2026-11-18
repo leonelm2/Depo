@@ -1,388 +1,106 @@
 const depositoService = require("../services/depositoService");
 
-async function listDepositos(req, res) {
+async function handle(res, action, logLabel, fallbackMessage, includeDetails = false) {
   try {
-    const depositos = await depositoService.listDepositos(req.user);
-    return res.json({ depositos });
+    return await action();
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error listando depósitos:", err);
-    return res.status(500).json({ error: "No se pudo listar depósitos", details: err.message });
+    if (err?.status) return res.status(err.status).json({ error: err.message });
+    if (logLabel) console.error(logLabel, includeDetails && logLabel.includes("detallado") ? err.message : err);
+    const payload = { error: fallbackMessage || err?.message || "Error interno" };
+    if (includeDetails && err?.message) payload.details = err.message;
+    return res.status(500).json(payload);
   }
 }
 
-async function getProductosByDeposito(req, res) {
-  try {
-    const { id } = req.params;
-    const productos = await depositoService.getProductosByDeposito(id);
-    return res.json({ productos });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error listando productos en deposito:", err);
-    return res.status(500).json({ error: "No se pudo listar productos en el deposito" });
-  }
-}
+const listDepositos = (req, res) =>
+  handle(res, async () => res.json({ depositos: await depositoService.listDepositos(req.user) }), "Error listando depósitos:", "No se pudo listar depósitos", true);
 
-async function getStockPorProducto(req, res) {
-  try {
-    const productos = await depositoService.getStockPorProducto(req.user);
-    return res.json({ productos });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error listando stock:", err);
-    return res.status(500).json({ error: "No se pudo listar stock", details: err.message });
-  }
-}
+const getProductosByDeposito = (req, res) =>
+  handle(res, async () => res.json({ productos: await depositoService.getProductosByDeposito(req.params.id) }), "Error listando productos en deposito:", "No se pudo listar productos en el deposito");
 
-async function getStockByDeposito(req, res) {
-  try {
-    const { id } = req.params;
-    const result = await depositoService.getStockByDeposito(id, req.user);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error obteniendo stock:", err);
-    return res.status(500).json({ error: "No se pudo obtener stock" });
-  }
-}
+const getStockPorProducto = (req, res) =>
+  handle(res, async () => res.json({ productos: await depositoService.getStockPorProducto(req.user) }), "Error listando stock:", "No se pudo listar stock", true);
 
-async function moverStock(req, res) {
-  try {
-    const { id_producto, cantidad, origen_id, destino_id, motivo } = req.body;
-    if (!id_producto || !cantidad || !origen_id || !destino_id) {
-      return res.status(400).json({ error: "Faltan campos obligatorios" });
-    }
-    const result = await depositoService.moverStock({
-      id_producto,
-      cantidad,
-      origen_id,
-      destino_id,
-      motivo,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error moviendo entre depósitos:", err);
-    return res.status(500).json({ error: "Error moviendo entre depósitos" });
-  }
-}
+const getStockByDeposito = (req, res) =>
+  handle(res, async () => res.json(await depositoService.getStockByDeposito(req.params.id, req.user)), "Error obteniendo stock:", "No se pudo obtener stock");
 
-async function getTraslados(req, res) {
-  try {
-    const traslados = await depositoService.getTraslados();
-    return res.json({ traslados });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error obteniendo traslados:", err);
-    return res.status(500).json({ error: "No se pudo obtener el historial de traslados" });
-  }
-}
+const moverStock = (req, res) =>
+  handle(res, async () => res.json(await depositoService.moverStock({ ...req.body, user: req.user })), "Error moviendo entre depósitos:", "Error moviendo entre depósitos");
 
-async function registrarIngreso(req, res) {
-  try {
-    const { id } = req.params;
-    const { id_producto, cantidad, id_proveedor, motivo, fecha_vencimiento } = req.body;
+const getTraslados = (req, res) =>
+  handle(res, async () => res.json({ traslados: await depositoService.getTraslados() }), "Error obteniendo traslados:", "No se pudo obtener el historial de traslados");
 
-    if (!id_producto || !cantidad) {
-      return res.status(400).json({ error: "Producto y cantidad requeridos" });
-    }
+const registrarIngreso = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarIngreso({ id: req.params.id, ...req.body, user: req.user })), "Error en ingreso:", "No se pudo registrar ingreso", true);
 
-    const result = await depositoService.registrarIngreso({
-      id,
-      id_producto,
-      cantidad,
-      id_proveedor,
-      motivo,
-      fecha_vencimiento,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error en ingreso:", err);
-    return res.status(500).json({ error: "No se pudo registrar ingreso", details: err.message });
-  }
-}
+const registrarEgreso = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarEgreso({ id: req.params.id, ...req.body, user: req.user })), "Error en egreso:", "No se pudo registrar egreso");
 
-async function registrarEgreso(req, res) {
-  try {
-    const { id } = req.params;
-    const { id_producto, cantidad, id_institucion, motivo, cargo_retira, fecha_pedido, fecha_salida_camion } = req.body;
+const actualizarEstadoEgreso = (req, res) =>
+  handle(res, async () => res.json(await depositoService.actualizarEstadoEgreso({ id_movimiento: req.params.id_movimiento, nuevo_estado: req.body?.nuevo_estado, user: req.user })), "Error al actualizar egreso:", "No se pudo actualizar el estado del egreso");
 
-    if (!id_producto || !cantidad) {
-      return res.status(400).json({ error: "Producto y cantidad requeridos" });
-    }
+const getRecepcionesLicitacion = (req, res) =>
+  handle(res, async () => res.json({ licitaciones: await depositoService.getRecepcionesLicitacion() }), "Error al obtener recepciones:", "Error al obtener recepciones", true);
 
-    const result = await depositoService.registrarEgreso({
-      id,
-      id_producto,
-      cantidad,
-      id_institucion,
-      motivo,
-      cargo_retira,
-      fecha_pedido,
-      fecha_salida_camion,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error en egreso:", err);
-    return res.status(500).json({ error: "No se pudo registrar egreso" });
-  }
-}
+const getDetalleRecepcion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.getDetalleRecepcion(req.params.id)), "Error al obtener detalle recepcion:", "Error al obtener detalle");
 
-async function actualizarEstadoEgreso(req, res) {
-  try {
-    const { id_movimiento } = req.params;
-    const { nuevo_estado } = req.body;
-    
-    if (!nuevo_estado) {
-      return res.status(400).json({ error: "El nuevo estado es requerido" });
-    }
+const registrarIngresoLicitacion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarIngresoLicitacion({ ...req.body, user: req.user })), "Error al registrar ingreso licitación:", "Error al procesar el ingreso");
 
-    const result = await depositoService.actualizarEstadoEgreso({
-      id_movimiento,
-      nuevo_estado,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al actualizar egreso:", err);
-    return res.status(500).json({ error: "No se pudo actualizar el estado del egreso" });
-  }
-}
+const cerrarLicitacion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.cerrarLicitacion(req.params.id)), "Error cerrando licitación:", "No se pudo cerrar la licitación");
 
-async function getRecepcionesLicitacion(req, res) {
-  try {
-    const licitaciones = await depositoService.getRecepcionesLicitacion();
-    return res.json({ licitaciones });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener recepciones:", err);
-    return res.status(500).json({ error: "Error al obtener recepciones", details: err.message });
-  }
-}
+const registrarDanioImagen = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarDanioImagen(req.body)), "Error guardando imagen de daño:", "No se pudo guardar la imagen de daño");
 
-async function getDetalleRecepcion(req, res) {
-  try {
-    const { id } = req.params;
-    const result = await depositoService.getDetalleRecepcion(id);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener detalle recepcion:", err);
-    return res.status(500).json({ error: "Error al obtener detalle" });
-  }
-}
+const getRemitosByLicitacion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.getRemitosByLicitacion(req.params.id)), "Error obteniendo remitos:", "No se pudo obtener el historial de remitos");
 
-async function registrarIngresoLicitacion(req, res) {
-  try {
-    const { licitacion_id, ingresos, id_deposito, observaciones } = req.body;
-    const result = await depositoService.registrarIngresoLicitacion({
-      licitacion_id,
-      ingresos,
-      id_deposito,
-      observaciones,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al registrar ingreso licitación:", err);
-    return res.status(500).json({ error: "Error al procesar el ingreso" });
-  }
-}
+const getRemitoGeneralLicitacion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.getRemitoGeneralLicitacion(req.params.id)), "Error generando remito general:", "No se pudo generar el remito general");
 
-async function cerrarLicitacion(req, res) {
-  try {
-    const { id } = req.params;
-    const result = await depositoService.cerrarLicitacion(id);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error cerrando licitación:", err);
-    return res.status(500).json({ error: "No se pudo cerrar la licitación" });
-  }
-}
+const getVencimientosProximos = (req, res) =>
+  handle(res, async () => res.json({ alertas: await depositoService.getVencimientosProximos(Number(req.query.dias || 60)) }), "[vencimientos-proximos] Error detallado:", "Error al obtener alertas de vencimiento", true);
 
-async function registrarDanioImagen(req, res) {
-  try {
-    const { remito_id, producto_id, nombre, mime_type, datos } = req.body;
-    const result = await depositoService.registrarDanioImagen({
-      remito_id,
-      producto_id,
-      nombre,
-      mime_type,
-      datos
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error guardando imagen de daño:", err);
-    return res.status(500).json({ error: "No se pudo guardar la imagen de daño" });
-  }
-}
-
-async function getRemitosByLicitacion(req, res) {
-  try {
-    const { id } = req.params;
-    const result = await depositoService.getRemitosByLicitacion(id);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error obteniendo remitos:", err);
-    return res.status(500).json({ error: "No se pudo obtener el historial de remitos" });
-  }
-}
-
-async function getRemitoGeneralLicitacion(req, res) {
-  try {
-    const { id } = req.params;
-    const result = await depositoService.getRemitoGeneralLicitacion(id);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error generando remito general:", err);
-    return res.status(500).json({ error: "No se pudo generar el remito general" });
-  }
-}
-
-async function getVencimientosProximos(req, res) {
-  try {
-    const dias = Number(req.query.dias || 60);
-    const alertas = await depositoService.getVencimientosProximos(dias);
-    return res.json({ alertas });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("[vencimientos-proximos] Error detallado:", err.message);
-    return res.status(500).json({ error: "Error al obtener alertas de vencimiento", details: err.message });
-  }
-}
-
-async function getDistribucionZonasPendientes(req, res) {
-  try {
+const getDistribucionZonasPendientes = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
-    const zonas = await depositoService.getDistribucionZonasPendientes(anio);
-    return res.json({ zonas, anio });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener zonas pendientes:", err);
-    return res.status(500).json({ error: "Error al obtener zonas pendientes" });
-  }
-}
+    return res.json({ zonas: await depositoService.getDistribucionZonasPendientes(anio), anio });
+  }, "Error al obtener zonas pendientes:", "Error al obtener zonas pendientes");
 
-async function getDistribucionZonaDetalle(req, res) {
-  try {
+const getDistribucionZonaDetalle = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
-    const zonaId = Number(req.params.id);
-    const result = await depositoService.getDistribucionZonaDetalle(zonaId, anio);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener detalle zonal:", err);
-    return res.status(500).json({ error: "Error al obtener detalle de zona" });
-  }
-}
+    return res.json(await depositoService.getDistribucionZonaDetalle(Number(req.params.id), anio));
+  }, "Error al obtener detalle zonal:", "Error al obtener detalle de zona");
 
-async function registrarEgresoMultipleZona(req, res) {
-  try {
-    const { zona_id, anio, id_deposito, observaciones, entregas } = req.body;
-    const result = await depositoService.registrarEgresoMultipleZona({
-      zona_id,
-      anio,
-      id_deposito,
-      observaciones,
-      entregas,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error en egreso múltiple zonal:", err);
-    return res.status(500).json({ error: err.message || "No se pudo registrar el egreso múltiple" });
-  }
-}
+const registrarEgresoMultipleZona = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarEgresoMultipleZona({ ...req.body, user: req.user })), "Error en egreso múltiple zonal:", null);
 
-async function getPendientesDistribucion(req, res) {
-  try {
+const getPendientesDistribucion = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
-    const pendientes = await depositoService.getPendientesDistribucion(anio);
-    return res.json({ pendientes });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener pendientes de distribución:", err);
-    return res.status(500).json({ error: "Error al obtener pendientes de distribución" });
-  }
-}
+    return res.json({ pendientes: await depositoService.getPendientesDistribucion(anio) });
+  }, "Error al obtener pendientes de distribución:", "Error al obtener pendientes de distribución");
 
-async function getDetalleDistribucionEscuela(req, res) {
-  try {
-    const { id } = req.params;
+const getDetalleDistribucionEscuela = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
-    const items = await depositoService.getDetalleDistribucionEscuela(id, anio);
-    return res.json({ items });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener detalle de escuela:", err);
-    return res.status(500).json({ error: "Error al obtener detalle de escuela" });
-  }
-}
+    return res.json({ items: await depositoService.getDetalleDistribucionEscuela(req.params.id, anio) });
+  }, "Error al obtener detalle de escuela:", "Error al obtener detalle de escuela");
 
-async function registrarSalidaDistribucion(req, res) {
-  try {
-    const { id_institucion, anio, entregas, id_deposito, observaciones } = req.body;
-    const result = await depositoService.registrarSalidaDistribucion({
-      id_institucion,
-      anio,
-      entregas,
-      id_deposito,
-      observaciones,
-      user: req.user
-    });
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al registrar salida distribución:", err);
-    return res.status(500).json({ error: err.message || "Error al procesar la salida" });
-  }
-}
+const registrarSalidaDistribucion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarSalidaDistribucion({ ...req.body, user: req.user })), "Error al registrar salida distribución:", null);
 
-async function diagnosticoStock(req, res) {
-  try {
-    const result = await depositoService.diagnosticoStock();
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error en diagnóstico de stock:", err);
-    return res.status(500).json({ error: "Error al ejecutar diagnóstico de stock" });
-  }
-}
+const diagnosticoStock = (req, res) =>
+  handle(res, async () => res.json(await depositoService.diagnosticoStock()), "Error en diagnóstico de stock:", "Error al ejecutar diagnóstico de stock");
 
-async function reconciliarStock(req, res) {
-  try {
-    const result = await depositoService.reconciliarStock(req.user.sub);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error en reconciliación de stock:", err);
-    return res.status(500).json({ error: "Error al reconciliar stock" });
-  }
-}
+const reconciliarStock = (req, res) =>
+  handle(res, async () => res.json(await depositoService.reconciliarStock(req.user.sub)), "Error en reconciliación de stock:", "Error al reconciliar stock");
 
-async function registrarDevolucion(req, res) {
-  try {
-    const { id } = req.params;
-    const result = await depositoService.registrarDevolucion(id, req.body, req.user);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al registrar devolución:", err);
-    return res.status(500).json({ error: "No se pudo registrar la devolución" });
-  }
-}
+const registrarDevolucion = (req, res) =>
+  handle(res, async () => res.json(await depositoService.registrarDevolucion(req.params.id, req.body, req.user)), "Error al registrar devolución:", "No se pudo registrar la devolución");
 
 module.exports = {
   listDepositos,

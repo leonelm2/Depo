@@ -1,0 +1,150 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Depo Stock API — Ministerio de Educación (Gobierno de San Juan)",
+    "version": "1.0.0",
+    "description": "API RESTful oficial para el control de stock de depósitos, pedidos anuales/refuerzo, licitaciones, entregas e inventario institucional."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Servidor actual"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean", "example": false },
+          "error": { "type": "string", "example": "Mensaje descriptivo del error" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["password"],
+        "properties": {
+          "email": { "type": "string", "example": "usuario@educacion.gob.ar" },
+          "dni": { "type": "string", "example": "30123456" },
+          "cue": { "type": "string", "example": "700030200" },
+          "password": { "type": "string", "format": "password" }
+        }
+      },
+      "RegisterDirectivoRequest": {
+        "type": "object",
+        "required": ["nombre", "email", "cue", "nivel_educativo", "password"],
+        "properties": {
+          "nombre": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "cue": { "type": "string", "pattern": "^[0-9]{9}$" },
+          "nivel_educativo": { "type": "string" },
+          "numero": { "type": "string" },
+          "password": { "type": "string", "format": "password" }
+        }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "tags": ["Sistema"],
+        "summary": "Health Check de conectividad con PostgreSQL",
+        "security": [],
+        "responses": {
+          "200": { "description": "Servicio y base de datos operativos" },
+          "503": { "description": "Base de datos no disponible" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Iniciar sesión y obtener token JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } }
+          }
+        },
+        "responses": {
+          "200": { "description": "Autenticación exitosa" },
+          "400": { "description": "Credenciales incompletas", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } },
+          "401": { "description": "Credenciales inválidas", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ErrorResponse" } } } }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Registro de usuario directivo por CUE",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/RegisterDirectivoRequest" } }
+          }
+        },
+        "responses": {
+          "201": { "description": "Usuario registrado" },
+          "400": { "description": "Datos inválidos" },
+          "409": { "description": "Usuario o institución duplicada" }
+        }
+      }
+    },
+    "/api/users/me": {
+      "get": { "tags": ["Usuarios"], "summary": "Obtener perfil del usuario autenticado", "responses": { "200": { "description": "Perfil de usuario" }, "401": { "description": "No autenticado" } } },
+      "patch": { "tags": ["Usuarios"], "summary": "Actualizar perfil propio", "responses": { "200": { "description": "Perfil actualizado" } } }
+    },
+    "/api/users": {
+      "get": { "tags": ["Usuarios"], "summary": "Listar usuarios según alcance del rol", "responses": { "200": { "description": "Listado de usuarios" }, "403": { "description": "No autorizado" } } },
+      "post": { "tags": ["Usuarios"], "summary": "Crear nuevo usuario", "responses": { "201": { "description": "Usuario creado" } } }
+    },
+    "/api/roles": {
+      "get": { "tags": ["Roles y Permisos"], "summary": "Listar roles del sistema", "responses": { "200": { "description": "Lista de roles" } } },
+      "post": { "tags": ["Roles y Permisos"], "summary": "Crear rol", "responses": { "201": { "description": "Rol creado" } } }
+    },
+    "/api/permissions/me": {
+      "get": { "tags": ["Roles y Permisos"], "summary": "Obtener permisos efectivos del usuario actual", "responses": { "200": { "description": "Lista de permisos" } } }
+    },
+    "/api/productos": {
+      "get": { "tags": ["Productos"], "summary": "Listar catálogo de productos y stock consolidado", "responses": { "200": { "description": "Listado de productos" } } },
+      "post": { "tags": ["Productos"], "summary": "Crear producto en catálogo", "responses": { "201": { "description": "Producto creado" } } }
+    },
+    "/api/movimientos": {
+      "get": { "tags": ["Movimientos"], "summary": "Listar movimientos de stock con filtros", "responses": { "200": { "description": "Historial de movimientos" } } },
+      "post": { "tags": ["Movimientos"], "summary": "Registrar movimiento de stock", "responses": { "201": { "description": "Movimiento registrado" } } }
+    },
+    "/api/movimientos/baja": {
+      "post": { "tags": ["Movimientos"], "summary": "Registrar baja por daño con evidencia adjunta validada", "responses": { "201": { "description": "Baja registrada" }, "400": { "description": "Archivo o datos inválidos" } } }
+    },
+    "/api/pedidos": {
+      "get": { "tags": ["Pedidos"], "summary": "Listar pedidos anuales y de refuerzo según rol", "responses": { "200": { "description": "Listado de pedidos" } } },
+      "post": { "tags": ["Pedidos"], "summary": "Crear nuevo pedido institucional", "responses": { "201": { "description": "Pedido creado" } } }
+    },
+    "/api/instituciones": {
+      "get": { "tags": ["Instituciones"], "summary": "Listar instituciones educativas", "responses": { "200": { "description": "Listado de instituciones" } } },
+      "post": { "tags": ["Instituciones"], "summary": "Dar de alta institución", "responses": { "201": { "description": "Institución creada" } } }
+    },
+    "/api/depositos": {
+      "get": { "tags": ["Depósitos"], "summary": "Listar depósitos y saldos operativos", "responses": { "200": { "description": "Listado de depósitos" } } }
+    },
+    "/api/entregas/solicitudes": {
+      "post": { "tags": ["Entregas"], "summary": "Crear solicitud de retiro o envío escolar", "responses": { "201": { "description": "Solicitud creada" } } }
+    },
+    "/api/compras/planillas": {
+      "get": { "tags": ["Compras y Licitaciones"], "summary": "Listar planillas anuales de compras", "responses": { "200": { "description": "Planillas de compras" } } }
+    },
+    "/api/auditoria": {
+      "get": { "tags": ["Auditoría"], "summary": "Consultar bitácora inmutable de auditoría", "responses": { "200": { "description": "Registros de auditoría" } } }
+    }
+  }
+}

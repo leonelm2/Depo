@@ -6,8 +6,13 @@ const dbConfig = require("../src/config/database");
 const pool = new Pool(dbConfig);
 
 async function main() {
-  const email = "admin@depo.local";
-  const password = "Admin123!";
+  const email = process.env.ADMIN_INITIAL_EMAIL || "admin@depo.local";
+  const password = process.env.ADMIN_INITIAL_PASSWORD || (process.env.NODE_ENV === "production" ? null : "Admin123!");
+
+  if (!password) {
+    throw new Error("En producción debe definir ADMIN_INITIAL_PASSWORD en las variables de entorno.");
+  }
+
   const hash = await bcrypt.hash(password, 10);
 
   const existingResult = await pool.query("SELECT id_usuario FROM usuario WHERE email = $1", [email]);
@@ -27,14 +32,12 @@ async function main() {
     console.log("Admin creado.");
   }
 
-  console.log("Credenciales:");
-  console.log(`Email: ${email}`);
-  console.log(`Password: ${password}`);
+  console.log(`Usuario administrador configurado para: ${email}`);
 }
 
 main()
   .catch((err) => {
-    console.error("No se pudo resetear admin", err);
+    console.error("No se pudo resetear admin:", err.message);
     process.exitCode = 1;
   })
   .finally(() => {

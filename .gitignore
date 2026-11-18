@@ -1,13 +1,18 @@
 # Dependencias
 node_modules/
 
-# Base de datos local
+# Base de datos local y volcados pesados
 *.sqlite
 *.sqlite3
 *.db
+*.dump
+backend/depo_stock_dump.sql
+backend/depo_stock_supabase.sql
 
 # Variables de entorno reales
 .env
+.env.*
+!.env.example
 
 # Logs
 npm-debug.log*
@@ -30,7 +35,14 @@ desktop.ini
 *.sln
 *.sw?
 
-# Temporales de build
+# Compilación, reportes de pruebas, temporales y archivos subidos
+frontend/dist/
 frontend/backend/
 dist/
-.vercel
+.vercel/
+playwright-report/
+test-results/
+scratch/
+uploads/*
+!uploads/.gitkeep
+MANUAL_INSTRUCCIONES_OPERADOR.pdf

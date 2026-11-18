@@ -1,252 +1,104 @@
 const compraService = require("../services/compraService");
 
-async function listarPlanillas(req, res) {
+async function handle(res, action, logLabel, fallbackMessage, fallbackStatus = 500, includeDetails = false) {
   try {
-    const planillas = await compraService.listarPlanillas(req.user, req.query);
-    res.json({ planillas });
+    return await action();
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al listar planillas:", err);
-    res.status(500).json({ error: "No se pudieron listar planillas" });
+    if (err?.status) return res.status(err.status).json({ error: err.message });
+    if (logLabel) console.error(logLabel, err);
+    const payload = { error: fallbackMessage || err?.message || "Error interno" };
+    if (includeDetails && err?.message) payload.details = err.message;
+    return res.status(fallbackStatus).json(payload);
   }
 }
 
-async function getPlanillaById(req, res) {
-  try {
-    const result = await compraService.getPlanillaById(Number(req.params.id), req.user);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener planilla:", err);
-    res.status(500).json({ error: "No se pudo obtener la planilla" });
-  }
-}
+const listarPlanillas = (req, res) =>
+  handle(res, async () => res.json({ planillas: await compraService.listarPlanillas(req.user, req.query) }), "Error al listar planillas:", "No se pudieron listar planillas");
 
-async function createPlanilla(req, res) {
-  try {
-    const result = await compraService.createPlanilla(req.user, req.body, req.query);
-    res.status(201).json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al crear planilla:", err);
-    res.status(500).json({ error: "No se pudo crear la planilla" });
-  }
-}
+const getPlanillaById = (req, res) =>
+  handle(res, async () => res.json(await compraService.getPlanillaById(Number(req.params.id), req.user)), "Error al obtener planilla:", "No se pudo obtener la planilla");
 
-async function enviarPlanilla(req, res) {
-  try {
-    const result = await compraService.enviarPlanilla(Number(req.params.id), req.user);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al enviar planilla:", err);
-    res.status(500).json({ error: "No se pudo enviar la planilla" });
-  }
-}
+const createPlanilla = (req, res) =>
+  handle(res, async () => res.status(201).json(await compraService.createPlanilla(req.user, req.body, req.query)), "Error al crear planilla:", "No se pudo crear la planilla");
 
-async function aceptarPlanilla(req, res) {
-  try {
-    const result = await compraService.aceptarPlanilla(Number(req.params.id), req.user);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al aceptar planilla:", err);
-    res.status(500).json({ error: "No se pudo aceptar la planilla" });
-  }
-}
+const enviarPlanilla = (req, res) =>
+  handle(res, async () => res.json(await compraService.enviarPlanilla(Number(req.params.id), req.user)), "Error al enviar planilla:", "No se pudo enviar la planilla");
 
-async function devolverPlanilla(req, res) {
-  try {
-    const result = await compraService.devolverPlanilla(Number(req.params.id), req.body?.motivo);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al devolver planilla:", err);
-    res.status(500).json({ error: err.message || "No se pudo devolver la planilla" });
-  }
-}
+const aceptarPlanilla = (req, res) =>
+  handle(res, async () => res.json(await compraService.aceptarPlanilla(Number(req.params.id), req.user)), "Error al aceptar planilla:", "No se pudo aceptar la planilla");
 
-async function deletePlanilla(req, res) {
-  try {
-    const result = await compraService.deletePlanilla(Number(req.params.id), req.user);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al eliminar planilla:", err);
-    res.status(500).json({ error: "No se pudo eliminar la planilla" });
-  }
-}
+const devolverPlanilla = (req, res) =>
+  handle(res, async () => res.json(await compraService.devolverPlanilla(Number(req.params.id), req.body?.motivo)), "Error al devolver planilla:", null);
 
-async function getLicitacionConsolidado(req, res) {
-  try {
+const deletePlanilla = (req, res) =>
+  handle(res, async () => res.json(await compraService.deletePlanilla(Number(req.params.id), req.user)), "Error al eliminar planilla:", "No se pudo eliminar la planilla");
+
+const getLicitacionConsolidado = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
     const directorAreaId = Number(req.query.director_area_id || 0) || null;
     const { nivel = "", estado = "" } = req.query;
     const items = await compraService.getConsolidado({ anio, directorAreaId, nivel, estado });
-    res.json({ anio, items });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al generar consolidado de licitación:", err);
-    res.status(500).json({ error: "No se pudo generar el listado final" });
-  }
-}
+    return res.json({ anio, items });
+  }, "Error al generar consolidado de licitación:", "No se pudo generar el listado final");
 
-async function getLicitacionAnualConsolidado(req, res) {
-  try {
+const getLicitacionAnualConsolidado = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
-    const items = await compraService.getConsolidadoRealTime({ anio });
-    res.json({ anio, items });
-  } catch (err) {
-    console.error("[ERROR] Licitación Consolidado Real-Time:", err);
-    res.status(500).json({ error: err.message || "No se pudo generar el consolidado" });
-  }
-}
+    return res.json({ anio, items: await compraService.getConsolidadoRealTime({ anio }) });
+  }, "[ERROR] Licitación Consolidado Real-Time:", null);
 
-async function getLicitacionAnualEstadoDirectores(req, res) {
-  try {
+const getLicitacionAnualEstadoDirectores = (req, res) =>
+  handle(res, async () => {
     const anio = Number(req.query.anio || new Date().getFullYear());
-    const directores = await compraService.getEstadoDirectores({ anio });
-    res.json({ anio, directores });
-  } catch (err) {
-    console.error("[ERROR] Licitación Estado Directores:", err);
-    res.status(500).json({ error: err.message || "No se pudo obtener el estado de los directores" });
-  }
-}
+    return res.json({ anio, directores: await compraService.getEstadoDirectores({ anio }) });
+  }, "[ERROR] Licitación Estado Directores:", null);
 
-async function getEnviadaStatus(req, res) {
-  try {
-    const result = await compraService.getEnviadaStatus(req.user, req.query);
-    res.json(result);
-  } catch (err) {
-    console.error("Error al obtener estado de envío:", err);
-    res.status(500).json({ error: "No se pudo obtener el estado de envío", details: err.message });
-  }
-}
+const getEnviadaStatus = (req, res) =>
+  handle(res, async () => res.json(await compraService.getEnviadaStatus(req.user, req.query)), "Error al obtener estado de envío:", "No se pudo obtener el estado de envío", 500, true);
 
-async function getEscuelasPendientes(req, res) {
-  try {
-    const result = await compraService.getEscuelasPendientes(req.user, req.query);
-    res.json(result);
-  } catch (err) {
-    console.error("Error al obtener escuelas pendientes:", err);
-    res.status(500).json({ error: "No se pudieron obtener las escuelas pendientes" });
-  }
-}
+const getEscuelasPendientes = (req, res) =>
+  handle(res, async () => res.json(await compraService.getEscuelasPendientes(req.user, req.query)), "Error al obtener escuelas pendientes:", "No se pudieron obtener las escuelas pendientes");
 
-async function enviarLicitacionFinal(req, res) {
-  try {
-    const result = await compraService.enviarLicitacionFinal(req.user, req.body, req.query);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al enviar a compras:", err);
-    res.status(400).json({ error: err.message });
-  }
-}
+const enviarLicitacionFinal = (req, res) =>
+  handle(res, async () => res.json(await compraService.enviarLicitacionFinal(req.user, req.body, req.query)), "Error al enviar a compras:", null, 400);
 
-async function getFinalItems(req, res) {
-  try {
-    const anio = Number(req.query.anio || new Date().getFullYear());
-    const result = await compraService.getFinalItems(anio);
-    res.json(result);
-  } catch (err) {
-    console.error("Error al obtener items finales:", err);
-    res.status(500).json({ error: "No se pudieron obtener los items finales" });
-  }
-}
+const getFinalItems = (req, res) =>
+  handle(res, async () => res.json(await compraService.getFinalItems(Number(req.query.anio || new Date().getFullYear()))), "Error al obtener items finales:", "No se pudieron obtener los items finales");
 
-async function publicarLicitacion(req, res) {
-  try {
-    const result = await compraService.publicarLicitacion(req.user, req.body);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al publicar licitación:", err);
-    res.status(500).json({ error: "No se pudo publicar la licitación" });
-  }
-}
+const publicarLicitacion = (req, res) =>
+  handle(res, async () => res.json(await compraService.publicarLicitacion(req.user, req.body)), "Error al publicar licitación:", "No se pudo publicar la licitación");
 
-async function reabrirLicitacion(req, res) {
-  try {
-    const result = await compraService.reabrirLicitacion(Number(req.params.id));
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al reabrir licitación:", err);
-    res.status(500).json({ error: err.message || "No se pudo reabrir la licitación" });
-  }
-}
+const reabrirLicitacion = (req, res) =>
+  handle(res, async () => res.json(await compraService.reabrirLicitacion(Number(req.params.id))), "Error al reabrir licitación:", null);
 
-async function getPublicadaStatus(req, res) {
-  try {
-    const result = await compraService.getPublicadaStatus(req.query);
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: "Error al obtener estado de publicación" });
-  }
-}
+const getPublicadaStatus = (req, res) =>
+  handle(res, async () => res.json(await compraService.getPublicadaStatus(req.query)), null, "Error al obtener estado de publicación");
 
-async function getRefuerzosPendientesLicitacion(req, res) {
-  try {
-    const anio = Number(req.query.anio || new Date().getFullYear());
-    const result = await compraService.getRefuerzosPendientesLicitacion(anio);
-    res.json(result);
-  } catch (err) {
-    console.error('Error al obtener refuerzos pendientes de licitación:', err);
-    res.status(500).json({ error: 'No se pudieron obtener los refuerzos pendientes de licitación' });
-  }
-}
+const getRefuerzosPendientesLicitacion = (req, res) =>
+  handle(res, async () => res.json(await compraService.getRefuerzosPendientesLicitacion(Number(req.query.anio || new Date().getFullYear()))), "Error al obtener refuerzos pendientes de licitación:", "No se pudieron obtener los refuerzos pendientes de licitación");
 
-async function getLicitacionesCerradas(req, res) {
-  try {
+const getLicitacionesCerradas = (req, res) =>
+  handle(res, async () => {
     const anio = req.query?.anio ? Number(req.query.anio) : null;
     const rows = await compraService.buildLicitacionHistoryRows({ anio });
-    res.json({ licitaciones: rows.filter((row) => ['adjudicada', 'en_deposito', 'completada'].includes(row.estado)) });
-  } catch (err) {
-    res.status(500).json({ error: "Error al obtener licitaciones cerradas" });
-  }
-}
+    return res.json({ licitaciones: rows.filter((row) => ["adjudicada", "en_deposito", "completada"].includes(row.estado)) });
+  }, null, "Error al obtener licitaciones cerradas");
 
-async function getAdjudicacionHistorial(req, res) {
-  try {
+const getAdjudicacionHistorial = (req, res) =>
+  handle(res, async () => {
     const anio = req.query?.anio ? Number(req.query.anio) : null;
-    const licitaciones = await compraService.buildLicitacionHistoryRows({ anio });
-    res.json({ licitaciones });
-  } catch (err) {
-    console.error('Error al obtener historial de adjudicaciones:', err);
-    res.status(500).json({ error: 'No se pudo obtener el historial de adjudicaciones' });
-  }
-}
+    return res.json({ licitaciones: await compraService.buildLicitacionHistoryRows({ anio }) });
+  }, "Error al obtener historial de adjudicaciones:", "No se pudo obtener el historial de adjudicaciones");
 
-async function enviarADeposito(req, res) {
-  try {
-    const result = await compraService.enviarADeposito(req.body?.id);
-    res.json(result);
-  } catch (err) {
-    res.status(500).json({ error: "No se pudo enviar a depósito" });
-  }
-}
+const enviarADeposito = (req, res) =>
+  handle(res, async () => res.json(await compraService.enviarADeposito(req.body?.id)), null, "No se pudo enviar a depósito");
 
-async function getAdjudicacion(req, res) {
-  try {
-    const result = await compraService.getAdjudicacion(req.query);
-    res.json(result);
-  } catch (err) {
-    console.error("Error al cargar adjudicación:", err);
-    res.status(500).json({ error: "No se pudo cargar la adjudicación" });
-  }
-}
+const getAdjudicacion = (req, res) =>
+  handle(res, async () => res.json(await compraService.getAdjudicacion(req.query)), "Error al cargar adjudicación:", "No se pudo cargar la adjudicación");
 
-async function adjudicar(req, res) {
-  try {
-    const result = await compraService.adjudicar(req.body);
-    res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al guardar adjudicación:", err);
-    res.status(400).json({ error: err.message || "No se pudo guardar la adjudicación" });
-  }
-}
+const adjudicar = (req, res) =>
+  handle(res, async () => res.json(await compraService.adjudicar(req.body)), "Error al guardar adjudicación:", null, 400);
 
 module.exports = {
   listarPlanillas,

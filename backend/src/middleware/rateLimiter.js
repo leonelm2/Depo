@@ -1,14 +1,15 @@
 const rateLimit = require("express-rate-limit");
 
 const isTest = process.env.NODE_ENV === "test";
+const isProd = process.env.NODE_ENV === "production";
 
 /**
  * Rate limiter para rutas de autenticación (login/register).
- * Más restrictivo: 10 intentos por ventana de 15 minutos.
+ * En producción: máximo 15 intentos por ventana de 15 minutos por IP.
  */
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
-  max: isTest ? 100000 : 500,
+  max: isTest ? 100000 : parseInt(process.env.AUTH_RATE_LIMIT_MAX, 10) || (isProd ? 15 : 200),
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -22,7 +23,7 @@ const authLimiter = rateLimit({
  */
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000, // 1 minuto
-  max: isTest ? 100000 : 200,
+  max: isTest ? 100000 : parseInt(process.env.API_RATE_LIMIT_MAX, 10) || 200,
   standardHeaders: true,
   legacyHeaders: false,
   message: {

@@ -1,282 +1,101 @@
 const entregaService = require("../services/entregaService");
 
-async function listarPedidosDisponibles(req, res) {
+async function handle(res, action, logLabel, fallbackMessage) {
   try {
-    const pedidos = await entregaService.listarPedidosDisponibles();
-    return res.json({ pedidos });
+    return await action();
   } catch (err) {
-    console.error("Error al obtener pedidos disponibles:", err);
-    return res.status(500).json({ error: "No se pudieron obtener los pedidos disponibles" });
+    if (err?.status) return res.status(Number(err.status)).json({ error: err.message });
+    if (logLabel) console.error(logLabel, err);
+    return res.status(500).json({ error: fallbackMessage || err?.message || "Error interno" });
   }
 }
 
-async function getProductosDisponiblesRetiro(req, res) {
-  try {
-    if (req.user.role !== "directivo") {
-      return res.status(403).json({ error: "Solo el rol directivo puede crear solicitudes de retiro" });
-    }
-    const pedidos = await entregaService.getProductosDisponiblesRetiro(req.user.sub);
-    return res.json({ pedidos: pedidos });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener productos para solicitud de retiro:", err);
-    return res.status(500).json({ error: "No se pudieron obtener productos disponibles para retiro" });
-  }
-}
+const listarPedidosDisponibles = (req, res) =>
+  handle(res, async () => res.json({ pedidos: await entregaService.listarPedidosDisponibles() }), "Error al obtener pedidos disponibles:", "No se pudieron obtener los pedidos disponibles");
 
-async function listarMisSolicitudesRetiro(req, res) {
-  try {
-    if (req.user.role !== "directivo") {
-      return res.status(403).json({ error: "Solo el rol directivo puede consultar sus solicitudes de retiro" });
-    }
-    const solicitudes = await entregaService.getMisSolicitudesRetiro(req.user.sub);
-    return res.json({ solicitudes });
-  } catch (err) {
-    console.error("Error al listar solicitudes propias de retiro:", err);
-    return res.status(500).json({ error: "No se pudieron obtener las solicitudes de retiro" });
-  }
-}
+const getProductosDisponiblesRetiro = (req, res) =>
+  handle(res, async () => res.json({ pedidos: await entregaService.getProductosDisponiblesRetiro(req.user.sub, req.user.role) }), "Error al obtener productos para solicitud de retiro:", "No se pudieron obtener productos disponibles para retiro");
 
-async function createSolicitudRetiro(req, res) {
-  try {
-    const solicitud = await entregaService.createSolicitudRetiro(req.user.sub, req.user.role, req.body);
-    return res.status(201).json({ ok: true, solicitud });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al crear solicitud de retiro:", err);
-    return res.status(500).json({ error: "No se pudo crear la solicitud de retiro" });
-  }
-}
+const listarMisSolicitudesRetiro = (req, res) =>
+  handle(res, async () => res.json({ solicitudes: await entregaService.getMisSolicitudesRetiro(req.user.sub, req.user.role) }), "Error al listar solicitudes propias de retiro:", "No se pudieron obtener las solicitudes de retiro");
 
-async function listarSolicitudesEnvioDepartamentos(req, res) {
-  try {
-    const result = await entregaService.getSolicitudesEnvioDepartamentos(req.query.anio);
-    return res.json(result);
-  } catch (err) {
-    console.error("Error al listar solicitudes con envio por departamento:", err);
-    return res.status(500).json({ error: "No se pudieron obtener solicitudes con envio por departamento" });
-  }
-}
+const createSolicitudRetiro = (req, res) =>
+  handle(res, async () => res.status(201).json({ ok: true, solicitud: await entregaService.createSolicitudRetiro(req.user.sub, req.user.role, req.body) }), "Error al crear solicitud de retiro:", "No se pudo crear la solicitud de retiro");
 
-async function getDetalleSolicitudesEnvioDepartamento(req, res) {
-  try {
-    const result = await entregaService.getDetalleSolicitudesEnvioDepartamento(req.params.departamento, req.query.anio);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener detalle de solicitudes con envio:", err);
-    return res.status(500).json({ error: "No se pudo obtener el detalle de solicitudes con envio" });
-  }
-}
+const listarSolicitudesEnvioDepartamentos = (req, res) =>
+  handle(res, async () => res.json(await entregaService.getSolicitudesEnvioDepartamentos(req.query.anio)), "Error al listar solicitudes con envio por departamento:", "No se pudieron obtener solicitudes con envio por departamento");
 
-async function registrarEgresoMultipleEnvio(req, res) {
-  try {
+const getDetalleSolicitudesEnvioDepartamento = (req, res) =>
+  handle(res, async () => res.json(await entregaService.getDetalleSolicitudesEnvioDepartamento(req.params.departamento, req.query.anio)), "Error al obtener detalle de solicitudes con envio:", "No se pudo obtener el detalle de solicitudes con envio");
+
+const registrarEgresoMultipleEnvio = (req, res) =>
+  handle(res, async () => {
     const result = await entregaService.registrarEgresoMultipleEnvio(req.user.sub, req.body);
-    return res.json({
-      ok: true,
-      ...result,
-      message: "Egreso múltiple por departamento registrado con éxito",
-    });
-  } catch (err) {
-    console.error("Error al registrar egreso múltiple por departamento:", err);
-    const status = Number(err?.status || 500);
-    return res.status(status).json({ error: err.message || "No se pudo registrar el egreso por departamento" });
-  }
-}
+    return res.json({ ok: true, ...result, message: "Egreso múltiple por departamento registrado con éxito" });
+  }, "Error al registrar egreso múltiple por departamento:", null);
 
-async function listarSeguimientoEnvios(req, res) {
-  try {
-    const result = await entregaService.getSeguimientoEnvios(req.query);
-    return res.json(result);
-  } catch (err) {
-    console.error("Error al obtener seguimiento de envíos por departamento:", err);
-    return res.status(500).json({ error: "No se pudo obtener el seguimiento de envíos" });
-  }
-}
+const listarSeguimientoEnvios = (req, res) =>
+  handle(res, async () => res.json(await entregaService.getSeguimientoEnvios(req.query)), "Error al obtener seguimiento de envíos por departamento:", "No se pudo obtener el seguimiento de envíos");
 
-async function getDetalleSeguimientoLote(req, res) {
-  try {
-    const result = await entregaService.getDetalleSeguimientoLote(req.params.loteId);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener detalle de seguimiento del lote:", err);
-    return res.status(500).json({ error: "No se pudo obtener el detalle del lote" });
-  }
-}
+const getDetalleSeguimientoLote = (req, res) =>
+  handle(res, async () => res.json(await entregaService.getDetalleSeguimientoLote(req.params.loteId)), "Error al obtener detalle de seguimiento del lote:", "No se pudo obtener el detalle del lote");
 
-async function aceptarSolicitudRetiro(req, res) {
-  try {
-    const updated = await entregaService.aceptarSolicitudRetiro(req.params.id, req.user.sub);
-    return res.json({ ok: true, estado: 'aceptada', solicitud: updated });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error('Error al aceptar solicitud de retiro:', err);
-    return res.status(500).json({ error: 'No se pudo aceptar la solicitud' });
-  }
-}
+const aceptarSolicitudRetiro = (req, res) =>
+  handle(res, async () => res.json({ ok: true, estado: "aceptada", solicitud: await entregaService.aceptarSolicitudRetiro(req.params.id, req.user.sub) }), "Error al aceptar solicitud de retiro:", "No se pudo aceptar la solicitud");
 
-async function listarSolicitudesPendientes(req, res) {
-  try {
-    const solicitudes = await entregaService.getSolicitudesPendientes();
-    return res.json({ solicitudes });
-  } catch (err) {
-    console.error("Error al listar solicitudes pendientes:", err);
-    return res.status(500).json({ error: "No se pudieron obtener las solicitudes pendientes" });
-  }
-}
+const listarSolicitudesPendientes = (req, res) =>
+  handle(res, async () => res.json({ solicitudes: await entregaService.getSolicitudesPendientes() }), "Error al listar solicitudes pendientes:", "No se pudieron obtener las solicitudes pendientes");
 
-async function listarSolicitudesEntregadas(req, res) {
-  try {
-    const solicitudes = await entregaService.getSolicitudesEntregadas(req.user);
-    return res.json({ solicitudes });
-  } catch (err) {
-    console.error("Error al obtener historial de solicitudes entregadas:", err);
-    return res.status(500).json({ error: "No se pudo obtener el historial" });
-  }
-}
+const listarSolicitudesEntregadas = (req, res) =>
+  handle(res, async () => res.json({ solicitudes: await entregaService.getSolicitudesEntregadas(req.user) }), "Error al obtener historial de solicitudes entregadas:", "No se pudo obtener el historial");
 
-async function getComprobanteRetiro(req, res) {
-  try {
-    const solicitud = await entregaService.getComprobanteRetiro(req.params.id, req.user);
-    return res.json({ solicitud });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener comprobante de retiro:", err);
-    return res.status(500).json({ error: "No se pudo obtener el comprobante" });
-  }
-}
+const getComprobanteRetiro = (req, res) =>
+  handle(res, async () => res.json({ solicitud: await entregaService.getComprobanteRetiro(req.params.id, req.user) }), "Error al obtener comprobante de retiro:", "No se pudo obtener el comprobante");
 
-async function entregarSolicitudRetiro(req, res) {
-  try {
-    const result = await entregaService.entregarSolicitudRetiro(req.params.id, req.user.sub);
-    return res.json({
-      ok: true,
-      ...result
-    });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al confirmar solicitud de retiro:", err);
-    return res.status(500).json({ error: "No se pudo confirmar la entrega" });
-  }
-}
+const entregarSolicitudRetiro = (req, res) =>
+  handle(res, async () => res.json({ ok: true, ...(await entregaService.entregarSolicitudRetiro(req.params.id, req.user.sub)) }), "Error al confirmar solicitud de retiro:", "No se pudo confirmar la entrega");
 
-async function retirarPedido(req, res) {
-  try {
+const retirarPedido = (req, res) =>
+  handle(res, async () => {
     const result = await entregaService.retirarPedido(req.user.sub, req.body);
     return res.status(201).json({
       ok: true,
       ...result,
-      mensaje: result.pedido_completo 
-        ? `Pedido #${req.body.id_pedido} completado y marcado como finalizado` 
+      mensaje: result.pedido_completo
+        ? `Pedido #${req.body.id_pedido} completado y marcado como finalizado`
         : `Entrega registrada para pedido #${req.body.id_pedido}`
     });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al registrar entrega:", err);
-    return res.status(500).json({ error: "No se pudo registrar la entrega" });
-  }
-}
+  }, "Error al registrar entrega:", "No se pudo registrar la entrega");
 
-async function getHistorialEntregasPedido(req, res) {
-  try {
-    const entregas = await entregaService.getHistorialEntregasPedido(req.params.id_pedido, req.user);
-    return res.json({ entregas });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener historial de entregas:", err);
-    return res.status(500).json({ error: "No se pudo obtener el historial de entregas" });
-  }
-}
+const getHistorialEntregasPedido = (req, res) =>
+  handle(res, async () => res.json({ entregas: await entregaService.getHistorialEntregasPedido(req.params.id_pedido, req.user) }), "Error al obtener historial de entregas:", "No se pudo obtener el historial de entregas");
 
-async function listarEnSede(req, res) {
-  try {
-    const solicitudes = await entregaService.listarEnSede(req.user.sub, req.user.role);
-    return res.json({ solicitudes });
-  } catch (err) {
-    console.error("Error al listar solicitudes en sede:", err);
-    return res.status(500).json({ error: "No se pudieron obtener las solicitudes en sede" });
-  }
-}
+const listarEnSede = (req, res) =>
+  handle(res, async () => res.json({ solicitudes: await entregaService.listarEnSede(req.user.sub, req.user.role) }), "Error al listar solicitudes en sede:", "No se pudieron obtener las solicitudes en sede");
 
-async function entregarDesdeSede(req, res) {
-  try {
-    const result = await entregaService.entregarDesdeSede(req.user.sub, req.params.id);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al entregar desde sede:", err);
-    return res.status(500).json({ error: "No se pudo entregar desde sede" });
-  }
-}
+const entregarDesdeSede = (req, res) =>
+  handle(res, async () => res.json(await entregaService.entregarDesdeSede(req.user.sub, req.params.id)), "Error al entregar desde sede:", "No se pudo entregar desde sede");
 
-async function crearEnvioOperadorDirecto(req, res) {
-  try {
+const crearEnvioOperadorDirecto = (req, res) =>
+  handle(res, async () => {
     const result = await entregaService.crearEnvioOperadorDirecto(req.user.sub, req.body);
-    return res.status(201).json({
-      ok: true,
-      ...result,
-      message: "Envío armado directamente por el operador con éxito",
-    });
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al crear envío directo por operador:", err);
-    return res.status(500).json({ error: err.message || "No se pudo crear el envío directo" });
-  }
-}
+    return res.status(201).json({ ok: true, ...result, message: "Envío armado directamente por el operador con éxito" });
+  }, "Error al crear envío directo por operador:", null);
 
-async function despacharEnvioLote(req, res) {
-  try {
-    const result = await entregaService.despacharEnvioLote(req.params.loteId, req.user.sub, req.body);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al despachar lote de envío:", err);
-    return res.status(500).json({ error: err.message || "No se pudo despachar el lote" });
-  }
-}
+const despacharEnvioLote = (req, res) =>
+  handle(res, async () => res.json(await entregaService.despacharEnvioLote(req.params.loteId, req.user.sub, req.body)), "Error al despachar lote de envío:", null);
 
-async function registrarResultadoEntrega(req, res) {
-  try {
-    const result = await entregaService.registrarResultadoEntrega(req.params.loteId, req.user.sub, req.body);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al registrar resultado de entrega:", err);
-    return res.status(500).json({ error: err.message || "No se pudo registrar el resultado de la entrega" });
-  }
-}
+const registrarResultadoEntrega = (req, res) =>
+  handle(res, async () => res.json(await entregaService.registrarResultadoEntrega(req.params.loteId, req.user.sub, req.body)), "Error al registrar resultado de entrega:", null);
 
-async function getValeReposicion(req, res) {
-  try {
-    const result = await entregaService.getValeReposicion(req.params.valeId);
-    return res.json(result);
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al obtener vale de reposición:", err);
-    return res.status(500).json({ error: err.message || "No se pudo obtener el vale de reposición" });
-  }
-}
+const getValeReposicion = (req, res) =>
+  handle(res, async () => res.json(await entregaService.getValeReposicion(req.params.valeId)), "Error al obtener vale de reposición:", null);
 
-async function getTodosDepartamentos(req, res) {
-  try {
-    const departamentos = await entregaService.getTodosDepartamentos();
-    return res.json({ departamentos });
-  } catch (err) {
-    console.error("Error al obtener departamentos:", err);
-    return res.status(500).json({ error: "No se pudieron obtener los departamentos" });
-  }
-}
+const getTodosDepartamentos = (req, res) =>
+  handle(res, async () => res.json({ departamentos: await entregaService.getTodosDepartamentos() }), "Error al obtener departamentos:", "No se pudieron obtener los departamentos");
 
-async function getEscuelasParaEnvioDirecto(req, res) {
-  try {
-    const result = await entregaService.getEscuelasParaEnvioDirecto(req.query);
-    return res.json(result);
-  } catch (err) {
-    console.error("Error al obtener escuelas para envío directo:", err);
-    return res.status(500).json({ error: "No se pudieron obtener las escuelas" });
-  }
-}
+const getEscuelasParaEnvioDirecto = (req, res) =>
+  handle(res, async () => res.json(await entregaService.getEscuelasParaEnvioDirecto(req.query)), "Error al obtener escuelas para envío directo:", "No se pudieron obtener las escuelas");
 
 module.exports = {
   listarPedidosDisponibles,

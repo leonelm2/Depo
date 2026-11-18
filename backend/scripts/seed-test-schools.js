@@ -4,6 +4,10 @@ const bcrypt = require("bcryptjs");
 const dbConfig = require("../src/config/database");
 const { DEFAULT_ROLE_PERMISSIONS } = require("../src/permissions");
 
+if (process.env.NODE_ENV === 'production' || (process.env.DATABASE_URL || '').includes('supabase.com')) {
+  throw new Error('[SECURITY] Prohibido ejecutar scripts de seeding de prueba en producción.');
+}
+
 const pool = new Pool(dbConfig);
 
 function calcularFactorAsignacion(matriculados) {

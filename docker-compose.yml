@@ -8,12 +8,12 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-depo_stock}
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requerido}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./backend/depo_stock_dump.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./backend/src/migrations/sql:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-depo_stock}"]
       interval: 5s
@@ -32,12 +32,13 @@ services:
     environment:
       NODE_ENV: production
       PORT: 4000
-      JWT_SECRET: ${JWT_SECRET:-SUPER_SECRET_KEY_CAMBIAR_EN_PRODUCCION}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET requerido}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4000}
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${DB_NAME:-depo_stock}
       DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD requerido}
     ports:
       - "${PORT:-4000}:4000"
     volumes:

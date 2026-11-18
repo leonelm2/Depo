@@ -1,70 +1,58 @@
 const directorAreaService = require("../services/directorAreaService");
 
+function handleError(res, err, logPrefix, fallbackMessage) {
+  if (err.status) return res.status(err.status).json({ error: err.message });
+  console.error(logPrefix, err);
+  return res.status(500).json({ error: fallbackMessage });
+}
+
 async function getCatalogo(req, res) {
   try {
-    const result = await directorAreaService.getCatalogo(req.user, req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.getCatalogo(req.user, req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar catalogo de Direccion de Area:", err);
-    return res.status(500).json({ error: "No se pudo cargar catalogo" });
+    return handleError(res, err, "Error al cargar catalogo de Direccion de Area:", "No se pudo cargar catalogo");
   }
 }
 
 async function getAsignaciones(req, res) {
   try {
-    const result = await directorAreaService.getAsignaciones(req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.getAsignaciones(req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar asignaciones:", err);
-    return res.status(500).json({ error: "No se pudieron cargar las asignaciones" });
+    return handleError(res, err, "Error al cargar asignaciones:", "No se pudieron cargar las asignaciones");
   }
 }
 
 async function deleteAsignacion(req, res) {
   try {
-    const result = await directorAreaService.deleteAsignacion(req.params.id, req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.deleteAsignacion(req.params.id, req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al eliminar asignacion:", err);
-    return res.status(500).json({ error: "No se pudo eliminar la asignacion" });
+    return handleError(res, err, "Error al eliminar asignacion:", "No se pudo eliminar la asignacion");
   }
 }
 
 async function asignar(req, res) {
   try {
     const { supervisorId, institucionId } = req.body;
-    const result = await directorAreaService.asignar(req.user, req.directorAreaActingId, supervisorId, institucionId);
-    return res.json(result);
+    return res.json(await directorAreaService.asignar(req.user, req.directorAreaActingId, supervisorId, institucionId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al asignar:", err);
-    return res.status(500).json({ error: "No se pudo realizar la asignacion" });
+    return handleError(res, err, "Error al asignar:", "No se pudo realizar la asignacion");
   }
 }
 
 async function desasignar(req, res) {
   try {
     const { supervisorId, institucionId } = req.body;
-    const result = await directorAreaService.desasignar(supervisorId, institucionId, req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.desasignar(supervisorId, institucionId, req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al desasignar:", err);
-    return res.status(500).json({ error: "No se pudo eliminar la asignacion" });
+    return handleError(res, err, "Error al desasignar:", "No se pudo eliminar la asignacion");
   }
 }
 
 async function getSupervisores(req, res) {
   try {
-    const result = await directorAreaService.getSupervisores(req.user, req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.getSupervisores(req.user, req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar supervisores:", err);
-    return res.status(500).json({ error: "No se pudieron cargar los supervisores" });
+    return handleError(res, err, "Error al cargar supervisores:", "No se pudieron cargar los supervisores");
   }
 }
 
@@ -75,111 +63,81 @@ async function createSupervisor(req, res) {
       directorAreaActingId: req.directorAreaActingId,
       directorAreaActingJurisdiccion: req.directorAreaActingJurisdiccion
     };
-    const result = await directorAreaService.createSupervisor(context, req.body);
-    return res.status(201).json(result);
+    return res.status(201).json(await directorAreaService.createSupervisor(context, req.body));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al crear supervisor:", err);
-    return res.status(500).json({ error: "No se pudo crear el supervisor" });
+    return handleError(res, err, "Error al crear supervisor:", "No se pudo crear el supervisor");
   }
 }
 
 async function getEdificios(req, res) {
   try {
-    const result = await directorAreaService.getEdificios(req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.getEdificios(req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar edificios:", err);
-    return res.status(500).json({ error: "No se pudieron cargar los edificios" });
+    return handleError(res, err, "Error al cargar edificios:", "No se pudieron cargar los edificios");
   }
 }
 
 async function getInstitucionesDelEdificio(req, res) {
   try {
-    const result = await directorAreaService.getInstitucionesDelEdificio(req.directorAreaActingId, req.params.edificioId);
-    return res.json(result);
+    return res.json(await directorAreaService.getInstitucionesDelEdificio(req.directorAreaActingId, req.params.edificioId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar instituciones del edificio:", err);
-    return res.status(500).json({ error: "No se pudieron cargar las instituciones" });
+    return handleError(res, err, "Error al cargar instituciones del edificio:", "No se pudieron cargar las instituciones");
   }
 }
 
 async function getZonasEdificio(req, res) {
   try {
-    const result = await directorAreaService.getZonasEdificio(req.user, req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.getZonasEdificio(req.user, req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar zonas por edificio:", err);
-    return res.status(500).json({ error: "No se pudieron cargar las zonas" });
+    return handleError(res, err, "Error al cargar zonas por edificio:", "No se pudieron cargar las zonas");
   }
 }
 
 async function getInformes(req, res) {
   try {
-    const result = await directorAreaService.getInformes();
-    return res.json(result);
+    return res.json(await directorAreaService.getInformes());
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar informes:", err);
-    return res.status(500).json({ error: "No se pudieron cargar los informes" });
+    return handleError(res, err, "Error al cargar informes:", "No se pudieron cargar los informes");
   }
 }
 
 async function getSolicitudes(req, res) {
   try {
-    const result = await directorAreaService.getSolicitudes(req.directorAreaActingId);
-    return res.json(result);
+    return res.json(await directorAreaService.getSolicitudes(req.directorAreaActingId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al cargar solicitudes:", err);
-    return res.status(500).json({ error: "No se pudieron cargar las solicitudes" });
+    return handleError(res, err, "Error al cargar solicitudes:", "No se pudieron cargar las solicitudes");
   }
 }
 
 async function createZona(req, res) {
   try {
-    const result = await directorAreaService.createZona(req.user, req.directorAreaActingId, req.body);
-    return res.status(201).json(result);
+    return res.status(201).json(await directorAreaService.createZona(req.user, req.directorAreaActingId, req.body));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al crear zona:", err);
-    return res.status(500).json({ error: "Error al crear zona" });
+    return handleError(res, err, "Error al crear zona:", "Error al crear zona");
   }
 }
 
 async function updateZona(req, res) {
   try {
-    const result = await directorAreaService.updateZona(req.user, req.directorAreaActingId, req.params.zonaId, req.body);
-    return res.json(result);
+    return res.json(await directorAreaService.updateZona(req.user, req.directorAreaActingId, req.params.zonaId, req.body));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al editar zona:", err);
-    return res.status(500).json({ error: "Error al editar zona" });
+    return handleError(res, err, "Error al editar zona:", "Error al editar zona");
   }
 }
 
 async function deleteZona(req, res) {
   try {
-    const result = await directorAreaService.deleteZona(req.directorAreaActingId, req.params.zonaId);
-    return res.json(result);
+    return res.json(await directorAreaService.deleteZona(req.directorAreaActingId, req.params.zonaId));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al eliminar zona:", err);
-    return res.status(500).json({ error: "Error al eliminar zona" });
+    return handleError(res, err, "Error al eliminar zona:", "Error al eliminar zona");
   }
 }
 
 async function assignSupervisoresZona(req, res) {
   try {
-    const result = await directorAreaService.assignSupervisoresZona(req.directorAreaActingId, req.params.zonaId, req.body);
-    return res.json(result);
+    return res.json(await directorAreaService.assignSupervisoresZona(req.directorAreaActingId, req.params.zonaId, req.body));
   } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Error al asignar supervisores:", err);
-    return res.status(500).json({ error: "Error al asignar supervisores" });
+    return handleError(res, err, "Error al asignar supervisores:", "Error al asignar supervisores");
   }
 }
 

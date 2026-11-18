@@ -1,42 +1,40 @@
 const institucionService = require("../services/institucionService");
 
+function handleError(res, err, fallbackMessage, includeDetails = false) {
+  if (includeDetails) {
+    console.error("Error en consulta instituciones:", err.message);
+    const status = err?.status || 500;
+    const error = err?.status ? err.message : fallbackMessage;
+    return res.status(status).json({ error, details: err.message });
+  }
+  console.error(err);
+  if (err?.status) {
+    return res.status(err.status).json({ error: err.message });
+  }
+  return res.status(500).json({ error: fallbackMessage });
+}
+
 async function getPublicByCue(req, res) {
   try {
-    const { cue } = req.params;
-    const result = await institucionService.getPublicByCue(cue);
-    return res.json(result);
+    return res.json(await institucionService.getPublicByCue(req.params.cue));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo buscar la institución" });
+    return handleError(res, err, "No se pudo buscar la institución");
   }
 }
 
 async function listPublic(req, res) {
   try {
-    const result = await institucionService.listPublicInstituciones();
-    return res.json(result);
+    return res.json(await institucionService.listPublicInstituciones());
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo listar instituciones" });
+    return handleError(res, err, "No se pudo listar instituciones");
   }
 }
 
 async function list(req, res) {
   try {
-    const result = await institucionService.listInstituciones(req.user, req.query);
-    return res.json(result);
+    return res.json(await institucionService.listInstituciones(req.user, req.query));
   } catch (err) {
-    console.error('Error en consulta instituciones:', err.message);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message, details: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo listar instituciones", details: err.message });
+    return handleError(res, err, "No se pudo listar instituciones", true);
   }
 }
 
@@ -44,183 +42,110 @@ async function getHistorialGlobal(req, res) {
   try {
     const { desde, hasta, tipo, subtipoPedido, institucionId } = req.query;
     const result = await institucionService.getHistorialGlobal({
-      desde,
-      hasta,
-      tipo,
-      subtipoPedido,
-      institucionId,
-      user: req.user,
+      desde, hasta, tipo, subtipoPedido, institucionId, user: req.user,
     });
     return res.json(result);
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo obtener el historial" });
+    return handleError(res, err, "No se pudo obtener el historial");
   }
 }
 
 async function getById(req, res) {
   try {
-    const { id } = req.params;
-    const result = await institucionService.getInstitucionById(id, req.user);
-    return res.json(result);
+    return res.json(await institucionService.getInstitucionById(req.params.id, req.user));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo obtener la institución" });
+    return handleError(res, err, "No se pudo obtener la institución");
   }
 }
 
 async function getByCue(req, res) {
   try {
-    const { cue } = req.params;
-    const result = await institucionService.getInstitucionesByCue(cue, req.user);
-    return res.json(result);
+    return res.json(await institucionService.getInstitucionesByCue(req.params.cue, req.user));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo buscar la institución" });
+    return handleError(res, err, "No se pudo buscar la institución");
   }
 }
 
 async function create(req, res) {
   try {
     const authUserId = institucionService.getAuthUserId(req);
-    const result = await institucionService.createInstitucion(authUserId, req.body || {});
-    return res.status(201).json(result);
+    return res.status(201).json(await institucionService.createInstitucion(authUserId, req.body || {}));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo crear la institución" });
+    return handleError(res, err, "No se pudo crear la institución");
   }
 }
 
 async function update(req, res) {
   try {
-    const { id } = req.params;
     const authUserId = institucionService.getAuthUserId(req);
-    const result = await institucionService.updateInstitucion(authUserId, id, req.body || {});
-    return res.json(result);
+    return res.json(await institucionService.updateInstitucion(authUserId, req.params.id, req.body || {}));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo actualizar la institución" });
+    return handleError(res, err, "No se pudo actualizar la institución");
   }
 }
 
 async function deleteInstitucion(req, res) {
   try {
-    const { id } = req.params;
     const authUserId = institucionService.getAuthUserId(req);
-    const result = await institucionService.deleteInstitucion(authUserId, id);
-    return res.json(result);
+    return res.json(await institucionService.deleteInstitucion(authUserId, req.params.id));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo eliminar la institución" });
+    return handleError(res, err, "No se pudo eliminar la institución");
   }
 }
 
 async function getAsignaciones(req, res) {
   try {
-    const { id } = req.params;
-    const result = await institucionService.getAsignacionesByInstitucion(id, {
-      ...(req.query || {}),
-      user: req.user
+    const result = await institucionService.getAsignacionesByInstitucion(req.params.id, {
+      ...(req.query || {}), user: req.user
     });
     return res.json(result);
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo obtener asignaciones" });
+    return handleError(res, err, "No se pudo obtener asignaciones");
   }
 }
 
 async function asignar(req, res) {
   try {
-    const { id } = req.params;
-    const result = await institucionService.assignStock(id, req.body || {});
-    return res.json(result);
+    return res.json(await institucionService.assignStock(req.params.id, req.body || {}));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo asignar stock" });
+    return handleError(res, err, "No se pudo asignar stock");
   }
 }
 
 async function asignarMasivo(req, res) {
   try {
     const authUserId = institucionService.getAuthUserId(req);
-    const result = await institucionService.massAssignStock(authUserId, req.body || {});
-    return res.json(result);
+    return res.json(await institucionService.massAssignStock(authUserId, req.body || {}));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo realizar asignación masiva" });
+    return handleError(res, err, "No se pudo realizar asignación masiva");
   }
 }
 
 async function entregar(req, res) {
   try {
-    const { id } = req.params;
     const authUserId = institucionService.getAuthUserId(req);
-    const result = await institucionService.deliverStock(authUserId, id, req.body || {});
-    return res.json(result);
+    return res.json(await institucionService.deliverStock(authUserId, req.params.id, req.body || {}));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo registrar la entrega" });
+    return handleError(res, err, "No se pudo registrar la entrega");
   }
 }
 
 async function getResumenPeriodo(req, res) {
   try {
-    const { periodo } = req.params;
-    const result = await institucionService.getResumenPeriodo(periodo);
-    return res.json(result);
+    return res.json(await institucionService.getResumenPeriodo(req.params.periodo));
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo obtener resumen" });
+    return handleError(res, err, "No se pudo obtener resumen");
   }
 }
 
 async function getHistorialInstitucion(req, res) {
   try {
-    const { id } = req.params;
-    const result = await institucionService.getHistorialInstitucion(id, {
-      ...(req.query || {}),
-      user: req.user
+    const result = await institucionService.getHistorialInstitucion(req.params.id, {
+      ...(req.query || {}), user: req.user
     });
     return res.json(result);
   } catch (err) {
-    console.error(err);
-    if (err?.status) {
-      return res.status(err.status).json({ error: err.message });
-    }
-    return res.status(500).json({ error: "No se pudo obtener el historial" });
+    return handleError(res, err, "No se pudo obtener el historial");
   }
 }
 

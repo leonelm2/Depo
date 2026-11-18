@@ -17,6 +17,10 @@
  *   const token = getMockToken(admin);
  */
 
+if (process.env.NODE_ENV === 'production') {
+  throw new Error('[SECURITY] Prohibido cargar backend/src/mock/test_users.js en entorno productivo.');
+}
+
 const { PERMISSIONS, DEFAULT_ROLE_PERMISSIONS } = require('../permissions');
 
 /**

@@ -1,5 +1,11 @@
 const { defineConfig, devices } = require('@playwright/test');
 
+const dbUrl = process.env.DATABASE_URL || '';
+const dbHost = process.env.DB_HOST || '';
+if (dbUrl.includes('supabase.com') || dbUrl.includes('supabase.co') || dbHost.includes('supabase')) {
+  throw new Error('[SECURITY] Prohibido ejecutar suites de prueba automatizadas contra Supabase o bases de datos de producción.');
+}
+
 module.exports = defineConfig({
   testDir: './tests',
   timeout: 120000,

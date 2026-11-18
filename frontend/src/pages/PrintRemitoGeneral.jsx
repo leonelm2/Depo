@@ -59,22 +59,8 @@ export default function PrintRemitoGeneral() {
     )
   }
 
-  const rowsHTML = data.items.map((it) => {
-    const dif = it.diferencia
-    const difColor = dif === 0 ? '#166534' : (dif > 0 ? '#1d4ed8' : '#b91c1c')
-    const difLabel = dif === 0 ? 'Completo' : (dif > 0 ? `+${dif} extra` : `${dif} faltante`)
-    return `<tr>
-      <td>${it.producto}</td><td>${it.proveedor_nombre}</td>
-      <td style="text-align:center">${it.unidad_medida || '-'}</td>
-      <td style="text-align:center">${it.cantidad_adjudicada}</td>
-      <td style="text-align:center">${it.total_recibido}</td>
-      <td style="text-align:center;color:${difColor};font-weight:700">${difLabel}</td>
-    </tr>`
-  }).join('')
-
-  const remitosHTML = data.remitos.map((r) => (
-    `<tr><td>${r.numero}</td><td>${new Date(r.created_at).toLocaleString('es-AR')}</td><td>${r.deposito_nombre || '-'}</td><td>${r.usuario_nombre || '-'}</td></tr>`
-  )).join('')
+  const items = Array.isArray(data.items) ? data.items : []
+  const remitos = Array.isArray(data.remitos) ? data.remitos : []
 
   return (
     <div style={{ padding: 24 }}>
@@ -82,7 +68,9 @@ export default function PrintRemitoGeneral() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
           <div>
             <h2 style={{ margin: 0 }}>Remito General</h2>
-            <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>{data.titulo_display || `Licitación Anual ${data.anio}`}</p>
+            <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>
+              {data.titulo_display || `Licitación Anual ${data.anio}`}
+            </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="secondary" onClick={() => navigate(-1)}>Volver</button>
@@ -93,19 +81,59 @@ export default function PrintRemitoGeneral() {
           </div>
         </div>
 
-        <div className="print-remito-general" dangerouslySetInnerHTML={{ __html: `
-          <div style="margin-top:20px;border-top:2px solid #ff8200;padding-top:16px">
-            <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
-              <thead><tr><th style="text-align:left">Producto</th><th>Proveedor</th><th style="text-align:center">Unidad</th><th style="text-align:center">Adjudicado</th><th style="text-align:center">Recibido</th><th style="text-align:center">Estado</th></tr></thead>
-              <tbody>${rowsHTML}</tbody>
-            </table>
-            <h3>Remitos Parciales Incluidos</h3>
-            <table style="width:100%;border-collapse:collapse;margin-bottom:20px">
-              <thead><tr><th style="text-align:left">N° Remito</th><th>Fecha</th><th>Depósito</th><th>Operador</th></tr></thead>
-              <tbody>${remitosHTML}</tbody>
-            </table>
-          </div>
-        ` }} />
+        <div className="print-remito-general" style={{ marginTop: 20, borderTop: '2px solid #ff8200', paddingTop: 16 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 20 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left' }}>Producto</th>
+                <th>Proveedor</th>
+                <th style={{ textAlign: 'center' }}>Unidad</th>
+                <th style={{ textAlign: 'center' }}>Adjudicado</th>
+                <th style={{ textAlign: 'center' }}>Recibido</th>
+                <th style={{ textAlign: 'center' }}>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((it, idx) => {
+                const dif = Number(it.diferencia || 0)
+                const difColor = dif === 0 ? '#166534' : (dif > 0 ? '#1d4ed8' : '#b91c1c')
+                const difLabel = dif === 0 ? 'Completo' : (dif > 0 ? `+${dif} extra` : `${dif} faltante`)
+                return (
+                  <tr key={it.id || `${it.producto}-${idx}`}>
+                    <td>{it.producto}</td>
+                    <td>{it.proveedor_nombre}</td>
+                    <td style={{ textAlign: 'center' }}>{it.unidad_medida || '-'}</td>
+                    <td style={{ textAlign: 'center' }}>{it.cantidad_adjudicada}</td>
+                    <td style={{ textAlign: 'center' }}>{it.total_recibido}</td>
+                    <td style={{ textAlign: 'center', color: difColor, fontWeight: 700 }}>{difLabel}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+
+          <h3>Remitos Parciales Incluidos</h3>
+          <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 20 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left' }}>N° Remito</th>
+                <th>Fecha</th>
+                <th>Depósito</th>
+                <th>Operador</th>
+              </tr>
+            </thead>
+            <tbody>
+              {remitos.map((r, idx) => (
+                <tr key={r.id || `${r.numero}-${idx}`}>
+                  <td>{r.numero}</td>
+                  <td>{r.created_at ? new Date(r.created_at).toLocaleString('es-AR') : '-'}</td>
+                  <td>{r.deposito_nombre || '-'}</td>
+                  <td>{r.usuario_nombre || '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   )

@@ -1,20 +1,32 @@
-require("dotenv").config();
+require("./config/env");
 
 const { Pool } = require("pg");
 const dbConfig = require("./config/database");
+const logger = require("./utils/logger");
 
 const pool = new Pool(dbConfig);
 
-// Capturar errores en clientes inactivos del pool para prevenir crashes fatales en Serverless
 pool.on("error", (err) => {
-  console.error("[PostgreSQL Pool Error]", err.message || err);
+  logger.error("[PostgreSQL Pool Error]", err);
 });
 
-/**
- * Convierte placeholders SQLite (?) a PostgreSQL ($1, $2, ...)
- * @param {string} sql - Query con ? placeholders
- * @returns {string} - Query con $n placeholders
- */
+const TABLE_ID_MAP = {
+  usuario: "id_usuario",
+  producto: "id_producto",
+  institucion: "id_institucion",
+  pedido: "id_pedido",
+  rol: "id_rol",
+  categoria: "id_categoria",
+  edificio: "id_edificio",
+  movimiento_stock: "id_movimiento",
+  proveedor: "id_proveedor",
+  detalle_pedido: "id_detalle_pedido",
+  baja_stock: "id_baja",
+  kit_escuela: "id",
+  kit_producto_anual: "id",
+  zona: "id",
+};
+
 function convertPlaceholders(sql) {
   if (!sql || !sql.includes("?")) return sql;
   const matches = sql.match(/\$(\d+)/g);
@@ -34,56 +46,32 @@ function sanitizeParams(params = []) {
   return params.map((p) => (p === undefined ? null : p));
 }
 
-/**
- * Adapta SQL de SQLite a PostgreSQL
- * @param {string} sql - Query SQL
- * @returns {string} - Query adaptada
- */
 function adaptSql(sql) {
   let adapted = convertPlaceholders(sql);
-  // CURRENT_TIMESTAMP → NOW() para consistencia
   adapted = adapted.replace(/CURRENT_TIMESTAMP/gi, "NOW()");
-  // INTEGER PRIMARY KEY AUTOINCREMENT → SERIAL PRIMARY KEY
   adapted = adapted.replace(/INTEGER\s+PRIMARY\s+KEY\s+AUTOINCREMENT/gi, "SERIAL PRIMARY KEY");
   return adapted;
 }
 
-/**
- * Ejecuta una query que modifica datos (INSERT, UPDATE, DELETE)
- * @param {string} sql - Query SQL con placeholders ? o $1, $2, etc.
- * @param {Array} params - Parámetros de la query
- * @returns {Promise<{rowCount: number, rows: Array, lastID: number, changes: number}>}
- */
-async function run(sql, params = []) {
+function prepareInsertSql(adaptedSql) {
+  if (!/^\s*INSERT/i.test(adaptedSql) || /RETURNING/i.test(adaptedSql)) {
+    return adaptedSql;
+  }
+  const cleanSql = adaptedSql.replace(/"/g, "");
+  const tableMatch = cleanSql.match(/INSERT\s+INTO\s+(?:public\.)?(\w+)/i);
+  const table = tableMatch ? tableMatch[1].toLowerCase() : "";
+  const idField = TABLE_ID_MAP[table] || "id";
+  return adaptedSql.replace(/;?\s*$/, ` RETURNING ${idField} as id`);
+}
+
+async function runWithExecutor(executor, sql, params = []) {
   const adaptedSql = adaptSql(sql);
   const cleanParams = sanitizeParams(params);
-  // console.debug("[DBG] SQL (adapted):", adaptedSql, "Params:", JSON.stringify(cleanParams));
-  // Para INSERT, añadir RETURNING con el campo de id correcto
-  let finalSql = adaptedSql;
-  if (/^\s*INSERT/i.test(adaptedSql) && !/RETURNING/i.test(adaptedSql)) {
-    // Detectar la tabla para usar el campo id correcto
-    const cleanSql = adaptedSql.replace(/"/g, '');
-    const tableMatch = cleanSql.match(/INSERT\s+INTO\s+(?:public\.)?(\w+)/i);
-    const table = tableMatch ? tableMatch[1].toLowerCase() : '';
-    let idField = 'id';
-    if (table === 'usuario') idField = 'id_usuario';
-    else if (table === 'producto') idField = 'id_producto';
-    else if (table === 'institucion') idField = 'id_institucion';
-    else if (table === 'pedido') idField = 'id_pedido';
-    else if (table === 'rol') idField = 'id_rol';
-    else if (table === 'categoria') idField = 'id_categoria';
-    else if (table === 'edificio') idField = 'id_edificio';
-    else if (table === 'movimiento_stock') idField = 'id_movimiento';
-    else if (table === 'proveedor') idField = 'id_proveedor';
-    else if (table === 'detalle_pedido') idField = 'id_detalle_pedido';
-    else if (table === 'baja_stock') idField = 'id_baja';
-    else if (table === 'kit_escuela') idField = 'id';
-    else if (table === 'kit_producto_anual') idField = 'id';
-    else if (table === 'zona') idField = 'id';
-    finalSql = adaptedSql.replace(/;?\s*$/, ` RETURNING ${idField} as id`);
-  }
-  const result = await pool.query(finalSql, cleanParams);
-  const returnedId = result.rows[0]?.id || (result.rows[0] ? result.rows[0][Object.keys(result.rows[0])[0]] : null);
+  const finalSql = prepareInsertSql(adaptedSql);
+  const result = await executor.query(finalSql, cleanParams);
+  const returnedId =
+    result.rows[0]?.id ||
+    (result.rows[0] ? result.rows[0][Object.keys(result.rows[0])[0]] : null);
   return {
     rowCount: result.rowCount,
     rows: result.rows,
@@ -92,12 +80,10 @@ async function run(sql, params = []) {
   };
 }
 
-/**
- * Obtiene una sola fila
- * @param {string} sql - Query SQL
- * @param {Array} params - Parámetros
- * @returns {Promise<Object|undefined>}
- */
+async function run(sql, params = []) {
+  return runWithExecutor(pool, sql, params);
+}
+
 async function get(sql, params = []) {
   const adaptedSql = adaptSql(sql);
   const cleanParams = sanitizeParams(params);
@@ -105,12 +91,6 @@ async function get(sql, params = []) {
   return result.rows[0];
 }
 
-/**
- * Obtiene todas las filas
- * @param {string} sql - Query SQL
- * @param {Array} params - Parámetros
- * @returns {Promise<Array>}
- */
 async function all(sql, params = []) {
   const adaptedSql = adaptSql(sql);
   const cleanParams = sanitizeParams(params);
@@ -119,18 +99,47 @@ async function all(sql, params = []) {
 }
 
 /**
- * Inicializa la base de datos - usa las tablas existentes del esquema base_prueba.sql
- * Tabla principal de usuarios: usuario (id_usuario, nombre, apellido, dni, email, password, telefono, id_institucion, role, activo, created_at)
+ * Ejecuta una función dentro de una transacción PostgreSQL atómica (BEGIN / COMMIT / ROLLBACK).
+ * Provee un objeto `tx` con métodos `query`, `run`, `get` y `all` vinculados al mismo cliente.
  */
-async function initDb() {
-  // Verificar conexión
-  await get("SELECT 1");
-  console.log("Database connection successful");
+async function withTransaction(workFn) {
+  const client = await pool.connect();
+  const tx = {
+    client,
+    query: (sql, params) => client.query(adaptSql(sql), sanitizeParams(params)),
+    run: (sql, params) => runWithExecutor(client, sql, params),
+    get: async (sql, params) => {
+      const res = await client.query(adaptSql(sql), sanitizeParams(params));
+      return res.rows[0];
+    },
+    all: async (sql, params) => {
+      const res = await client.query(adaptSql(sql), sanitizeParams(params));
+      return res.rows;
+    },
+  };
+
+  try {
+    await client.query("BEGIN");
+    const result = await workFn(tx);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    try {
+      await client.query("ROLLBACK");
+    } catch (rollbackErr) {
+      logger.error("[db.pg] Error en ROLLBACK", rollbackErr);
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
 }
 
-/**
- * Cierra el pool de conexiones
- */
+async function initDb() {
+  await get("SELECT 1");
+  logger.info("Database connection successful");
+}
+
 async function closeDb() {
   await pool.end();
 }
@@ -140,6 +149,7 @@ module.exports = {
   run,
   get,
   all,
+  withTransaction,
   initDb,
   closeDb,
 };
