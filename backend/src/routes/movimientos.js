@@ -20,6 +20,9 @@ router.get("/bajas", authorizePermissions(PERMISSIONS.MOVIMIENTOS_VIEW), movimie
 // Obtener un movimiento (solo IDs numéricos para no colisionar con /bajas)
 router.get("/:id(\\d+)", authorizePermissions(PERMISSIONS.MOVIMIENTOS_VIEW), movimientoController.obtenerMovimiento);
 
+// Eliminar un movimiento (sólo admin)
+router.delete("/:id(\\d+)", movimientoController.eliminarMovimiento);
+
 // Crear movimiento
 router.post("/", authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE), movimientoController.crearMovimiento);
 

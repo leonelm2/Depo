@@ -61,7 +61,7 @@ const getRemitoGeneralLicitacion = (req, res) =>
   handle(res, async () => res.json(await depositoService.getRemitoGeneralLicitacion(req.params.id)), "Error generando remito general:", "No se pudo generar el remito general");
 
 const getVencimientosProximos = (req, res) =>
-  handle(res, async () => res.json({ alertas: await depositoService.getVencimientosProximos(Number(req.query.dias || 60)) }), "[vencimientos-proximos] Error detallado:", "Error al obtener alertas de vencimiento", true);
+  handle(res, async () => res.json({ alertas: await depositoService.getVencimientosProximos(Number(req.query.dias || 60), req.user) }), "[vencimientos-proximos] Error detallado:", "Error al obtener alertas de vencimiento", true);
 
 const getDistribucionZonasPendientes = (req, res) =>
   handle(res, async () => {
@@ -94,10 +94,10 @@ const registrarSalidaDistribucion = (req, res) =>
   handle(res, async () => res.json(await depositoService.registrarSalidaDistribucion({ ...req.body, user: req.user })), "Error al registrar salida distribución:", null);
 
 const diagnosticoStock = (req, res) =>
-  handle(res, async () => res.json(await depositoService.diagnosticoStock()), "Error en diagnóstico de stock:", "Error al ejecutar diagnóstico de stock");
+  handle(res, async () => res.json(await depositoService.diagnosticoStock(req.user)), "Error en diagnóstico de stock:", "Error al ejecutar diagnóstico de stock");
 
 const reconciliarStock = (req, res) =>
-  handle(res, async () => res.json(await depositoService.reconciliarStock(req.user.sub)), "Error en reconciliación de stock:", "Error al reconciliar stock");
+  handle(res, async () => res.json(await depositoService.reconciliarStock(req.user.sub, req.user)), "Error en reconciliación de stock:", "Error al reconciliar stock");
 
 const registrarDevolucion = (req, res) =>
   handle(res, async () => res.json(await depositoService.registrarDevolucion(req.params.id, req.body, req.user)), "Error al registrar devolución:", "No se pudo registrar la devolución");
