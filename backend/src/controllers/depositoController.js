@@ -25,13 +25,43 @@ const getStockByDeposito = (req, res) =>
   handle(res, async () => res.json(await depositoService.getStockByDeposito(req.params.id, req.user)), "Error obteniendo stock:", "No se pudo obtener stock");
 
 const moverStock = (req, res) =>
-  handle(res, async () => res.json(await depositoService.moverStock({ ...req.body, user: req.user })), "Error moviendo entre depósitos:", "Error moviendo entre depósitos");
+  handle(res, async () => {
+    const { id_producto, cantidad, origen_id, destino_id, motivo, dependencia_destino } = req.body || {};
+    const dependencia = typeof dependencia_destino === "string" ? dependencia_destino.trim() : "";
+    if (!id_producto || !cantidad || !origen_id || (!destino_id && !dependencia)) {
+      return res.status(400).json({ error: "Faltan campos obligatorios" });
+    }
+    return res.json(await depositoService.moverStock({
+      id_producto,
+      cantidad,
+      origen_id,
+      destino_id: destino_id || null,
+      dependencia_destino: dependencia || null,
+      motivo,
+      user: req.user
+    }));
+  }, "Error moviendo entre depósitos:", "Error moviendo entre depósitos");
 
 const getTraslados = (req, res) =>
   handle(res, async () => res.json({ traslados: await depositoService.getTraslados() }), "Error obteniendo traslados:", "No se pudo obtener el historial de traslados");
 
 const registrarIngreso = (req, res) =>
-  handle(res, async () => res.json(await depositoService.registrarIngreso({ id: req.params.id, ...req.body, user: req.user })), "Error en ingreso:", "No se pudo registrar ingreso", true);
+  handle(res, async () => {
+    const { id_producto, cantidad, id_proveedor, motivo, fecha_vencimiento, imagen } = req.body || {};
+    if (!id_producto || !cantidad) {
+      return res.status(400).json({ error: "Producto y cantidad requeridos" });
+    }
+    return res.json(await depositoService.registrarIngreso({
+      id: req.params.id,
+      id_producto,
+      cantidad,
+      id_proveedor,
+      motivo,
+      fecha_vencimiento,
+      imagen,
+      user: req.user
+    }));
+  }, "Error en ingreso:", "No se pudo registrar ingreso", true);
 
 const registrarEgreso = (req, res) =>
   handle(res, async () => res.json(await depositoService.registrarEgreso({ id: req.params.id, ...req.body, user: req.user })), "Error en egreso:", "No se pudo registrar egreso");

@@ -1,12 +1,13 @@
 import ActionIcon from '../ui/ActionIcon'
 import SelectorTrigger from '../ui/SelectorTrigger'
-import { ESTADOS_PRODUCTO } from './movimientosHelpers'
+import { ESTADOS_PRODUCTO, comprimirImagen, isCivico } from './movimientosHelpers'
 
 export default function IngresoModal({
   ingresoModalOpen,
   setIngresoModalOpen,
   depositosDisponibles,
   ingresoDeposito,
+  setIngresoDeposito,
   productos,
   ingresoItem,
   setIngresoItem,
@@ -18,7 +19,12 @@ export default function IngresoModal({
   removeFromIngreso,
   ingresoMotivo,
   setIngresoMotivo,
+  ingresoFoto,
+  setIngresoFoto,
   handleIngresoSubmit,
+  isOperadorCivico,
+  isOperadorDeposito,
+  setMsg,
 }) {
   if (!ingresoModalOpen) return null
 
@@ -75,8 +81,21 @@ export default function IngresoModal({
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1.2 }}>Registrar Ingreso</div>
-              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                Depósito: <strong>{depositosDisponibles.find(d => String(d.id) === String(ingresoDeposito))?.nombre || 'Central'}</strong>
+              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span>Depósito:</span>
+                {depositosDisponibles.length > 1 ? (
+                  <select
+                    value={ingresoDeposito}
+                    onChange={e => setIngresoDeposito(e.target.value)}
+                    style={{ padding: '2px 6px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}
+                  >
+                    {depositosDisponibles.map(d => (
+                      <option key={d.id} value={d.id}>{d.nombre}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <strong>{depositosDisponibles.find(d => String(d.id) === String(ingresoDeposito))?.nombre || (isOperadorCivico ? 'Centro Cívico' : 'Central')}</strong>
+                )}
               </div>
             </div>
           </div>
@@ -150,11 +169,22 @@ export default function IngresoModal({
                       <option key={`prov-${prov.id}`} value={`prov-${prov.id}`}>{prov.nombre}</option>
                     ))}
                   </optgroup>
-                  <optgroup label="Depósitos (traslado)">
-                    {depositos.filter(d => String(d.id) !== String(ingresoDeposito)).map(d => (
-                      <option key={`dep-${d.id}`} value={`dep-${d.id}`}>{d.nombre}</option>
-                    ))}
-                  </optgroup>
+                  {!isOperadorCivico && (() => {
+                    const trasladosDisponibles = depositos.filter(d => {
+                      if (String(d.id) === String(ingresoDeposito)) return false
+                      // Si es operador de depósito, quitar traslados desde Centro Cívico
+                      if (isOperadorDeposito && isCivico(d)) return false
+                      return true
+                    })
+                    if (trasladosDisponibles.length === 0) return null
+                    return (
+                      <optgroup label="Depósitos (traslado)">
+                        {trasladosDisponibles.map(d => (
+                          <option key={`dep-${d.id}`} value={`dep-${d.id}`}>{d.nombre}</option>
+                        ))}
+                      </optgroup>
+                    )
+                  })()}
                 </select>
               </div>
             </div>
@@ -281,6 +311,38 @@ export default function IngresoModal({
               placeholder="Ej: Compra ordinaria, donación, devolución..."
               style={{ width: '100%', padding: '9px 14px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', minHeight: 40 }}
             />
+          </div>
+
+          {/* Foto (opcional) */}
+          <div style={{ marginTop: 12 }}>
+            <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Foto del ingreso (Opcional)</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={async (e) => {
+                const file = e.target.files?.[0]
+                if (!file) return
+                try {
+                  setIngresoFoto(await comprimirImagen(file))
+                } catch (err) {
+                  setIngresoFoto(null)
+                  setMsg({ text: err.message, type: 'error' })
+                }
+                e.target.value = ''
+              }}
+              style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px dashed #cbd5e1', fontSize: '0.875rem', background: '#fff' }}
+            />
+            {ingresoFoto && (
+              <div style={{ position: 'relative', width: 72, height: 72, marginTop: 10, borderRadius: 8, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+                <img src={ingresoFoto.datos} alt="Foto del ingreso" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <button
+                  type="button"
+                  aria-label="Quitar foto"
+                  onClick={() => setIngresoFoto(null)}
+                  style={{ position: 'absolute', top: 2, right: 2, background: 'rgba(255,0,0,0.7)', color: 'white', border: 'none', borderRadius: '50%', width: 20, height: 20, fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                >×</button>
+              </div>
+            )}
           </div>
         </div>
 

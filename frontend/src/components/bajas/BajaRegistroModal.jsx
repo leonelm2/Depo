@@ -6,7 +6,9 @@ export default function BajaRegistroModal({
   handleSubmit,
   form,
   setForm,
-  depositos,
+  depositosBajaDisponibles,
+  esJefeDeposito,
+  isOperadorCivico,
   productos,
   setProdModalOpen,
   stockDisponible,
@@ -59,16 +61,13 @@ export default function BajaRegistroModal({
             <div>
               <label>Depósito de origen</label>
               <select
-                value={form.depositoId || '1'}
+                value={form.depositoId || (depositosBajaDisponibles[0]?.id ? String(depositosBajaDisponibles[0].id) : (isOperadorCivico ? '2' : '1'))}
                 onChange={e => setForm(prev => ({ ...prev, depositoId: e.target.value }))}
-                disabled
+                disabled={!esJefeDeposito && depositosBajaDisponibles.length <= 1}
               >
-                {depositos
-                  .filter(d => (d.tipo || d.tipo_deposito) === 'central' || String(d.id) === '1' || String(d.nombre || '').toLowerCase().includes('central'))
-                  .map(d => (
-                    <option key={d.id} value={d.id}>{d.nombre}</option>
-                  ))
-                }
+                {depositosBajaDisponibles.map(d => (
+                  <option key={d.id} value={d.id}>{d.nombre}</option>
+                ))}
               </select>
             </div>
 

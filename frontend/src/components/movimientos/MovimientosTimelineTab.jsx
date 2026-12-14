@@ -15,6 +15,7 @@ export default function MovimientosTimelineTab({
   setFilterProveedor,
   loadMovimientos,
   movimientos,
+  productos,
   instituciones,
   canCreate,
   setDetalleData,
@@ -84,9 +85,13 @@ export default function MovimientosTimelineTab({
             const proveedoresResumen = [...new Set(group.items.map(item => item.proveedor_nombre).filter(Boolean))]
 
             let proveedorDisplay = '-'
-            if (first.tipo === 'egreso') proveedorDisplay = first.institucion_nombre || '-'
-            else if (first.tipo === 'ingreso') proveedorDisplay = proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : 'Sin proveedor'
-            else proveedorDisplay = proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : '-'
+            if (first.tipo === 'egreso') {
+              proveedorDisplay = first.dependencia_destino ? `🏛️ ${first.dependencia_destino}` : (first.institucion_nombre ? `🏫 ${first.institucion_nombre}` : '-')
+            } else if (first.tipo === 'ingreso') {
+              proveedorDisplay = proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : 'Sin proveedor'
+            } else {
+              proveedorDisplay = proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : '-'
+            }
 
             const productosDisplay = isMulti
               ? [...new Set(group.items.map(item => item.producto_nombre).filter(Boolean))].join(', ')
@@ -130,9 +135,11 @@ export default function MovimientosTimelineTab({
                   onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.05)'; e.currentTarget.style.borderColor = '#e2e8f0' }}
                   onClick={() => {
                     setDetalleData({
-                      proveedor: proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : (first.tipo === 'egreso' ? first.institucion_nombre : null),
+                      proveedor: proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : (first.tipo === 'egreso' ? (first.dependencia_destino ? `🏛️ ${first.dependencia_destino}` : first.institucion_nombre) : null),
                       deposito: first.deposito_nombre,
-                      institucion: first.institucion_nombre,
+                      institucion: first.dependencia_destino ? `Centro Cívico - ${first.dependencia_destino}` : first.institucion_nombre,
+                      dependencia_destino: first.dependencia_destino,
+                      cargo_retira: first.cargo_retira,
                       fecha_pedido: first.fecha_pedido,
                       fecha_salida_camion: first.fecha_salida_camion,
                       productos: group.items
@@ -182,7 +189,7 @@ export default function MovimientosTimelineTab({
                       <button
                         type="button"
                         className="secondary"
-                        onClick={(e) => { e.stopPropagation(); printMovimiento(group.items, instituciones) }}
+                        onClick={(e) => { e.stopPropagation(); printMovimiento(group.items, instituciones, productos) }}
                         title="Imprimir movimiento"
                         style={{ width: 'auto', margin: 0, minWidth: 32, padding: '4px 10px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6 }}
                       >

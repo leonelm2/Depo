@@ -2,6 +2,51 @@ export const ESTADOS_PRODUCTO = ['nuevo', 'usado', 'dañado', 'reparado']
 export const CARGOS = ['director/a', 'vicedirector/a', 'secretario/a', 'rector/a', 'maestro/a a cargo']
 export const MINISTERIO_LOGO_URL = '/faviconmin.png'
 
+export const CARGOS_CENTRO_CIVICO = [
+  'Jefe/a de Área / Departamento',
+  'Director/a',
+  'Subdirector/a',
+  'Secretario/a',
+  'Administrativo/a',
+  'Personal de Servicio',
+  'Técnico/a / Asesor/a',
+  'Mesa de Entradas',
+  'Otro'
+]
+
+export const isCivico = (d) => {
+  if (!d) return false
+  const tipo = (d.tipo || d.tipo_deposito || '').toLowerCase()
+  const nombre = (d.nombre || '').toLowerCase()
+  return tipo === 'centro_civico' || nombre.includes('civico') || nombre.includes('cívico')
+}
+
+// Reduce la foto a JPEG (máx. 1280px) para no superar el límite de tamaño del request
+export function comprimirImagen(file, maxLado = 1280, calidad = 0.8) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen'))
+    reader.onload = (ev) => {
+      const img = new Image()
+      img.onerror = () => reject(new Error('El archivo seleccionado no es una imagen válida'))
+      img.onload = () => {
+        const escala = Math.min(1, maxLado / Math.max(img.width, img.height))
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.round(img.width * escala)
+        canvas.height = Math.round(img.height * escala)
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+        resolve({
+          nombre: file.name.replace(/\.[^.]+$/, '') + '.jpg',
+          mime_type: 'image/jpeg',
+          datos: canvas.toDataURL('image/jpeg', calidad)
+        })
+      }
+      img.src = ev.target.result
+    }
+    reader.readAsDataURL(file)
+  })
+}
+
 export const getTodayStr = () => {
   const d = new Date()
   const offset = d.getTimezoneOffset()
@@ -33,7 +78,7 @@ export const groupMovimientos = (movimientos) => {
 
   movimientos.forEach((m) => {
     const timeStr = m.created_at ? new Date(m.created_at).toISOString().slice(0, 16) : ''
-    const key = `${m.tipo}|${m.motivo || ''}|${m.institucion_nombre || ''}|${m.cargo_retira || ''}|${m.fecha_pedido || ''}|${m.fecha_salida_camion || ''}|${m.usuario_nombre || ''}|${timeStr}`
+    const key = `${m.tipo}|${m.motivo || ''}|${m.dependencia_destino || ''}|${m.institucion_nombre || ''}|${m.cargo_retira || ''}|${m.fecha_pedido || ''}|${m.fecha_salida_camion || ''}|${m.usuario_nombre || ''}|${timeStr}`
 
     if (currentGroup && currentGroup.key === key) {
       currentGroup.items.push(m)

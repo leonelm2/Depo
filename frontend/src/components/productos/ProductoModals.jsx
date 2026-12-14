@@ -125,12 +125,6 @@ export function EditProductoModal({
             <label>Unidad de medida</label>
             <input type="text" value={editModal.unidad_medida} onChange={e => setEditModal({ ...editModal, unidad_medida: e.target.value })} placeholder="Ej: unidad, litro, kg, pack" />
           </div>
-          {(user?.role === 'admin' || user?.role === 'master') && (
-            <div>
-              <label>Stock actual</label>
-              <input type="number" value={editModal.stock_actual} onChange={e => setEditModal({ ...editModal, stock_actual: e.target.value })} placeholder="0" min="0" />
-            </div>
-          )}
           <div>
             <label>Stock mínimo (alerta)</label>
             <input type="number" value={editModal.stock_minimo} onChange={e => setEditModal({ ...editModal, stock_minimo: e.target.value })} placeholder="0" min="0" />
@@ -208,7 +202,8 @@ export function DeleteProductoModal({
 
 export function DetailProductoModal({
   detailModal,
-  onClose
+  onClose,
+  isOperadorCivico
 }) {
   return (
     <Modal
@@ -233,26 +228,32 @@ export function DetailProductoModal({
           </div>
 
           <h4 style={{ marginBottom: 12 }}>📦 Distribución por Depósito</h4>
-          {detailModal.depositos?.length === 0 ? (
-            <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No hay stock registrado en ningún depósito.</p>
-          ) : (
-            <table style={{ marginBottom: 24 }}>
-              <thead>
-                <tr style={{ background: '#f1f5f9' }}>
-                  <th>Depósito</th>
-                  <th style={{ textAlign: 'right' }}>Cantidad</th>
-                </tr>
-              </thead>
-              <tbody>
-                {detailModal.depositos.map((d, idx) => (
-                  <tr key={idx}>
-                    <td>{d.deposito}</td>
-                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--blue)' }}>{d.cantidad}</td>
+          {(() => {
+            const deps = isOperadorCivico
+              ? (detailModal.depositos || []).filter(d => (d.deposito || '').toLowerCase().includes('civico') || (d.deposito || '').toLowerCase().includes('cívico'))
+              : (detailModal.depositos || [])
+            if (deps.length === 0) {
+              return <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>No hay stock registrado{isOperadorCivico ? ' en el Centro Cívico' : ' en ningún depósito'}.</p>
+            }
+            return (
+              <table style={{ marginBottom: 24 }}>
+                <thead>
+                  <tr style={{ background: '#f1f5f9' }}>
+                    <th>Depósito</th>
+                    <th style={{ textAlign: 'right' }}>Cantidad</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+                </thead>
+                <tbody>
+                  {deps.map((d, idx) => (
+                    <tr key={idx}>
+                      <td>{d.deposito}</td>
+                      <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--blue)' }}>{d.cantidad}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )
+          })()}
 
           <h4 style={{ marginBottom: 12 }}>📅 Fechas de Vencimiento</h4>
           {detailModal.vencimientos?.length === 0 ? (

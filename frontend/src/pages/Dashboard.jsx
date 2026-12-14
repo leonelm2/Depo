@@ -102,6 +102,23 @@ export default function Dashboard() {
     })
   }, [hasPermission, user])
 
+  const groupedTabs = useMemo(() => {
+    const groups = []
+    const sectionMap = new Map()
+
+    visibleTabs.forEach((tab) => {
+      const sec = tab.section || 'General'
+      if (!sectionMap.has(sec)) {
+        const group = { section: sec, tabs: [] }
+        sectionMap.set(sec, group)
+        groups.push(group)
+      }
+      sectionMap.get(sec).tabs.push(tab)
+    })
+
+    return groups
+  }, [visibleTabs])
+
   useEffect(() => {
     if (!visibleTabs.some((tab) => tab.key === activeTab)) {
       setActiveTab(visibleTabs[0]?.key || 'inicio')
@@ -205,34 +222,46 @@ export default function Dashboard() {
           <hr className="dashboard-sidebar-divider" />
 
           <nav className="dashboard-nav" aria-label="Panel administrativo">
-            {visibleTabs.map((tab) => {
-              const Icon = tab.icon || GridIcon
-              const isActive = activeTab === tab.key
-              const isAreaComprasProducts = user?.role === 'area_compras' && tab.key === 'productos'
-              let label = tab.label
-              if (tab.key === 'usuarios' && user?.role === 'director_area') label = 'Supervisores'
-              const displayLabel = isAreaComprasProducts ? 'Stock de Productos' : label
-              const roleLabel = user?.role === 'master' && tab.roleFor ? tab.roleFor : null
-
+            {groupedTabs.map((group) => {
+              const showSectionHeader = group.section && group.section !== 'Principal'
               return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={`dashboard-nav-item ${isActive ? 'active' : ''}`}
-                  onClick={() => {
-                    setActiveTab(tab.key)
-                    closeSidebar()
-                  }}
-                  title={roleLabel ? `Rol: ${roleLabel}` : ''}
-                >
-                  <span className="dashboard-nav-icon" aria-hidden="true">
-                    <Icon />
-                  </span>
-                  <span className="dashboard-nav-copy">
-                    <span className="dashboard-nav-label">{displayLabel}</span>
-                    {roleLabel && <span className="dashboard-nav-role">{roleLabel}</span>}
-                  </span>
-                </button>
+                <div key={group.section} className="dashboard-nav-group">
+                  {showSectionHeader && (
+                    <div className="dashboard-nav-section">
+                      <span className="dashboard-nav-section-label">{group.section}</span>
+                    </div>
+                  )}
+                  {group.tabs.map((tab) => {
+                    const Icon = tab.icon || GridIcon
+                    const isActive = activeTab === tab.key
+                    const isAreaComprasProducts = user?.role === 'area_compras' && tab.key === 'productos'
+                    let label = tab.label
+                    if (tab.key === 'usuarios' && user?.role === 'director_area') label = 'Supervisores'
+                    const displayLabel = isAreaComprasProducts ? 'Stock de Productos' : label
+                    const roleLabel = user?.role === 'master' && tab.roleFor ? tab.roleFor : null
+
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        className={`dashboard-nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => {
+                          setActiveTab(tab.key)
+                          closeSidebar()
+                        }}
+                        title={roleLabel ? `Rol: ${roleLabel}` : ''}
+                      >
+                        <span className="dashboard-nav-icon" aria-hidden="true">
+                          <Icon />
+                        </span>
+                        <span className="dashboard-nav-copy">
+                          <span className="dashboard-nav-label">{displayLabel}</span>
+                          {roleLabel && <span className="dashboard-nav-role">{roleLabel}</span>}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
               )
             })}
           </nav>
@@ -275,6 +304,22 @@ export default function Dashboard() {
                       const nClean = n.toLowerCase().startsWith('nivel') ? n : `Nivel ${n}`
                       return ` (${nClean})`
                     })()}
+                    {user?.role === 'master' && (
+                      <span
+                        style={{
+                          marginLeft: 6,
+                          fontSize: '0.72rem',
+                          background: '#eff6ff',
+                          color: '#1d4ed8',
+                          border: '1px solid #bfdbfe',
+                          padding: '1px 6px',
+                          borderRadius: 4,
+                          fontWeight: 700,
+                        }}
+                      >
+                        Solo Lectura
+                      </span>
+                    )}
                   </span>
                 </div>
               </div>
@@ -327,6 +372,22 @@ export default function Dashboard() {
                   Creá un usuario con rol Director de area para usar los paneles de direccion y planillas.
                 </span>
               )}
+              <span
+                style={{
+                  marginLeft: 'auto',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: '0.82rem',
+                  color: '#475569',
+                  background: '#e2e8f0',
+                  padding: '4px 10px',
+                  borderRadius: 6,
+                  fontWeight: 600,
+                }}
+              >
+                🔒 Modo Visualización Global (Sin edición)
+              </span>
             </div>
           )}
 

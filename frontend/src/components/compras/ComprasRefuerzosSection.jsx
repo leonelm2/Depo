@@ -8,12 +8,13 @@ export default function ComprasRefuerzosSection({
   loading,
   editQty,
   handleEditQty,
+  isMaster,
 }) {
   return (
     <section className="card" style={{ padding: 24, minHeight: 'auto', width: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
         <h3 style={{ margin: 0 }}>🚨 Refuerzos sin stock</h3>
-        {listadoPendienteRefuerzo.length > 0 && (
+        {listadoPendienteRefuerzo.length > 0 && !isMaster && (
           <button className="primary" onClick={() => setShowConfirmPublicar(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <ActionIcon name="agregar" size={15} /> Crear licitación de refuerzo
           </button>

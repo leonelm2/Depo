@@ -1,5 +1,4 @@
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
-import ActionIcon from '../ui/ActionIcon'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
@@ -48,13 +47,6 @@ export function InstitucionesListadoTable({
                     ) : (
                       <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Sin kit</span>
                     )}
-                    <button 
-                      onClick={() => setAssignKitModal({ open: true, instId: inst.id, kit_id: inst.kit_id || '', kit_cantidad: inst.kit_cantidad || '', instNombre: inst.nombre })}
-                      style={{ margin: 0, padding: '4px 8px', background: 'transparent', border: '1px solid var(--border)', color: 'var(--dark)' }}
-                      title="Asignar Kit"
-                    >
-                      <ActionIcon name="editar" size={14} />
-                    </button>
                   </div>
                 </td>
               )}

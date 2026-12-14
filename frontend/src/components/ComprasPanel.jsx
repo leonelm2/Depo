@@ -1,4 +1,5 @@
 import PrintButton from './PrintButton'
+import { useAuth } from '../context/AuthContext'
 import { useComprasPanel } from '../hooks/useComprasPanel'
 import ComprasLicitacionSection from './compras/ComprasLicitacionSection'
 import ComprasListadoFinalSection from './compras/ComprasListadoFinalSection'
@@ -7,6 +8,8 @@ import ComprasAdjudicacionSection from './compras/ComprasAdjudicacionSection'
 import ComprasModals from './compras/ComprasModals'
 
 export default function ComprasPanel({ section = 'pedidos', onNavigate }) {
+  const { user } = useAuth()
+  const isMaster = user?.role === 'master'
   const {
     printRef,
     header,
@@ -94,6 +97,7 @@ export default function ComprasPanel({ section = 'pedidos', onNavigate }) {
             loading={loading}
             editQty={editQty}
             handleEditQty={handleEditQty}
+            isMaster={isMaster}
           />
         )}
 
@@ -105,6 +109,7 @@ export default function ComprasPanel({ section = 'pedidos', onNavigate }) {
             loading={loading}
             editQty={editQty}
             handleEditQty={handleEditQty}
+            isMaster={isMaster}
           />
         )}
 
@@ -126,6 +131,7 @@ export default function ComprasPanel({ section = 'pedidos', onNavigate }) {
             licitacionesHistoricas={licitacionesHistoricas}
             historialExpandido={historialExpandido}
             toggleHistorialDetalle={toggleHistorialDetalle}
+            isMaster={isMaster}
           />
         )}
       </div>

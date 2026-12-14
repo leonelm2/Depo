@@ -1,4 +1,30 @@
 import ActionIcon from '../ui/ActionIcon'
+import { DEPENDENCIAS_CENTRO_CIVICO, OTRA_DEPENDENCIA } from '../../utils/dependenciasCentroCivico'
+
+export const DEPOSITOS_STYLES = `
+  .depositos-container { animation: fadeIn 0.3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .deposito-tabs::-webkit-scrollbar { height: 4px; }
+  .deposito-tabs::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+  .card { background: white; border-radius: 16px; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
+  tr:hover { background-color: #f8fafc; }
+`
+
+export function isCivico(d) {
+  if (!d) return false
+  const id = Number(d.id || d.id_deposito || 0)
+  const tipo = (d.tipo || d.tipo_deposito || '').toLowerCase()
+  const nombre = (d.nombre || '').toLowerCase()
+  return id === 2 || tipo === 'centro_civico' || nombre.includes('civico') || nombre.includes('cívico')
+}
+
+export function isCentral(d) {
+  if (!d) return false
+  const id = Number(d.id || d.id_deposito || 0)
+  const tipo = (d.tipo || d.tipo_deposito || '').toLowerCase()
+  const nombre = (d.nombre || '').toLowerCase()
+  return id === 1 || tipo === 'central' || nombre.includes('central')
+}
 
 export function getTipoLabel(tipo, nombre) {
   switch (tipo) {
@@ -202,10 +228,26 @@ export function DepositoMovimientoModal({
   depositoSeleccionado,
   msg,
   handleAction,
-  productos,
+  productosOpciones,
+  productoBusqueda,
+  setProductoBusqueda,
+  isOperadorCivico,
   depositos,
 }) {
   if (!modalType) return null
+
+  const labelDe = (p) => {
+    const disp = stock.find(s => s.id === p.id)?.cantidad || 0
+    const stockText = (modalType === 'egreso' || modalType === 'traslado') ? ` - Disp: ${disp}` : ''
+    return `${p.nombre}${p.marca ? ` - ${p.marca}` : ''} (${p.unidad_medida})${stockText}`
+  }
+  const seleccionado = productosOpciones.find(p => String(p.id) === String(form.id_producto))
+  const valorInput = productoBusqueda !== null ? productoBusqueda : (seleccionado ? labelDe(seleccionado) : '')
+
+  const permiteReparticiones = isOperadorCivico || isCivico(depositoSeleccionado)
+  const selDepId = depositoSeleccionado.id || depositoSeleccionado.id_deposito
+  const otrosDepositos = depositos.filter(d => (d.id || d.id_deposito) !== selDepId)
+  const selectStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #d1d5db' }
 
   return (
     <div className="modal-overlay" onClick={() => setModalType(null)} style={{
@@ -231,7 +273,7 @@ export function DepositoMovimientoModal({
           ) : modalType === 'egreso' ? (
             '➖ Registrar Egreso Manual'
           ) : (
-            <><ActionIcon name="recargar" size={20} /> Traslado entre Depósitos</>
+            <><ActionIcon name="recargar" size={20} /> {permiteReparticiones ? 'Traslado a Repartición / Depósito' : 'Traslado entre Depósitos'}</>
           )}
         </h3>
         <p style={{ color: 'var(--muted)', fontSize: '0.9rem', marginBottom: '20px' }}>
@@ -247,37 +289,71 @@ export function DepositoMovimientoModal({
         <form onSubmit={handleAction} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
             <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>Producto</label>
-            <select
-              value={form.id_producto}
-              onChange={e => setForm({ ...form, id_producto: e.target.value })}
+            <input
+              type="text"
+              list="productos-busqueda"
+              value={valorInput}
+              onChange={e => {
+                const texto = e.target.value
+                const match = productosOpciones.find(p => labelDe(p) === texto)
+                setProductoBusqueda(texto)
+                setForm({ ...form, id_producto: match ? String(match.id) : '' })
+                e.target.setCustomValidity(match ? '' : 'Seleccioná un producto de la lista')
+              }}
+              onFocus={e => e.target.select()}
               required
-              style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #d1d5db' }}
-            >
-              <option value="">Seleccionar producto</option>
-              {productos.map(p => {
-                const disp = stock.find(s => s.id === p.id)?.cantidad || 0
-                const stockText = (modalType === 'egreso' || modalType === 'traslado') ? ` - Disp: ${disp}` : ''
-                return (
-                  <option key={p.id} value={p.id}>{p.nombre}{p.marca ? ` - ${p.marca}` : ''} ({p.unidad_medida}){stockText}</option>
-                )
-              })}
-            </select>
+              placeholder="Escribí para buscar producto..."
+              autoComplete="off"
+              style={selectStyle}
+            />
+            <datalist id="productos-busqueda">
+              {productosOpciones.map(p => (
+                <option key={p.id} value={labelDe(p)} />
+              ))}
+            </datalist>
           </div>
 
           {modalType === 'traslado' && (
             <div>
-              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>Depósito Destino</label>
+              <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
+                {permiteReparticiones ? 'Destino del Traslado (Repartición o Depósito)' : 'Depósito Destino'}
+              </label>
               <select
-                value={form.destino_id}
-                onChange={e => setForm({ ...form, destino_id: e.target.value })}
+                value={form.destino}
+                onChange={e => setForm({ ...form, destino: e.target.value, dependencia_otra: '' })}
                 required
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #d1d5db' }}
+                style={selectStyle}
               >
-                <option value="">Seleccionar destino</option>
-                {depositos.filter(d => d.id !== depositoSeleccionado.id).map(d => (
-                  <option key={d.id} value={d.id}>{d.nombre}</option>
-                ))}
+                <option value="">{permiteReparticiones ? 'Seleccione repartición o depósito destino...' : 'Seleccionar destino'}</option>
+                {permiteReparticiones && (
+                  <optgroup label="🏛️ Reparticiones del Centro Cívico">
+                    {DEPENDENCIAS_CENTRO_CIVICO.map(dep => (
+                      <option key={dep} value={`rep:${dep}`}>{dep}</option>
+                    ))}
+                  </optgroup>
+                )}
+                {otrosDepositos.length > 0 && (
+                  permiteReparticiones ? (
+                    <optgroup label="📦 Depósitos">
+                      {otrosDepositos.map(d => (
+                        <option key={d.id || d.id_deposito} value={`dep:${d.id || d.id_deposito}`}>{d.nombre}</option>
+                      ))}
+                    </optgroup>
+                  ) : otrosDepositos.map(d => (
+                    <option key={d.id || d.id_deposito} value={`dep:${d.id || d.id_deposito}`}>{d.nombre}</option>
+                  ))
+                )}
               </select>
+              {form.destino === `rep:${OTRA_DEPENDENCIA}` && (
+                <input
+                  type="text"
+                  value={form.dependencia_otra}
+                  onChange={e => setForm({ ...form, dependencia_otra: e.target.value })}
+                  required
+                  placeholder="Nombre de la repartición o área"
+                  style={{ ...selectStyle, marginTop: '8px' }}
+                />
+              )}
             </div>
           )}
 

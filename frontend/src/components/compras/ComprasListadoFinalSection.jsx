@@ -8,6 +8,7 @@ export default function ComprasListadoFinalSection({
   loading,
   editQty,
   handleEditQty,
+  isMaster,
 }) {
   return (
     <section className="card" style={{ padding: 24, minHeight: 'auto', width: '100%' }}>
@@ -15,7 +16,7 @@ export default function ComprasListadoFinalSection({
         <h3 style={{ margin: 0 }}>
           📝 Listado Final a Licitar
         </h3>
-        {listadoPendienteAnual.length > 0 && (
+        {listadoPendienteAnual.length > 0 && !isMaster && (
           <button className="primary" onClick={() => setShowConfirmPublicar(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
             <ActionIcon name="agregar" size={15} /> Crear licitación
           </button>

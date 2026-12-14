@@ -8,7 +8,6 @@ import DevolucionModal from './movimientos/DevolucionModal'
 import MovimientosTimelineTab from './movimientos/MovimientosTimelineTab'
 import BajasHistorialTab from './movimientos/BajasHistorialTab'
 import {
-  RetirarPedidoModal,
   FotoBajaModal,
   MovimientoDetalleModal
 } from './movimientos/MovimientoExtraModals'
@@ -35,15 +34,7 @@ export default function Movimientos() {
                 type="button"
                 className="mov-action-btn"
                 style={{ width: 'auto', margin: 0, padding: '10px 18px', fontSize: '0.95rem' }}
-                onClick={() => { m.setEgresoModalOpen(true); m.setMsg({ text: '', type: '' }) }}
-              >
-                Egreso
-              </button>
-              <button
-                type="button"
-                className="mov-action-btn"
-                style={{ width: 'auto', margin: 0, padding: '10px 18px', fontSize: '0.95rem' }}
-                onClick={() => { m.setIngresoModalOpen(true); m.setMsg({ text: '', type: '' }) }}
+                onClick={() => { m.setIngresoModalOpen(true); m.setIngresoFoto(null); m.setMsg({ text: '', type: '' }) }}
               >
                 Ingreso
               </button>
@@ -51,9 +42,9 @@ export default function Movimientos() {
                 type="button"
                 className="mov-action-btn"
                 style={{ width: 'auto', margin: 0, padding: '10px 18px', fontSize: '0.95rem' }}
-                onClick={() => { m.setRetirarPedidoModalOpen(true); m.setMsg({ text: '', type: '' }) }}
+                onClick={() => { m.setEgresoModalOpen(true); m.setMsg({ text: '', type: '' }) }}
               >
-                Retirar Pedido Anual
+                Egreso
               </button>
             </>
           )}
@@ -66,12 +57,6 @@ export default function Movimientos() {
           <EgresoModal {...m} />
           <IngresoModal {...m} />
           <DevolucionModal {...m} />
-          <RetirarPedidoModal
-            retirarPedidoModalOpen={m.retirarPedidoModalOpen}
-            setRetirarPedidoModalOpen={m.setRetirarPedidoModalOpen}
-            loadMovimientos={m.loadMovimientos}
-            loadProductos={m.loadProductos}
-          />
         </>
       )}
 
@@ -133,7 +118,12 @@ export default function Movimientos() {
         detalleModalOpen={m.detalleModalOpen}
         setDetalleModalOpen={m.setDetalleModalOpen}
         detalleData={m.detalleData}
+        detalleImagenes={m.detalleImagenes}
+        setFotoModalUrl={m.setFotoModalUrl}
         instituciones={m.instituciones}
+        productos={m.productos}
+        user={m.user}
+        handleDeleteMovimiento={m.handleDeleteMovimiento}
       />
 
       {/* Floating Selector Modals */}
@@ -151,11 +141,14 @@ export default function Movimientos() {
       <ProductSelectorModal
         isOpen={m.egresoProdModalOpen}
         onClose={() => m.setEgresoProdModalOpen(false)}
-        productos={m.productos}
+        productos={m.productosParaEgreso}
         onSelect={(prod) => {
           m.setEgresoItem(prev => ({ ...prev, productoNombre: prod.nombre }))
         }}
         selectedId={m.productos.find(p => p.nombre.toLowerCase() === m.egresoItem.productoNombre.trim().toLowerCase())?.id}
+        title={m.isOperadorCivico ? 'Seleccionar Producto (Centro Cívico)' : 'Seleccionar Producto del Catálogo'}
+        getStock={(p) => m.getStockDisponibleProducto(p, m.egresoDeposito)}
+        stockLabel={m.isOperadorCivico ? 'Stock Centro Cívico' : 'Stock Depósito'}
       />
 
       <ProductSelectorModal

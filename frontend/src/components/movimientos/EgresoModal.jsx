@@ -1,36 +1,42 @@
 import SelectorTrigger from '../ui/SelectorTrigger'
+import EgresoCivicoDestino from './EgresoCivicoDestino'
 import { ESTADOS_PRODUCTO, CARGOS } from './movimientosHelpers'
 
-export default function EgresoModal({
-  egresoModalOpen,
-  setEgresoModalOpen,
-  depositosDisponibles,
-  egresoDeposito,
-  handleEgresoSubmit,
-  instituciones,
-  depositos,
-  egresoInst,
-  setEgresoInst,
-  egresoNivel,
-  setEgresoNivel,
-  setEgresoInstModalOpen,
-  egresoCargo,
-  setEgresoCargo,
-  egresoFechaPedido,
-  setEgresoFechaPedido,
-  egresoFechaSalidaCamion,
-  setEgresoFechaSalidaCamion,
-  productos,
-  egresoItem,
-  setEgresoItem,
-  setEgresoProdModalOpen,
-  findProducto,
-  addToEgreso,
-  loteEgreso,
-  removeFromEgreso,
-  egresoMotivo,
-  setEgresoMotivo,
-}) {
+export default function EgresoModal(props) {
+  const {
+    egresoModalOpen,
+    setEgresoModalOpen,
+    depositosDisponibles,
+    egresoDeposito,
+    setEgresoDeposito,
+    handleEgresoSubmit,
+    instituciones,
+    depositos,
+    egresoInst,
+    setEgresoInst,
+    egresoNivel,
+    setEgresoNivel,
+    setEgresoInstModalOpen,
+    egresoCargo,
+    setEgresoCargo,
+    egresoFechaPedido,
+    setEgresoFechaPedido,
+    egresoFechaSalidaCamion,
+    setEgresoFechaSalidaCamion,
+    productos,
+    egresoItem,
+    setEgresoItem,
+    setEgresoProdModalOpen,
+    findProducto,
+    getStockDisponibleProducto,
+    addToEgreso,
+    loteEgreso,
+    removeFromEgreso,
+    egresoMotivo,
+    setEgresoMotivo,
+    isOperadorCivico,
+    egresoTipoDestinoCivico,
+  } = props
   if (!egresoModalOpen) return null
 
   return (
@@ -83,9 +89,26 @@ export default function EgresoModal({
               boxShadow: '0 4px 12px rgba(225,29,72,0.30)',
             }}>➖</div>
             <div>
-              <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1.2 }}>Egreso de Productos</div>
-              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2 }}>
-                Depósito de origen: <strong>{depositosDisponibles.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Central'}</strong>
+              <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1.2 }}>
+                {isOperadorCivico
+                  ? (egresoTipoDestinoCivico === 'escuela' ? '🏫 Egreso a Escuelas - Centro Cívico' : '🏛️ Egreso a Dependencias - Centro Cívico')
+                  : 'Egreso de Productos'}
+              </div>
+              <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span>Depósito de origen:</span>
+                {depositosDisponibles.length > 1 ? (
+                  <select
+                    value={egresoDeposito}
+                    onChange={e => setEgresoDeposito(e.target.value)}
+                    style={{ padding: '2px 6px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: '0.8rem', fontWeight: 600 }}
+                  >
+                    {depositosDisponibles.map(d => (
+                      <option key={d.id} value={d.id}>{d.nombre}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <strong>{depositosDisponibles.find(d => String(d.id) === String(egresoDeposito))?.nombre || (isOperadorCivico ? 'Centro Cívico' : 'Central')}</strong>
+                )}
               </div>
             </div>
           </div>
@@ -112,67 +135,82 @@ export default function EgresoModal({
               padding: '18px 20px',
               marginBottom: 20,
             }}>
-              <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 14 }}>
-                Destino del Egreso
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  {isOperadorCivico
+                    ? (egresoTipoDestinoCivico === 'escuela' ? '🏫 Destino del Egreso (Escuelas / Instituciones)' : '🏛️ Destino del Egreso (Dependencias Centro Cívico)')
+                    : 'Destino del Egreso'}
+                </div>
+                {isOperadorCivico && (
+                  <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    Seleccioná si entregás a un área interna o a una escuela
+                  </span>
+                )}
               </div>
 
-              <div style={{ marginBottom: 12 }}>
-                <SelectorTrigger
-                  label="Institución o Depósito Destino"
-                  placeholder="Buscar escuela o depósito..."
-                  selectedItem={instituciones.find(i => i.nombre.toLowerCase() === egresoInst.trim().toLowerCase()) || (egresoInst ? { nombre: egresoInst, departamento: egresoNivel ? `Nivel: ${egresoNivel}` : '' } : null)}
-                  onClick={() => setEgresoInstModalOpen(true)}
-                  onClear={() => { setEgresoInst(''); setEgresoNivel('') }}
-                  required
-                />
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Cargo de quien recibe</label>
-                  <select
-                    value={egresoCargo}
-                    onChange={e => setEgresoCargo(e.target.value)}
-                    required={!depositos.some(d => d.nombre.toLowerCase() === egresoInst.trim().toLowerCase())}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', background: '#fff', minHeight: 40 }}
-                  >
-                    <option value="">Seleccionar cargo...</option>
-                    {CARGOS.map(c => (
-                      <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Nivel Educativo</label>
-                  <input
-                    type="text"
-                    value={egresoNivel}
-                    placeholder="Se cargará automáticamente"
-                    readOnly
-                    disabled
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', minHeight: 40, background: '#f1f5f9' }}
-                  />
-                </div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Fecha de Creación del Pedido</label>
-                  <input
-                    type="date"
-                    value={egresoFechaPedido}
-                    onChange={e => setEgresoFechaPedido(e.target.value)}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', background: '#fff', minHeight: 40 }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Fecha Salida del Camión</label>
-                  <input
-                    type="date"
-                    value={egresoFechaSalidaCamion}
-                    onChange={e => setEgresoFechaSalidaCamion(e.target.value)}
-                    style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', background: '#fff', minHeight: 40 }}
-                  />
-                </div>
-              </div>
+              {isOperadorCivico ? (
+                <EgresoCivicoDestino {...props} />
+              ) : (
+                <>
+                  <div style={{ marginBottom: 12 }}>
+                    <SelectorTrigger
+                      label="Institución o Depósito Destino"
+                      placeholder="Buscar escuela o depósito..."
+                      selectedItem={instituciones.find(i => i.nombre.toLowerCase() === egresoInst.trim().toLowerCase()) || (egresoInst ? { nombre: egresoInst, departamento: egresoNivel ? `Nivel: ${egresoNivel}` : '' } : null)}
+                      onClick={() => setEgresoInstModalOpen(true)}
+                      onClear={() => { setEgresoInst(''); setEgresoNivel('') }}
+                      required
+                    />
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Cargo de quien recibe</label>
+                      <select
+                        value={egresoCargo}
+                        onChange={e => setEgresoCargo(e.target.value)}
+                        required={!depositos.some(d => d.nombre.toLowerCase() === egresoInst.trim().toLowerCase())}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', background: '#fff', minHeight: 40 }}
+                      >
+                        <option value="">Seleccionar cargo...</option>
+                        {CARGOS.map(c => (
+                          <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Nivel Educativo</label>
+                      <input
+                        type="text"
+                        value={egresoNivel}
+                        placeholder="Se cargará automáticamente"
+                        readOnly
+                        disabled
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', minHeight: 40, background: '#f1f5f9' }}
+                      />
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12 }}>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Fecha de Creación del Pedido</label>
+                      <input
+                        type="date"
+                        value={egresoFechaPedido}
+                        onChange={e => setEgresoFechaPedido(e.target.value)}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', background: '#fff', minHeight: 40 }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Fecha Salida del Camión</label>
+                      <input
+                        type="date"
+                        value={egresoFechaSalidaCamion}
+                        onChange={e => setEgresoFechaSalidaCamion(e.target.value)}
+                        style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', background: '#fff', minHeight: 40 }}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Add item section */}
@@ -200,7 +238,7 @@ export default function EgresoModal({
                   if (!inputVal) {
                     return (
                       <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#64748b' }}>
-                        ℹ️ Busque un producto para verificar su stock en Depósito Central.
+                        ℹ️ Busque un producto para verificar su stock en {isOperadorCivico ? 'Centro Cívico' : 'Depósito Central'}.
                       </div>
                     )
                   }
@@ -212,7 +250,8 @@ export default function EgresoModal({
                       </div>
                     )
                   }
-                  const stockDisp = Number(selectedProd.stock_central ?? selectedProd.stock_actual ?? 0)
+                  const stockDisp = getStockDisponibleProducto(selectedProd, egresoDeposito)
+                  const nombreDep = isOperadorCivico ? 'Centro Cívico' : (depositos.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Depósito Central')
                   if (stockDisp > 0) {
                     return (
                       <div style={{
@@ -224,7 +263,7 @@ export default function EgresoModal({
                         display: 'flex', alignItems: 'center', gap: 6,
                       }}>
                         <span>📦</span>
-                        <span>Stock disponible (Depósito Central): <strong>{stockDisp}</strong> {selectedProd.unidad_medida || 'u.'}</span>
+                        <span>Stock disponible ({nombreDep}): <strong>{stockDisp}</strong> {selectedProd.unidad_medida || 'u.'}</span>
                       </div>
                     )
                   }
@@ -238,7 +277,7 @@ export default function EgresoModal({
                       display: 'flex', alignItems: 'center', gap: 6,
                     }}>
                       <span>⚠️</span>
-                      <span>Sin stock disponible en Depósito Central</span>
+                      <span>Sin stock disponible en {nombreDep}</span>
                     </div>
                   )
                 })()}
@@ -344,7 +383,9 @@ export default function EgresoModal({
                 type="text"
                 value={egresoMotivo}
                 onChange={e => setEgresoMotivo(e.target.value)}
-                placeholder="Ej: Entrega a escuela, donación, traslado..."
+                placeholder={isOperadorCivico
+                  ? (egresoTipoDestinoCivico === 'escuela' ? 'Ej: Entrega de útiles a escuela, retiro directivo...' : 'Ej: Solicitud interna de suministros, insumos para reunión...')
+                  : 'Ej: Entrega a escuela, donación, traslado...'}
                 style={{ width: '100%', padding: '9px 14px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', minHeight: 40 }}
               />
             </div>
@@ -383,7 +424,9 @@ export default function EgresoModal({
                 boxShadow: loteEgreso.length === 0 ? 'none' : '0 4px 12px rgba(225,29,72,0.30)',
               }}
             >
-              ✓ Registrar Egreso
+              {isOperadorCivico
+                ? (egresoTipoDestinoCivico === 'escuela' ? '✓ Registrar Egreso a Escuela' : '✓ Registrar Egreso a Dependencia')
+                : '✓ Registrar Egreso'}
             </button>
           </div>
         </div>

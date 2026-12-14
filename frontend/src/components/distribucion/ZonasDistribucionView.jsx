@@ -13,6 +13,7 @@ export default function ZonasDistribucionView({
   entregas,
   handleQtyChange,
   handleConfirmarEgresoMultiple,
+  isMaster,
 }) {
   if (!detalleZona) {
     if (loading) return <div className="sv-empty-state">Buscando zonas con pendientes...</div>
@@ -37,7 +38,7 @@ export default function ZonasDistribucionView({
               <td style={{ textAlign: 'center' }}>{z.productos_pendientes}</td>
               <td style={{ textAlign: 'center' }}>{z.cantidad_pendiente_total}</td>
               <td style={{ textAlign: 'right' }}>
-                <button onClick={() => verDetalleZona(z)}>Armar Egreso Múltiple</button>
+                {!isMaster && <button onClick={() => verDetalleZona(z)}>Armar Egreso Múltiple</button>}
               </td>
             </tr>
           ))}
@@ -126,9 +127,11 @@ export default function ZonasDistribucionView({
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
         <button className="secondary" onClick={() => setDetalleZona(null)} disabled={saving}>Cancelar</button>
-        <button className="primary" onClick={handleConfirmarEgresoMultiple} disabled={saving}>
-          {saving ? 'Registrando...' : 'Confirmar Egreso Múltiple'}
-        </button>
+        {!isMaster && (
+          <button className="primary" onClick={handleConfirmarEgresoMultiple} disabled={saving}>
+            {saving ? 'Registrando...' : 'Confirmar Egreso Múltiple'}
+          </button>
+        )}
       </div>
     </section>
   )

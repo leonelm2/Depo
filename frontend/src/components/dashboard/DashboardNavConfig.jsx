@@ -48,11 +48,13 @@ export const ROLE_LABELS = {
   supervisor: 'Supervisor',
   director_area: 'Director de area',
   directivo: 'Directivo',
-  operador: 'Operador',
+  operador: 'Operador Depósito',
+  operador_civico: 'Operador Cívico',
+  jefe_deposito: 'Jefe de Depósito',
   area_compras: 'Area Compras',
   consulta: 'Consulta',
   control_ministerio: 'Control Ministerio',
-  master: 'Master',
+  master: 'Super Administrador (Master)',
   secretario_administrativo: 'Secretario Administrativo',
   ministro_financiero: 'Ministro Financiero',
 }
@@ -162,34 +164,49 @@ export function MenuIcon() {
 }
 
 export const TABS = [
-  { key: 'inicio', label: 'Inicio', permission: null, icon: GridIcon },
-  { key: 'usuarios', label: 'Usuarios', permission: 'users.read', rolesAllowed: ['admin', 'master', 'director_area'], icon: UserIcon },
-  { key: 'instituciones', label: 'Instituciones', permission: 'instituciones.view', rolesAllowed: ['admin', 'master', 'director_area', 'supervisor', 'area_compras'], hideForRoles: ['supervisor'], icon: BuildingIcon },
-  { key: 'productos', label: 'Productos', permission: 'productos.view', rolesAllowed: ['admin', 'master', 'operador', 'area_compras', 'consulta'], icon: BoxIcon },
-  { key: 'depositos', label: 'Depositos', permission: 'stock.view', rolesAllowed: ['admin', 'master', 'operador'], icon: BuildingIcon },
-  { key: 'proveedores', label: 'Proveedores', permission: 'proveedores.view', rolesAllowed: ['admin', 'master', 'area_compras', 'operador'], icon: TruckIcon },
-  { key: 'movimientos', label: 'Movimientos', permission: 'movimientos.view', rolesAllowed: ['admin', 'master', 'operador', 'area_compras', 'consulta'], icon: ActivityIcon },
-  { key: 'bajas', label: 'Bajas', permission: 'movimientos.view', rolesAllowed: ['admin', 'master', 'operador', 'area_compras'], icon: ShieldIcon },
-  { key: 'diagnostico-stock', label: 'Diagnóstico de Stock', permission: 'stock.view', rolesAllowed: ['admin', 'master', 'operador'], icon: ShieldIcon },
-  { key: 'historial', label: 'Historial', permission: 'instituciones.view', rolesAllowed: ['admin', 'master', 'director_area', 'supervisor'], icon: ListIcon },
-  { key: 'zonas', label: 'Gestion de Zonas', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: BuildingIcon },
-  { key: 'solicitud_anual', label: 'Pedidos', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: ClipboardIcon },
-  { key: 'resumen', label: 'Resumen Solicitud Anual', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: ListIcon },
-  { key: 'kits', label: 'Kits de Productos', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: BoxIcon },
-  { key: 'compras-licitacion', label: 'Licitacion Anual', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: DocumentIcon },
-  { key: 'compras-listado-final', label: 'Listado Final a Licitar', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: ListIcon },
-  { key: 'compras-refuerzos', label: 'Licitaciones Refuerzos', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: ClipboardIcon },
-  { key: 'compras-adjudicacion', label: 'Adjudicacion y Cierre', permission: 'planilla.manage', rolesAllowed: ['area_compras', 'master'], icon: ShieldIcon },
-  { key: 'compras-entregas', label: 'Gestion de Entregas', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: TruckIcon },
-  { key: 'deposito-recepcion', label: 'Recepcion Licitacion', permission: 'stock.movement.create', rolesAllowed: ['master'], icon: DocumentIcon },
-  { key: 'deposito-distribucion', label: 'Distribucion a Escuelas', permission: 'stock.movement.create', rolesAllowed: ['master'], icon: TruckIcon },
-  { key: 'solicitudes-retiro', label: 'Retiros Escolares', permission: 'stock.movement.create', rolesAllowed: ['master'], icon: ClipboardIcon },
-  { key: 'supervisor', label: 'Patrimonio Escolar', permission: 'pedidos.manage', rolesAllowed: ['supervisor', 'master'], icon: ActivityIcon },
-  { key: 'asignar-kit', label: 'Asignar Kit', permission: 'pedidos.manage', rolesAllowed: ['supervisor', 'master'], icon: BoxIcon },
-  { key: 'mis-escuelas', label: 'Mis Escuelas', permission: 'instituciones.view', rolesAllowed: ['supervisor', 'master'], icon: BuildingIcon },
-  { key: 'pedidos', label: 'Pedidos Escolares', permission: 'pedidos.view', rolesAllowed: ['director_area', 'supervisor', 'directivo', 'operador_escolar', 'area_compras', 'master'], icon: ClipboardIcon },
-  { key: 'mi-stock', label: 'Mi Stock y Depósito', permission: 'pedidos.view', rolesAllowed: ['directivo', 'operador_escolar'], icon: BoxIcon },
-  { key: 'recepcion-mercaderia', label: 'Recepción de Mercadería', permission: 'pedidos.view', rolesAllowed: ['directivo', 'operador_escolar'], icon: BoxIcon },
-  { key: 'deposito-institucion', label: 'Mi Depósito', permission: 'pedidos.view', rolesAllowed: ['master'], hideForRoles: ['directivo', 'operador_escolar'], icon: BuildingIcon },
-  { key: 'mi-cuenta', label: 'Mi cuenta', permission: null, icon: UserIcon },
+  // Principal
+  { key: 'inicio', label: 'Inicio', section: 'Principal', permission: null, icon: GridIcon },
+
+  // Administración
+  { key: 'usuarios', label: 'Usuarios', section: 'Administración', permission: 'users.read', rolesAllowed: ['admin', 'master', 'director_area'], icon: UserIcon },
+  { key: 'instituciones', label: 'Instituciones', section: 'Administración', permission: 'instituciones.view', rolesAllowed: ['admin', 'master', 'director_area', 'supervisor', 'area_compras'], hideForRoles: ['supervisor'], icon: BuildingIcon },
+  { key: 'proveedores', label: 'Proveedores', section: 'Administración', permission: 'proveedores.view', rolesAllowed: ['admin', 'master', 'area_compras', 'operador', 'operador_civico', 'jefe_deposito'], icon: TruckIcon },
+
+  // Stock y Depósito Central
+  { key: 'productos', label: 'Productos', section: 'Stock y Depósito', permission: 'productos.view', rolesAllowed: ['admin', 'master', 'operador', 'operador_civico', 'jefe_deposito', 'area_compras', 'consulta'], icon: BoxIcon },
+  { key: 'depositos', label: 'Depositos', section: 'Stock y Depósito', permission: 'stock.view', rolesAllowed: ['admin', 'master', 'operador', 'operador_civico', 'jefe_deposito'], icon: BuildingIcon },
+  { key: 'movimientos', label: 'Movimientos', section: 'Stock y Depósito', permission: 'movimientos.view', rolesAllowed: ['admin', 'master', 'operador', 'operador_civico', 'jefe_deposito', 'area_compras', 'consulta'], icon: ActivityIcon },
+  { key: 'bajas', label: 'Bajas', section: 'Stock y Depósito', permission: 'movimientos.view', rolesAllowed: ['admin', 'master', 'operador', 'operador_civico', 'jefe_deposito', 'area_compras'], icon: ShieldIcon },
+  { key: 'diagnostico-stock', label: 'Diagnóstico de Stock', section: 'Stock y Depósito', permission: 'stock.view', rolesAllowed: ['admin', 'master', 'operador', 'operador_civico', 'jefe_deposito'], icon: ShieldIcon },
+  { key: 'deposito-institucion', label: 'Mi Depósito', section: 'Stock y Depósito', permission: 'pedidos.view', rolesAllowed: ['master'], hideForRoles: ['directivo', 'operador_escolar'], icon: BuildingIcon },
+
+  // Compras y Licitaciones
+  { key: 'compras-licitacion', label: 'Licitacion Anual', section: 'Compras y Licitaciones', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: DocumentIcon },
+  { key: 'compras-listado-final', label: 'Listado Final a Licitar', section: 'Compras y Licitaciones', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: ListIcon },
+  { key: 'compras-refuerzos', label: 'Licitaciones Refuerzos', section: 'Compras y Licitaciones', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: ClipboardIcon },
+  { key: 'compras-adjudicacion', label: 'Adjudicacion y Cierre', section: 'Compras y Licitaciones', permission: 'planilla.manage', rolesAllowed: ['area_compras', 'master'], icon: ShieldIcon },
+  { key: 'compras-entregas', label: 'Gestion de Entregas', section: 'Compras y Licitaciones', permission: 'planilla.view', rolesAllowed: ['area_compras', 'master'], icon: TruckIcon },
+
+  // Logística y Despacho
+  { key: 'deposito-recepcion', label: 'Recepcion Licitacion', section: 'Logística y Despacho', permission: 'stock.movement.create', rolesAllowed: ['master'], icon: DocumentIcon },
+  { key: 'deposito-distribucion', label: 'Distribucion a Escuelas', section: 'Logística y Despacho', permission: 'stock.movement.create', rolesAllowed: ['master'], icon: TruckIcon },
+  { key: 'solicitudes-retiro', label: 'Retiros Escolares', section: 'Logística y Despacho', permission: 'stock.movement.create', rolesAllowed: ['master'], icon: ClipboardIcon },
+
+  // Dirección de Área
+  { key: 'zonas', label: 'Gestion de Zonas', section: 'Dirección de Área', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: BuildingIcon },
+  { key: 'solicitud_anual', label: 'Pedidos Anuales', section: 'Dirección de Área', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: ClipboardIcon },
+  { key: 'resumen', label: 'Resumen Solicitud Anual', section: 'Dirección de Área', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: ListIcon },
+  { key: 'kits', label: 'Kits de Productos', section: 'Dirección de Área', permission: 'supervision.manage', rolesAllowed: ['director_area', 'master'], icon: BoxIcon },
+
+  // Supervisión y Escuelas
+  { key: 'supervisor', label: 'Patrimonio Escolar', section: 'Supervisión y Escuelas', permission: 'pedidos.manage', rolesAllowed: ['supervisor', 'master'], icon: ActivityIcon },
+  { key: 'asignar-kit', label: 'Asignar Kit', section: 'Supervisión y Escuelas', permission: 'pedidos.manage', rolesAllowed: ['supervisor', 'master'], icon: BoxIcon },
+  { key: 'mis-escuelas', label: 'Mis Escuelas', section: 'Supervisión y Escuelas', permission: 'instituciones.view', rolesAllowed: ['supervisor', 'master'], icon: BuildingIcon },
+  { key: 'pedidos', label: 'Pedidos Escolares', section: 'Supervisión y Escuelas', permission: 'pedidos.view', rolesAllowed: ['director_area', 'supervisor', 'directivo', 'operador_escolar', 'area_compras', 'master'], icon: ClipboardIcon },
+  { key: 'historial', label: 'Historial', section: 'Supervisión y Escuelas', permission: 'instituciones.view', rolesAllowed: ['admin', 'master', 'director_area', 'supervisor'], icon: ListIcon },
+  { key: 'mi-stock', label: 'Mi Stock y Depósito', section: 'Supervisión y Escuelas', permission: 'pedidos.view', rolesAllowed: ['directivo', 'operador_escolar'], icon: BoxIcon },
+  { key: 'recepcion-mercaderia', label: 'Recepción de Mercadería', section: 'Supervisión y Escuelas', permission: 'pedidos.view', rolesAllowed: ['directivo', 'operador_escolar'], icon: BoxIcon },
+
+  // Cuenta
+  { key: 'mi-cuenta', label: 'Mi cuenta', section: 'Cuenta', permission: null, icon: UserIcon },
 ]

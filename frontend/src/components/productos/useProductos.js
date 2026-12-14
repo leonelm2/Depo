@@ -14,7 +14,8 @@ const INITIAL_PRODUCTO_FORM = {
   requiere_autorizacion: false
 }
 
-export function useProductos({ token }) {
+export function useProductos({ token, user }) {
+  const isOperadorCivico = user?.role === 'operador_civico'
   const [productos, setProductos] = useState([])
   const [categorias, setCategorias] = useState([])
   const [msg, setMsg] = useState({ text: '', type: '' })
@@ -229,8 +230,15 @@ export function useProductos({ token }) {
     }
   }
 
+  const getProductoStock = (producto) => {
+    if (isOperadorCivico) {
+      return Number(producto.stock_centro_civico ?? producto.stock_total ?? 0)
+    }
+    return Number(producto.stock_total ?? producto.stock_actual ?? 0)
+  }
+
   const getProductoEstado = (producto) => {
-    const stock = producto.stock_total ?? producto.stock_actual ?? 0
+    const stock = getProductoStock(producto)
     const minimo = producto.stock_minimo ?? 0
     if (stock <= 0 || (minimo > 0 && stock <= minimo)) return 'stock_bajo'
     if (vencimientosProximos.has(Number(producto.id))) return 'vence_proximo'
@@ -248,7 +256,7 @@ export function useProductos({ token }) {
           producto.marca,
           producto.unidad_medida,
           producto.ubicacion_estante,
-          producto.deposito,
+          isOperadorCivico ? 'Centro Cívico' : producto.deposito,
           producto.categoria_nombre,
         ].some((value) => String(value || '').toLowerCase().includes(search))
 
@@ -257,13 +265,13 @@ export function useProductos({ token }) {
           (!filterEstado || getProductoEstado(producto) === filterEstado)
       })
       .sort((a, b) => {
-        if (sortBy === 'stock_desc') return Number(b.stock_total ?? b.stock_actual ?? 0) - Number(a.stock_total ?? a.stock_actual ?? 0)
-        if (sortBy === 'stock_asc') return Number(a.stock_total ?? a.stock_actual ?? 0) - Number(b.stock_total ?? b.stock_actual ?? 0)
+        if (sortBy === 'stock_desc') return getProductoStock(b) - getProductoStock(a)
+        if (sortBy === 'stock_asc') return getProductoStock(a) - getProductoStock(b)
         if (sortBy === 'categoria_asc') return String(a.categoria_nombre || '').localeCompare(String(b.categoria_nombre || ''), 'es', { sensitivity: 'base' })
         if (sortBy === 'deposito_asc') return String(a.deposito || '').localeCompare(String(b.deposito || ''), 'es', { sensitivity: 'base' })
         return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', { sensitivity: 'base' })
       })
-  }, [productos, searchText, filterCategoria, filterEstado, sortBy, vencimientosProximos])
+  }, [productos, searchText, filterCategoria, filterEstado, sortBy, vencimientosProximos, isOperadorCivico])
 
   const handleExportExcel = async (onlyWithStock) => {
     const XLSX = await import('xlsx')
@@ -324,7 +332,6 @@ export function useProductos({ token }) {
       unidad_medida: String(editModal.unidad_medida || '').trim() || 'unidad',
       ubicacion_estante: String(editModal.ubicacion_estante || '').trim() || '',
       stock_minimo: parseInt(editModal.stock_minimo, 10) || 0,
-      stock_actual: parseInt(editModal.stock_actual, 10) || 0,
       id_categoria: editModal.id_categoria || null,
       descripcion: String(editModal.descripcion || '').trim() || '',
       es_perecedero: Boolean(editModal.es_perecedero),
@@ -407,6 +414,8 @@ export function useProductos({ token }) {
     setForm,
     vencimientosProximos,
     productosVista,
+    isOperadorCivico,
+    getProductoStock,
     loadDetail,
     handleCreate,
     handleImportExcel,

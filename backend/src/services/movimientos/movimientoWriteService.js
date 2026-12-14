@@ -1,5 +1,6 @@
 const { pool } = require("../../db.pg");
-const { TIPOS_MOVIMIENTO, resolveDefaultDepositoId } = require("./movimientoQueryService");
+const { columnExists } = require("../../utils/schemaCache");
+const { TIPOS_MOVIMIENTO, getCivicoDepositoExpr, resolveDefaultDepositoId } = require("./movimientoQueryService");
 
 async function aplicarStockMovimiento(client, { tipo, depositoId, productoId, productoNombre, stockActual, cantidadNum, detailedErrors = false }) {
   if (tipo === "egreso") {
@@ -181,7 +182,7 @@ async function crearMovimientoDirecto(user, body) {
     throw { status: 403, message: "No tenés permisos para realizar movimientos manuales" };
   }
 
-  const { tipo, institucion_id, cargo_retira, proveedor_id, motivo, productos, id_deposito, fecha_pedido, fecha_salida_camion } = body;
+  const { tipo, institucion_id, cargo_retira, proveedor_id, motivo, productos, id_deposito, fecha_pedido, fecha_salida_camion, dependencia_destino, area_destino } = body;
 
   if (!tipo || !productos || !Array.isArray(productos) || productos.length === 0) {
     throw { status: 400, message: "Faltan campos obligatorios (tipo, productos array)" };
@@ -191,9 +192,19 @@ async function crearMovimientoDirecto(user, body) {
     throw { status: 400, message: `Tipo inválido. Valores válidos: ${TIPOS_MOVIMIENTO.join(", ")}` };
   }
 
+  const isCivico = String(user?.role || "").toLowerCase() === "operador_civico";
   if (tipo === "egreso") {
-    if (!institucion_id || !cargo_retira) {
-      throw { status: 400, message: "Para egresos se requiere institución y cargo de quien recibe" };
+    if (isCivico) {
+      if (!institucion_id && !dependencia_destino && !area_destino && !body.dependencia && !motivo) {
+        throw { status: 400, message: "Para egresos del Centro Cívico se requiere indicar la escuela o la dependencia/área de destino" };
+      }
+      if (institucion_id && !cargo_retira && !body.persona_recibe) {
+        throw { status: 400, message: "Para egresos a escuelas se requiere indicar el cargo o persona que recibe" };
+      }
+    } else {
+      if (!institucion_id || !cargo_retira) {
+        throw { status: 400, message: "Para egresos se requiere institución y cargo de quien recibe" };
+      }
     }
   }
 
@@ -213,7 +224,21 @@ async function crearMovimientoDirecto(user, body) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const depositoId = id_deposito ? parseInt(id_deposito, 10) : await resolveDefaultDepositoId(client);
+    const [hasDepCol, civicoCond] = await Promise.all([
+      columnExists("movimiento_stock", "dependencia_destino"),
+      getCivicoDepositoExpr("deposito")
+    ]);
+
+    let depositoId = id_deposito ? parseInt(id_deposito, 10) : await resolveDefaultDepositoId(client);
+    if (isCivico) {
+      const civDep = await client.query(`SELECT id_deposito FROM deposito WHERE ${civicoCond} LIMIT 1`);
+      depositoId = civDep.rows[0]?.id_deposito || 2;
+    } else if (String(user?.role || "").toLowerCase() === "operador") {
+      const civCheck = await client.query(`SELECT id_deposito FROM deposito WHERE id_deposito = $1 AND (${civicoCond})`, [depositoId]);
+      if (civCheck.rows.length > 0) {
+        throw { status: 403, message: "Las operaciones directas del Centro Cívico corresponden al Operador Cívico." };
+      }
+    }
     const ids = [];
 
     for (const prod of productos) {
@@ -239,25 +264,40 @@ async function crearMovimientoDirecto(user, body) {
         detailedErrors: true
       });
 
+      const finalDependencia = dependencia_destino || body.dependencia || area_destino || null;
+      const finalMotivo = isCivico && finalDependencia
+        ? (motivo && motivo.includes(finalDependencia) ? motivo : `[Centro Cívico - ${finalDependencia}] ${motivo || "Egreso a dependencia"}`)
+        : (isCivico && institucion_id
+          ? (motivo || "Egreso a escuela")
+          : (motivo || null));
+
+      const insertCols = hasDepCol
+        ? "(id_producto, tipo, cantidad, estado_producto, cargo_retira, id_institucion, id_proveedor, id_usuario, motivo, id_deposito, fecha_movimiento, fecha_pedido, fecha_salida_camion, dependencia_destino)"
+        : "(id_producto, tipo, cantidad, estado_producto, cargo_retira, id_institucion, id_proveedor, id_usuario, motivo, id_deposito, fecha_movimiento, fecha_pedido, fecha_salida_camion)";
+      const insertVals = hasDepCol
+        ? "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), $11, $12, $13)"
+        : "($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), $11, $12)";
+      const insertParams = [
+        prod.producto_id,
+        tipo,
+        cantidadNum,
+        prod.estado,
+        tipo === "egreso" ? cargo_retira : null,
+        tipo === "egreso" ? (institucion_id ? parseInt(institucion_id, 10) : null) : null,
+        tipo === "ingreso" ? (proveedor_id ? parseInt(proveedor_id, 10) : null) : null,
+        user.sub,
+        finalMotivo,
+        depositoId,
+        fecha_pedido || null,
+        fecha_salida_camion || null
+      ];
+      if (hasDepCol) {
+        insertParams.push(finalDependencia);
+      }
+
       const movRes = await client.query(
-        `INSERT INTO movimiento_stock
-          (id_producto, tipo, cantidad, estado_producto, cargo_retira, id_institucion, id_proveedor, id_usuario, motivo, id_deposito, fecha_movimiento, fecha_pedido, fecha_salida_camion)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), $11, $12)
-         RETURNING id_movimiento`,
-        [
-          prod.producto_id,
-          tipo,
-          cantidadNum,
-          prod.estado,
-          tipo === "egreso" ? cargo_retira : null,
-          tipo === "egreso" ? institucion_id : null,
-          tipo === "ingreso" ? (proveedor_id ? parseInt(proveedor_id, 10) : null) : null,
-          user.sub,
-          motivo || null,
-          depositoId,
-          fecha_pedido || null,
-          fecha_salida_camion || null
-        ]
+        `INSERT INTO movimiento_stock ${insertCols} VALUES ${insertVals} RETURNING id_movimiento`,
+        insertParams
       );
 
       ids.push(movRes.rows[0].id_movimiento);
@@ -273,8 +313,67 @@ async function crearMovimientoDirecto(user, body) {
   }
 }
 
+async function eliminarMovimiento(idMovimiento, user) {
+  if (user.role !== "admin" && user.role !== "superadmin") {
+    throw { status: 403, message: "No tenés permisos para eliminar movimientos" };
+  }
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+
+    const movRes = await client.query("SELECT * FROM movimiento_stock WHERE id_movimiento = $1", [idMovimiento]);
+    const mov = movRes.rows[0];
+
+    if (!mov) {
+      throw { status: 404, message: "Movimiento no encontrado" };
+    }
+
+    const { tipo, cantidad, id_producto, id_deposito } = mov;
+    const cantidadNum = parseInt(cantidad, 10);
+
+    if (tipo === "egreso") {
+      await client.query(
+        "UPDATE producto SET stock_actual = COALESCE(stock_actual, 0) + $1 WHERE id_producto = $2",
+        [cantidadNum, id_producto]
+      );
+      if (id_deposito) {
+        await client.query(
+          `INSERT INTO stock_deposito (id_deposito, id_producto, cantidad)
+           VALUES ($1, $2, $3)
+           ON CONFLICT (id_deposito, id_producto)
+           DO UPDATE SET cantidad = stock_deposito.cantidad + $3`,
+          [id_deposito, id_producto, cantidadNum]
+        );
+      }
+    } else if (tipo === "ingreso") {
+      await client.query(
+        "UPDATE producto SET stock_actual = COALESCE(stock_actual, 0) - $1 WHERE id_producto = $2",
+        [cantidadNum, id_producto]
+      );
+      if (id_deposito) {
+        await client.query(
+          "UPDATE stock_deposito SET cantidad = cantidad - $1 WHERE id_deposito = $2 AND id_producto = $3",
+          [cantidadNum, id_deposito, id_producto]
+        );
+      }
+    }
+
+    await client.query("DELETE FROM movimiento_stock WHERE id_movimiento = $1", [idMovimiento]);
+
+    await client.query("COMMIT");
+    return true;
+  } catch (err) {
+    try { await client.query("ROLLBACK"); } catch (_) {}
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   crearMovimiento,
   crearLoteMovimientos,
-  crearMovimientoDirecto
+  crearMovimientoDirecto,
+  eliminarMovimiento
 };

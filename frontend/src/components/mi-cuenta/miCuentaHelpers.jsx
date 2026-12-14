@@ -6,6 +6,8 @@ export const ROLE_LABELS = {
   directivo: 'Directivo Escolar',
   operador_escolar: 'Operador Escolar',
   operador: 'Operador de Depósito',
+  operador_civico: 'Operador Cívico',
+  jefe_deposito: 'Jefe de Depósito',
   area_compras: 'Área de Compras',
   consulta: 'Usuario de Consulta',
   control_ministerio: 'Control Ministerio',
@@ -80,6 +82,36 @@ export function getUserAssignment(user, profile) {
     }
   }
 
+  // 4.b. Operador Cívico
+  if (role === 'operador_civico') {
+    return {
+      subtitle: 'Depósito Centro Cívico — Ministerio de Educación',
+      cardTitle: 'Área Operativa Asignada',
+      cardIcon: '🏛️',
+      items: [
+        { label: 'Área operativa', value: 'Depósito Satélite Centro Cívico' },
+        { label: 'Dependencia oficial', value: 'Ministerio de Educación de San Juan' },
+        { label: 'Funciones habilitadas', value: 'Gestión exclusiva de inventario y traslados de Centro Cívico' },
+      ],
+      footer: 'Perfil habilitado para registrar movimientos y traslados del Depósito Centro Cívico.',
+    }
+  }
+
+  // 4.c. Jefe de Depósito
+  if (role === 'jefe_deposito') {
+    return {
+      subtitle: 'Jefatura de Depósitos y Almacenes — Ministerio de Educación',
+      cardTitle: 'Área de Jefatura Asignada',
+      cardIcon: '🏢',
+      items: [
+        { label: 'Área de jefatura', value: 'Supervisión de todos los depósitos provinciales' },
+        { label: 'Dependencia oficial', value: 'Ministerio de Educación de San Juan' },
+        { label: 'Funciones habilitadas', value: 'Visibilidad total, gestión integral de existencias y traslados multidepósito' },
+      ],
+      footer: 'Perfil con autorización y control sobre todos los depósitos del sistema.',
+    }
+  }
+
   // 5. Área de Compras
   if (role === 'area_compras') {
     return {
@@ -96,13 +128,27 @@ export function getUserAssignment(user, profile) {
   }
 
   // 6. Administrador / Master
-  if (role === 'admin' || role === 'master') {
+  if (role === 'master') {
+    return {
+      subtitle: 'Auditoría y Supervisión Global — Ministerio de Educación',
+      cardTitle: 'Visualización y Auditoría Global',
+      cardIcon: '👁️',
+      items: [
+        { label: 'Nivel de acceso', value: 'Super Administrador (Solo Lectura)' },
+        { label: 'Dependencia oficial', value: 'Ministerio de Educación de San Juan' },
+        { label: 'Funciones habilitadas', value: 'Visualización integral de todos los módulos, reportes y auditoría' },
+      ],
+      footer: 'Esta cuenta posee acceso completo de visualización a todos los módulos sin facultades de edición o modificación.',
+    }
+  }
+
+  if (role === 'admin') {
     return {
       subtitle: 'Administración Central del Sistema — Ministerio de Educación',
       cardTitle: 'Administración y Gestión Global',
       cardIcon: '⚙️',
       items: [
-        { label: 'Nivel de acceso', value: role === 'master' ? 'Acceso Master Total' : 'Administrador del Sistema' },
+        { label: 'Nivel de acceso', value: 'Administrador del Sistema' },
         { label: 'Dependencia oficial', value: 'Ministerio de Educación de San Juan' },
         { label: 'Funciones habilitadas', value: 'Gestión de usuarios, auditoría, configuración y seguridad' },
       ],

@@ -1,17 +1,30 @@
-const { all, get, pool } = require("../../db.pg");
+const { all, get } = require("../../db.pg");
 const { columnExists } = require("../../utils/schemaCache");
-const { ensureDepositosSchema } = require("./depositoHelpers");
+const {
+  ensureDepositosSchema,
+  isCentroCivicoDep,
+  isCentralDep
+} = require("./depositoHelpers");
 
 async function listDepositos(user = {}) {
   await ensureDepositosSchema();
-  const isEscolar = user?.role === "operador_escolar";
+  const role = String(user?.role || "").toLowerCase();
+  const isEscolar = role === "operador_escolar";
+  const isCivico = role === "operador_civico";
+  const isOperador = role === "operador";
+
+  const hasTipoDeposito = await columnExists("deposito", "tipo_deposito");
+  const tipoExpr = hasTipoDeposito ? "COALESCE(d.tipo, d.tipo_deposito)" : "d.tipo";
+
   let query = `
     SELECT 
       d.id_deposito as id,
+      d.id_deposito,
       d.nombre,
       d.descripcion,
       d.ubicacion,
-      d.tipo as tipo,
+      ${tipoExpr} as tipo,
+      ${tipoExpr} as tipo_deposito,
       d.activo,
       d.deposito_padre_id,
       dp.nombre as nombre_padre
@@ -22,9 +35,12 @@ async function listDepositos(user = {}) {
 
   if (isEscolar) {
     query += " AND d.id_deposito IN (1, 2)";
+  } else if (isCivico) {
+    query += " AND (d.tipo = 'centro_civico' OR d.tipo_deposito = 'centro_civico' OR d.nombre ILIKE '%civico%' OR d.id_deposito = 2 OR d.tipo = 'central' OR d.tipo_deposito = 'central' OR d.nombre ILIKE '%central%' OR d.id_deposito = 1)";
+  } else if (isOperador) {
+    query += " AND NOT (d.tipo = 'centro_civico' OR d.tipo_deposito = 'centro_civico' OR d.nombre ILIKE '%civico%' OR d.id_deposito = 2)";
   }
 
-  const hasTipoDeposito = await columnExists("deposito", "tipo_deposito");
   const orderExpr = hasTipoDeposito ? "COALESCE(d.tipo, d.tipo_deposito)" : "d.tipo";
   query += ` ORDER BY ${orderExpr}, d.id_deposito`;
 
@@ -32,16 +48,32 @@ async function listDepositos(user = {}) {
 }
 
 async function getProductosByDeposito(id) {
+  const dep = await get("SELECT * FROM deposito WHERE id_deposito = $1", [id]);
+  const isCivico = isCentroCivicoDep(dep);
+
+  if (isCivico) {
+    return await all(
+      `SELECT p.id_producto as id, p.nombre, p.unidad_medida, COALESCE(sd.cantidad, 0) as cantidad
+       FROM producto p
+       JOIN stock_deposito sd ON sd.id_producto = p.id_producto AND sd.id_deposito = $1
+       WHERE sd.cantidad > 0 
+          OR EXISTS (SELECT 1 FROM movimiento_stock ms WHERE ms.id_producto = p.id_producto AND ms.id_deposito = $1)
+       ORDER BY p.nombre`,
+      [id]
+    );
+  }
+
   return await all(
     `SELECT p.id_producto as id, p.nombre, p.unidad_medida, COALESCE(sd.cantidad, 0) as cantidad
      FROM producto p
-     LEFT JOIN stock_deposito sd ON sd.id_producto = p.id_producto AND sd.id_deposito = ?`,
+     LEFT JOIN stock_deposito sd ON sd.id_producto = p.id_producto AND sd.id_deposito = $1
+     ORDER BY p.nombre`,
     [id]
   );
 }
 
 async function getStockPorProducto(user) {
-  const isEscolar = user.role === "operador_escolar";
+  const isEscolar = user?.role === "operador_escolar";
   return await all(`
       SELECT 
         p.id_producto as id,
@@ -60,11 +92,11 @@ async function getStockPorProducto(user) {
 }
 
 async function getStockByDeposito(id, user) {
-  const isEscolar = user.role === "operador_escolar";
+  const isEscolar = user?.role === "operador_escolar";
   const hasTipoDeposito = await columnExists("deposito", "tipo_deposito");
   const tipoExpr = hasTipoDeposito ? "COALESCE(tipo, tipo_deposito)" : "tipo";
   const deposito = await get(
-    `SELECT id_deposito, nombre, descripcion, ubicacion, ${tipoExpr} as tipo, activo, deposito_padre_id 
+    `SELECT id_deposito, id_deposito as id, nombre, descripcion, ubicacion, ${tipoExpr} as tipo, ${tipoExpr} as tipo_deposito, activo, deposito_padre_id 
      FROM deposito WHERE id_deposito = $1`,
     [id]
   );
@@ -76,19 +108,40 @@ async function getStockByDeposito(id, user) {
     throw { status: 403, message: "No tenés acceso a la cápsula de seguridad" };
   }
 
-  const isPadre = deposito.tipo === "central";
-  let stockQuery = `
-    SELECT 
-      p.id_producto as id,
-      p.nombre, p.unidad_medida,
-      COALESCE(sd.cantidad, 0) as cantidad
-    FROM producto p
-    LEFT JOIN stock_deposito sd ON sd.id_producto = p.id_producto 
-      AND sd.id_deposito = $1
-    WHERE p.id_producto > 0
-  `;
+  const role = String(user?.role || "").toLowerCase();
+  const isCivicoRole = role === "operador_civico";
+  const isOperadorRole = role === "operador";
 
-  if (isPadre) {
+  if (isCivicoRole && !isCentroCivicoDep(deposito) && !isCentralDep(deposito)) {
+    throw { status: 403, message: "No tenés acceso a este depósito" };
+  }
+  if (isOperadorRole && isCentroCivicoDep(deposito)) {
+    throw { status: 403, message: "No tenés acceso al Centro Cívico" };
+  }
+
+  const isPadre = isCentralDep(deposito) || deposito.tipo === "central";
+  const isCivico = isCentroCivicoDep(deposito);
+
+  let stockQuery;
+
+  if (isCivico) {
+    stockQuery = `
+      SELECT 
+        p.id_producto as id,
+        p.nombre, p.unidad_medida,
+        COALESCE(sd.cantidad, 0) as cantidad,
+        p.requiere_autorizacion,
+        true as en_civico
+      FROM producto p
+      LEFT JOIN stock_deposito sd ON sd.id_producto = p.id_producto AND sd.id_deposito = $1
+      WHERE sd.id_deposito = $1 
+         OR EXISTS (
+           SELECT 1 FROM movimiento_stock ms 
+           WHERE ms.id_producto = p.id_producto AND ms.id_deposito = $1
+         )
+      ORDER BY p.nombre
+    `;
+  } else if (isPadre) {
     stockQuery = `
       SELECT 
         p.id_producto as id,
@@ -98,8 +151,21 @@ async function getStockByDeposito(id, user) {
       FROM producto p
       LEFT JOIN stock_deposito sd ON sd.id_producto = p.id_producto AND sd.id_deposito = $1
       LEFT JOIN stock_deposito sd_caps ON sd_caps.id_producto = p.id_producto 
-        AND sd_caps.id_deposito = (SELECT id_deposito FROM deposito WHERE tipo = 'capsula')
+        AND sd_caps.id_deposito = (SELECT id_deposito FROM deposito WHERE tipo = 'capsula' LIMIT 1)
       GROUP BY p.id_producto, p.nombre, p.unidad_medida, sd_caps.id_deposito
+      ORDER BY p.nombre
+    `;
+  } else {
+    stockQuery = `
+      SELECT 
+        p.id_producto as id,
+        p.nombre, p.unidad_medida,
+        COALESCE(sd.cantidad, 0) as cantidad,
+        p.requiere_autorizacion
+      FROM producto p
+      JOIN stock_deposito sd ON sd.id_producto = p.id_producto AND sd.id_deposito = $1
+      WHERE sd.cantidad > 0
+      ORDER BY p.nombre
     `;
   }
 
@@ -107,72 +173,7 @@ async function getStockByDeposito(id, user) {
   return { deposito, stock };
 }
 
-async function moverStock({ id_producto, cantidad, origen_id, destino_id, motivo, user }) {
-  if (!id_producto || !cantidad || !origen_id || !destino_id) {
-    throw { status: 400, message: "Faltan campos obligatorios" };
-  }
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const src = await client.query(
-      `SELECT cantidad FROM stock_deposito WHERE id_deposito = $1 AND id_producto = $2 FOR UPDATE`,
-      [origen_id, id_producto]
-    );
-    const available = src.rows[0]?.cantidad || 0;
-    if (available < cantidad) {
-      await client.query("ROLLBACK");
-      throw { status: 400, message: "Stock insuficiente en origen" };
-    }
-    await client.query(
-      `UPDATE stock_deposito SET cantidad = cantidad - $1 WHERE id_deposito = $2 AND id_producto = $3`,
-      [cantidad, origen_id, id_producto]
-    );
-    await client.query(
-      `INSERT INTO stock_deposito (id_deposito, id_producto, cantidad) VALUES ($1, $2, $3)
-       ON CONFLICT (id_deposito, id_producto) DO UPDATE SET cantidad = stock_deposito.cantidad + EXCLUDED.cantidad`,
-      [destino_id, id_producto, cantidad]
-    );
-    const mot = motivo || `Traslado ${id_producto} ${origen_id}→${destino_id}`;
-    await client.query(
-      `INSERT INTO movimiento_stock (id_producto, tipo, cantidad, motivo, id_usuario, id_deposito, id_deposito_destino)
-       VALUES ($1, 'traslado', $2, $3, $4, $5, $6)`,
-      [id_producto, cantidad, mot, user.sub, origen_id, destino_id]
-    );
-    await client.query("COMMIT");
-    return { ok: true, moved: true };
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
-  } finally {
-    client.release();
-  }
-}
-
-async function getTraslados() {
-  return await all(`
-    SELECT
-      m.id_movimiento,
-      m.id_producto,
-      p.nombre as producto_nombre,
-      m.cantidad,
-      m.motivo,
-      m.fecha_movimiento AS created_at,
-      m.id_deposito AS origen_id,
-      d1.nombre AS origen_nombre,
-      m.id_deposito_destino AS destino_id,
-      d2.nombre AS destino_nombre,
-      u.nombre AS usuario_nombre
-    FROM movimiento_stock m
-    JOIN producto p ON p.id_producto = m.id_producto
-    JOIN deposito d1 ON d1.id_deposito = m.id_deposito
-    JOIN deposito d2 ON d2.id_deposito = m.id_deposito_destino
-    LEFT JOIN usuario u ON u.id_usuario = m.id_usuario
-    WHERE m.tipo = 'traslado'
-    ORDER BY m.fecha_movimiento DESC
-  `);
-}
-
-async function getVencimientosProximos(dias = 60) {
+async function getVencimientosProximos(dias = 60, user = null) {
   await ensureDepositosSchema();
 
   const columnCheck = await get(`
@@ -185,7 +186,9 @@ async function getVencimientosProximos(dias = 60) {
     return [];
   }
 
-  return await all(`
+  const isCivico = user && String(user.role).toLowerCase() === "operador_civico";
+
+  let query = `
     SELECT
       p.id_producto,
       p.nombre as producto,
@@ -200,111 +203,18 @@ async function getVencimientosProximos(dias = 60) {
     JOIN stock_deposito sd ON sd.id_producto = ms.id_producto AND sd.id_deposito = ms.id_deposito
     WHERE ms.tipo = 'ingreso'
       AND ms.fecha_vencimiento IS NOT NULL
-      AND ms.fecha_vencimiento <= (CURRENT_DATE + ? * INTERVAL '1 day')
+      AND ms.fecha_vencimiento <= (CURRENT_DATE + $1 * INTERVAL '1 day')
       AND ms.fecha_vencimiento >= CURRENT_DATE
       AND sd.cantidad > 0
-    ORDER BY ms.fecha_vencimiento ASC
-  `, [dias]);
-}
+  `;
 
-async function diagnosticoStock() {
-  const rows = await all(`
-    SELECT 
-      p.id_producto AS id,
-      p.nombre,
-      p.unidad_medida,
-      COALESCE(p.stock_actual, 0) AS stock_global,
-      COALESCE(sd_sum.total_depositos, 0) AS stock_depositos,
-      COALESCE(p.stock_actual, 0) - COALESCE(sd_sum.total_depositos, 0) AS diferencia
-    FROM producto p
-    LEFT JOIN (
-      SELECT id_producto, SUM(cantidad) AS total_depositos
-      FROM stock_deposito
-      GROUP BY id_producto
-    ) sd_sum ON sd_sum.id_producto = p.id_producto
-    ORDER BY ABS(COALESCE(p.stock_actual, 0) - COALESCE(sd_sum.total_depositos, 0)) DESC, p.nombre
-  `);
-
-  const inconsistentes = rows.filter((r) => Number(r.diferencia) !== 0);
-  const consistentes = rows.filter((r) => Number(r.diferencia) === 0);
-
-  return {
-    total_productos: rows.length,
-    productos_consistentes: consistentes.length,
-    productos_inconsistentes: inconsistentes.length,
-    inconsistencias: inconsistentes,
-    resumen: inconsistentes.length === 0
-      ? "Stock consistente: producto.stock_actual coincide con la suma de stock_deposito para todos los productos."
-      : `Se encontraron ${inconsistentes.length} producto(s) con diferencias entre stock global y stock por depósito.`
-  };
-}
-
-async function reconciliarStock(userId) {
-  const inconsistentes = await all(`
-    SELECT 
-      p.id_producto AS id,
-      p.nombre,
-      COALESCE(p.stock_actual, 0) AS stock_anterior,
-      COALESCE(sd_sum.total_depositos, 0) AS stock_correcto
-    FROM producto p
-    LEFT JOIN (
-      SELECT id_producto, SUM(cantidad) AS total_depositos
-      FROM stock_deposito
-      GROUP BY id_producto
-    ) sd_sum ON sd_sum.id_producto = p.id_producto
-    WHERE COALESCE(p.stock_actual, 0) <> COALESCE(sd_sum.total_depositos, 0)
-  `);
-
-  if (inconsistentes.length === 0) {
-    return { ok: true, corregidos: 0, message: "No hay inconsistencias. Stock ya está sincronizado." };
+  if (isCivico) {
+    query += ` AND (d.tipo = 'centro_civico' OR d.tipo_deposito = 'centro_civico' OR d.nombre ILIKE '%civico%' OR ms.id_deposito = 2)`;
   }
 
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
+  query += ` ORDER BY ms.fecha_vencimiento ASC`;
 
-    for (const item of inconsistentes) {
-      await client.query(
-        "UPDATE producto SET stock_actual = $1, updated_at = CURRENT_TIMESTAMP WHERE id_producto = $2",
-        [item.stock_correcto, item.id]
-      );
-
-      await client.query(
-        `INSERT INTO auditoria (usuario_id, entidad, accion, id_registro, cambios)
-         VALUES ($1, 'producto', 'RECONCILIACION_STOCK', $2, $3)`,
-        [
-          userId,
-          item.id,
-          JSON.stringify({
-            producto: item.nombre,
-            stock_anterior: Number(item.stock_anterior),
-            stock_correcto: Number(item.stock_correcto),
-            diferencia: Number(item.stock_anterior) - Number(item.stock_correcto),
-            motivo: "Reconciliación automática: stock_actual ajustado a la suma de stock_deposito"
-          })
-        ]
-      );
-    }
-
-    await client.query("COMMIT");
-
-    return {
-      ok: true,
-      corregidos: inconsistentes.length,
-      detalles: inconsistentes.map((i) => ({
-        id: i.id,
-        nombre: i.nombre,
-        stock_anterior: Number(i.stock_anterior),
-        stock_correcto: Number(i.stock_correcto)
-      })),
-      message: `Se corrigieron ${inconsistentes.length} producto(s).`
-    };
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err;
-  } finally {
-    client.release();
-  }
+  return await all(query, [dias]);
 }
 
 module.exports = {
@@ -312,9 +222,5 @@ module.exports = {
   getProductosByDeposito,
   getStockPorProducto,
   getStockByDeposito,
-  moverStock,
-  getTraslados,
-  getVencimientosProximos,
-  diagnosticoStock,
-  reconciliarStock
+  getVencimientosProximos
 };

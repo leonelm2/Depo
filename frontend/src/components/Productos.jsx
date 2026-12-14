@@ -17,7 +17,7 @@ import {
 export default function Productos() {
   const { token, user, hasPermission } = useAuth()
   const printRef = useRef(null)
-  const canDeleteProductos = hasPermission('productos.delete') || user?.role === 'admin' || user?.role === 'master'
+  const canDeleteProductos = user?.role !== 'master' && (hasPermission('productos.delete') || user?.role === 'admin')
 
   const {
     categorias,
@@ -48,6 +48,8 @@ export default function Productos() {
     setForm,
     vencimientosProximos,
     productosVista,
+    isOperadorCivico,
+    getProductoStock,
     loadDetail,
     handleCreate,
     handleImportExcel,
@@ -56,15 +58,45 @@ export default function Productos() {
     handleEditSave,
     handleDelete,
     confirmDelete
-  } = useProductos({ token })
+  } = useProductos({ token, user })
 
   const productoFilterCount = [searchText.trim(), filterCategoria, filterEstado].filter(Boolean).length
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-        <h2>Gestión de Productos</h2>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
+        <h2 style={{ margin: 0 }}>Gestión de Productos</h2>
+        <div className="productos-header-actions" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          {hasPermission('productos.create') && (
+            <>
+              <button
+                type="button"
+                style={{ width: 'auto', margin: 0, padding: '10px 18px', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                onClick={() => setFormOpen(true)}
+              >
+                <ActionIcon name="agregar" size={16} />
+                Crear producto
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                style={{ width: 'auto', margin: 0, padding: '10px 18px', background: '#f8fafc', color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                onClick={() => setImportModalOpen(true)}
+              >
+                <ActionIcon name="excel" size={16} />
+                Importar Excel
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            className="secondary"
+            style={{ width: 'auto', margin: 0, padding: '10px 18px', background: '#f8fafc', color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+            onClick={() => setExportModalOpen(true)}
+          >
+            <ActionIcon name="excel" size={16} />
+            Exportar a Excel
+          </button>
           <FilterSortButton
             searchValue={searchText}
             searchPlaceholder="Buscar por nombre, SKU, marca, deposito o categoria..."
@@ -108,40 +140,9 @@ export default function Productos() {
             }}
             activeCount={productoFilterCount}
           />
-          <button
-            type="button"
-            className="secondary"
-            style={{ width: 'auto', margin: 0, padding: '10px 18px', background: '#f8fafc', color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            onClick={() => setExportModalOpen(true)}
-          >
-            <ActionIcon name="excel" size={16} />
-            Exportar a Excel
-          </button>
           <PrintButton targetRef={printRef} title="Inventario de Productos" />
         </div>
       </div>
-
-      {hasPermission('productos.create') && (
-        <div style={{ marginBottom: 24, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            style={{ width: 'auto', margin: 0, padding: '10px 18px', display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            onClick={() => setFormOpen(true)}
-          >
-            <ActionIcon name="agregar" size={16} />
-            Crear producto
-          </button>
-          <button
-            type="button"
-            className="secondary"
-            style={{ width: 'auto', margin: 0, padding: '10px 18px', background: '#f8fafc', color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: 8 }}
-            onClick={() => setImportModalOpen(true)}
-          >
-            <ActionIcon name="excel" size={16} />
-            Importar Excel
-          </button>
-        </div>
-      )}
 
       {msg.text && (
         <div className={`msg show ${msg.type === 'success' ? 'msg-success' : 'msg-error'}`}>{msg.text}</div>
@@ -150,6 +151,8 @@ export default function Productos() {
       <ProductosTable
         productosVista={productosVista}
         vencimientosProximos={vencimientosProximos}
+        isOperadorCivico={isOperadorCivico}
+        getProductoStock={getProductoStock}
         loadDetail={loadDetail}
         hasEditPermission={hasPermission('productos.edit')}
         handleEdit={handleEdit}
@@ -187,6 +190,7 @@ export default function Productos() {
       <DetailProductoModal
         detailModal={detailModal}
         onClose={() => setDetailModal(null)}
+        isOperadorCivico={isOperadorCivico}
       />
 
       <ImportProductoModal

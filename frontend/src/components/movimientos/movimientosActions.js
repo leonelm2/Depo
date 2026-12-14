@@ -1,5 +1,4 @@
 import { apiFetch } from '../../api'
-import { getTodayStr } from './movimientosHelpers'
 
 export async function executeEgresoSubmit({
   token,
@@ -12,10 +11,90 @@ export async function executeEgresoSubmit({
   egresoFechaPedido,
   egresoFechaSalidaCamion,
   egresoMotivo,
+  isOperadorCivico,
+  egresoTipoDestinoCivico,
+  egresoDependencia,
+  egresoDependenciaOtra,
+  egresoPisoOficina,
+  egresoPersonaRecibe,
   setMsg,
+  onSuccessCivicoEscuela,
+  onSuccessCivicoDependencia,
   onSuccessEgreso,
   onSuccessTraslado,
 }) {
+  // 1. FLUJO ESPECIAL OPERADOR CÍVICO (Egreso a Dependencias/Áreas o a Escuelas desde Centro Cívico)
+  if (isOperadorCivico) {
+    if (egresoTipoDestinoCivico === 'escuela') {
+      const instMatch = instituciones.find(i => i.nombre.toLowerCase() === egresoInst.trim().toLowerCase())
+      if (!instMatch) {
+        setMsg({ text: 'Debe seleccionar una escuela o institución válida de la lista', type: 'error' })
+        return
+      }
+      if (!egresoCargo && !egresoPersonaRecibe.trim()) {
+        setMsg({ text: 'Indique el cargo o nombre de la persona que recibe en la escuela', type: 'error' })
+        return
+      }
+      const detalleReceptor = [
+        egresoPersonaRecibe.trim(),
+        egresoCargo ? `(${egresoCargo})` : ''
+      ].filter(Boolean).join(' ')
+      const payload = {
+        tipo: 'egreso',
+        id_deposito: 2,
+        institucion_id: instMatch.id,
+        cargo_retira: detalleReceptor || egresoCargo,
+        fecha_pedido: egresoFechaPedido || null,
+        fecha_salida_camion: egresoFechaSalidaCamion || null,
+        motivo: egresoMotivo.trim() || `Entrega desde Centro Cívico a ${instMatch.nombre}`,
+        productos: loteEgreso
+      }
+      const res = await apiFetch('/api/movimientos/directo', { token, method: 'POST', body: JSON.stringify(payload) })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        setMsg({ text: data.error || 'Error al registrar egreso a escuela', type: 'error' })
+        return
+      }
+      onSuccessCivicoEscuela(instMatch.nombre)
+      return
+    }
+
+    const destFinal = egresoDependencia === 'Otra Dependencia / Área...'
+      ? egresoDependenciaOtra.trim()
+      : egresoDependencia.trim()
+    if (!destFinal) {
+      setMsg({ text: 'Debe seleccionar o especificar la dependencia o área de destino', type: 'error' })
+      return
+    }
+    if (!egresoPersonaRecibe.trim()) {
+      setMsg({ text: 'Ingrese el nombre de la persona que retira o recibe', type: 'error' })
+      return
+    }
+    const detalleReceptor = [
+      egresoPersonaRecibe.trim(),
+      egresoCargo ? `(${egresoCargo})` : '',
+      egresoPisoOficina ? `- ${egresoPisoOficina.trim()}` : ''
+    ].filter(Boolean).join(' ')
+    const payload = {
+      tipo: 'egreso',
+      id_deposito: 2,
+      dependencia_destino: destFinal,
+      cargo_retira: detalleReceptor,
+      fecha_pedido: egresoFechaPedido || null,
+      motivo: egresoMotivo.trim() || `Entrega interna a ${destFinal}`,
+      productos: loteEgreso
+    }
+    const res = await apiFetch('/api/movimientos/directo', { token, method: 'POST', body: JSON.stringify(payload) })
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}))
+      setMsg({ text: data.error || 'Error al registrar egreso en Centro Cívico', type: 'error' })
+      return
+    }
+    onSuccessCivicoDependencia()
+    return
+  }
+
+  // 2. FLUJO REGULAR (Depósito Central, escuelas o traslados)
   const destDeposito = depositos.find(d => d.nombre.toLowerCase() === egresoInst.trim().toLowerCase())
 
   if (egresoDeposito && !destDeposito) {
@@ -108,9 +187,11 @@ export async function executeIngresoSubmit({
   loteIngreso,
   ingresoDeposito,
   ingresoMotivo,
+  ingresoFoto,
   setMsg,
   onSuccess,
 }) {
+  let fotoPendiente = ingresoFoto
   for (const item of loteIngreso) {
     const isTransfer = String(item.proveedor_id).startsWith('dep-')
     const targetId = String(item.proveedor_id).split('-')[1]
@@ -142,7 +223,8 @@ export async function executeIngresoSubmit({
           cantidad: item.cantidad,
           motivo: ingresoMotivo.trim() || null,
           fecha_vencimiento: item.fecha_vencimiento,
-          id_proveedor: provId
+          id_proveedor: provId,
+          ...(fotoPendiente ? { imagen: fotoPendiente } : {})
         })
       })
       if (!res.ok) {
@@ -150,6 +232,7 @@ export async function executeIngresoSubmit({
         setMsg({ text: data.details || data.error || 'No se pudo registrar ingreso', type: 'error' })
         return
       }
+      fotoPendiente = null // la foto se adjunta solo al primer ingreso del lote
     }
   }
   onSuccess()
@@ -162,6 +245,7 @@ export async function executeDevolucionSubmit({
   devolucionMotivo,
   devolucionMantenerReserva,
   instMatch,
+  devolucionImagenes,
   setMsg,
   onSuccess,
 }) {
@@ -174,7 +258,8 @@ export async function executeDevolucionSubmit({
         cantidad: item.cantidad,
         motivo: devolucionMotivo.trim() || null,
         mantener_reserva: devolucionMantenerReserva,
-        id_institucion: instMatch ? instMatch.id : null
+        id_institucion: instMatch ? instMatch.id : null,
+        imagenes: devolucionImagenes
       })
     })
     if (!res.ok) {
@@ -184,4 +269,38 @@ export async function executeDevolucionSubmit({
     }
   }
   onSuccess()
+}
+
+export async function fetchList(url, key, token) {
+  try {
+    const res = await apiFetch(url, token ? { token } : undefined)
+    if (res.ok) {
+      const data = await res.json()
+      return data[key] || []
+    }
+  } catch { /* ignore */ }
+  return null
+}
+
+export async function fetchFiltered(baseUrl, params, key, token) {
+  const q = new URLSearchParams()
+  Object.entries(params).forEach(([k, v]) => { if (v) q.append(k, v) })
+  const qs = q.toString() ? `?${q.toString()}` : ''
+  return fetchList(`${baseUrl}${qs}`, key, token)
+}
+
+export async function executeDeleteMovimiento({ token, idMovimiento, setMsg, onSuccess }) {
+  if (!window.confirm('¿Seguro que deseas eliminar este movimiento? Esta acción revertirá el stock y no se puede deshacer.')) return
+  try {
+    const res = await apiFetch(`/api/movimientos/${idMovimiento}`, { method: 'DELETE', token })
+    if (res.ok) {
+      setMsg({ text: 'Movimiento eliminado exitosamente', type: 'success' })
+      onSuccess()
+    } else {
+      const data = await res.json().catch(() => ({}))
+      setMsg({ text: data.error || 'No se pudo eliminar el movimiento', type: 'error' })
+    }
+  } catch {
+    setMsg({ text: 'Error de red al eliminar el movimiento', type: 'error' })
+  }
 }

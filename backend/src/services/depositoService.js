@@ -1,4 +1,5 @@
 const depositoStockService = require("./depositos/depositoStockService");
+const depositoDiagnosticoService = require("./depositos/depositoDiagnosticoService");
 const depositoMovimientoService = require("./depositos/depositoMovimientoService");
 const depositoRecepcionService = require("./depositos/depositoRecepcionService");
 const depositoRemitoService = require("./depositos/depositoRemitoService");
@@ -7,6 +8,7 @@ const depositoZonalEgresoService = require("./depositos/depositoZonalEgresoServi
 
 module.exports = {
   ...depositoStockService,
+  ...depositoDiagnosticoService,
   ...depositoMovimientoService,
   ...depositoRecepcionService,
   ...depositoRemitoService,

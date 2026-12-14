@@ -1,12 +1,18 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { apiFetch } from '../api'
 import ActionIcon from './ui/ActionIcon'
+import { OTRA_DEPENDENCIA } from '../utils/dependenciasCentroCivico'
 import {
+  DEPOSITOS_STYLES,
   getTipoLabel,
+  isCivico,
+  isCentral,
   DepositoTrasladosCard,
   DepositoMovimientoModal,
 } from './depositos/DepositoModalsAndPrint'
+
+const FORM_INICIAL = { id_producto: '', cantidad: '', destino: '', dependencia_otra: '', motivo: '' }
 
 export default function Depositos() {
   const { token, user, hasPermission } = useAuth()
@@ -21,20 +27,64 @@ export default function Depositos() {
   // Modales
   const [modalType, setModalType] = useState(null) // 'ingreso', 'egreso', 'traslado'
   const [productos, setProductos] = useState([])
-  const [form, setForm] = useState({ id_producto: '', cantidad: '', destino_id: '', motivo: '' })
+  // destino (traslado): 'dep:<id>' para otro depósito o 'rep:<nombre>' para una repartición del Centro Cívico
+  const [form, setForm] = useState(FORM_INICIAL)
+  const [productoBusqueda, setProductoBusqueda] = useState(null)
+  useEffect(() => { setProductoBusqueda(null) }, [modalType])
 
-  const canMove = hasPermission('stock.movement.create') || user?.role === 'admin' || user?.role === 'master'
-  const esAdmin = user?.role === 'admin' || user?.role === 'master'
-  const depositosMostrar = depositos
+  const isOperadorCivico = user?.role === 'operador_civico'
+  const isOperadorDeposito = user?.role === 'operador'
+  const esJefeDeposito = user?.role === 'jefe_deposito'
+  const esAdmin = (user?.role === 'admin' || esJefeDeposito) && user?.role !== 'master'
+  const canMove = user?.role !== 'master' && (hasPermission('stock.movement.create') || esAdmin || isOperadorCivico || isOperadorDeposito)
+
+  const puedeOperarEnDeposito = useMemo(() => {
+    if (!depositoSeleccionado) return false
+    // Si es operador cívico, SOLO puede operar en Centro Cívico. En Central es solo consulta/ver
+    if (isOperadorCivico) return isCivico(depositoSeleccionado)
+    if (isOperadorDeposito && isCivico(depositoSeleccionado)) return false
+    if (depositoSeleccionado.tipo === 'capsula' && !esAdmin) return false
+    return canMove
+  }, [depositoSeleccionado, isOperadorCivico, isOperadorDeposito, esAdmin, canMove])
+
+  const depositosMostrar = useMemo(() => {
+    if (isOperadorCivico) {
+      // El operador cívico puede ver su Centro Cívico (operativo) y Depósito Central (solo consulta)
+      return [...depositos.filter(isCivico), ...depositos.filter(isCentral)]
+    }
+    if (isOperadorDeposito) {
+      // Al operador de depósito se le quita el centro cívico
+      return depositos.filter(d => !isCivico(d))
+    }
+    // Jefe de depósito, admin y master ven todos los depósitos
+    return depositos
+  }, [depositos, isOperadorCivico, isOperadorDeposito])
 
   const loadData = useCallback(async () => {
     try {
       const res = await apiFetch('/api/depositos', { token })
       if (res.ok) {
         const data = await res.json()
-        setDepositos(data.depositos || [])
-        if (data.depositos?.length > 0 && !depositoSeleccionado) {
-          setDepositoSeleccionado(data.depositos[0])
+        const allDeps = data.depositos || []
+        setDepositos(allDeps)
+
+        const permitidos = isOperadorCivico
+          ? allDeps.filter(d => isCivico(d) || isCentral(d))
+          : isOperadorDeposito
+            ? allDeps.filter(d => !isCivico(d))
+            : allDeps
+
+        if (permitidos.length > 0) {
+          setDepositoSeleccionado(prev => {
+            const prevId = prev?.id || prev?.id_deposito
+            if (!prev || !permitidos.some(d => (d.id || d.id_deposito) === prevId)) {
+              if (isOperadorCivico) {
+                return permitidos.find(isCivico) || permitidos[0]
+              }
+              return permitidos[0]
+            }
+            return prev
+          })
         }
       }
       
@@ -46,15 +96,16 @@ export default function Depositos() {
     } catch (err) {
       console.error('Error loading initial data:', err)
     }
-  }, [token, depositoSeleccionado])
+  }, [token, isOperadorCivico, isOperadorDeposito])
 
   const loadStockYMovimientos = useCallback(async () => {
-    if (!depositoSeleccionado?.id) return
+    const depId = depositoSeleccionado?.id || depositoSeleccionado?.id_deposito
+    if (!depId) return
     setLoading(true)
     try {
       const [stockRes, movRes, trasladosRes] = await Promise.all([
-        apiFetch(`/api/depositos/${depositoSeleccionado.id}/stock`, { token }),
-        apiFetch(`/api/movimientos?id_deposito=${depositoSeleccionado.id}&limit=10`, { token }),
+        apiFetch(`/api/depositos/${depId}/stock`, { token }),
+        apiFetch(`/api/movimientos?id_deposito=${depId}&limit=10`, { token }),
         apiFetch(`/api/depositos/traslados`, { token })
       ])
       
@@ -82,6 +133,23 @@ export default function Depositos() {
     loadData()
   }, [loadData])
 
+  const stockMostrar = useMemo(() => {
+    if (isCivico(depositoSeleccionado)) {
+      return stock.filter(s => Number(s.cantidad) > 0 || s.en_civico)
+    }
+    return stock
+  }, [stock, depositoSeleccionado])
+
+  const productosOpciones = useMemo(() => {
+    if (modalType === 'egreso' || modalType === 'traslado') {
+      return stockMostrar.filter(s => Number(s.cantidad) > 0)
+    }
+    if (isCivico(depositoSeleccionado)) {
+      return productos.length > 0 ? productos : stockMostrar
+    }
+    return productos
+  }, [modalType, stockMostrar, productos, depositoSeleccionado])
+
   useEffect(() => {
     loadStockYMovimientos()
   }, [loadStockYMovimientos])
@@ -89,6 +157,17 @@ export default function Depositos() {
   const handleAction = async (e) => {
     e.preventDefault()
     setMsg({ text: '', type: '' })
+
+    const depId = depositoSeleccionado?.id || depositoSeleccionado?.id_deposito
+    if (!depId) {
+      setMsg({ text: 'No hay depósito seleccionado', type: 'error' })
+      return
+    }
+
+    if (!puedeOperarEnDeposito) {
+      setMsg({ text: 'No tiene permisos para operar en este depósito (modo solo consulta)', type: 'error' })
+      return
+    }
 
     if (!form.id_producto || !form.cantidad) {
       setMsg({ text: 'Producto y cantidad requeridos', type: 'error' })
@@ -104,7 +183,7 @@ export default function Depositos() {
     }
 
     try {
-      let endpoint = `/api/depositos/${depositoSeleccionado.id}/${modalType}`
+      let endpoint = `/api/depositos/${depId}/${modalType}`
       let body = {
         id_producto: parseInt(form.id_producto),
         cantidad: parseInt(form.cantidad),
@@ -113,14 +192,29 @@ export default function Depositos() {
 
       if (modalType === 'traslado') {
         endpoint = '/api/depositos/mover'
-        body = {
-          ...body,
-          origen_id: depositoSeleccionado.id,
-          destino_id: parseInt(form.destino_id)
-        }
-        if (!form.destino_id) {
-          setMsg({ text: 'Depósito de destino requerido', type: 'error' })
+        if (!form.destino) {
+          setMsg({ text: 'Seleccione el destino del traslado', type: 'error' })
           return
+        }
+        if (form.destino.startsWith('rep:')) {
+          const rep = form.destino.slice(4)
+          const dependencia = (rep === OTRA_DEPENDENCIA ? form.dependencia_otra : rep).trim()
+          if (!dependencia) {
+            setMsg({ text: 'Especifique la repartición de destino', type: 'error' })
+            return
+          }
+          body = {
+            ...body,
+            motivo: form.motivo || `Traslado a ${dependencia}`,
+            origen_id: depId,
+            dependencia_destino: dependencia
+          }
+        } else {
+          body = {
+            ...body,
+            origen_id: depId,
+            destino_id: parseInt(form.destino.replace('dep:', ''))
+          }
         }
       }
 
@@ -132,7 +226,7 @@ export default function Depositos() {
 
       if (res.ok) {
         setMsg({ text: 'Operación realizada con éxito', type: 'success' })
-        setForm({ id_producto: '', cantidad: '', destino_id: '', motivo: '' })
+        setForm(FORM_INICIAL)
         setModalType(null)
         loadStockYMovimientos()
       } else {
@@ -155,46 +249,53 @@ export default function Depositos() {
 
       {/* Selector de Depósitos con Diseño Premium */}
       <div className="deposito-tabs" style={{ display: 'flex', gap: '12px', marginBottom: '24px', overflowX: 'auto', paddingBottom: '8px' }}>
-        {depositosMostrar.map(d => (
-          <button
-            key={d.id}
-            onClick={() => setDepositoSeleccionado(d)}
-            style={{
-              padding: '12px 20px',
-              borderRadius: '12px',
-              border: '2px solid',
-              borderColor: depositoSeleccionado?.id === d.id ? 'var(--primary)' : 'transparent',
-              background: depositoSeleccionado?.id === d.id ? 'var(--primary-light, #eff6ff)' : 'white',
-              color: depositoSeleccionado?.id === d.id ? 'var(--primary)' : 'var(--dark)',
-              fontWeight: 600,
-              cursor: 'pointer',
-              whiteSpace: 'nowrap',
-              boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-              transition: 'all 0.2s ease',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px'
-            }}
-          >
-            {getTipoLabel(d.tipo, d.nombre)}
-          </button>
-        ))}
+        {depositosMostrar.map(d => {
+          const dId = d.id || d.id_deposito
+          const selId = depositoSeleccionado?.id || depositoSeleccionado?.id_deposito
+          const isSelected = selId === dId
+          return (
+            <button
+              key={dId}
+              onClick={() => setDepositoSeleccionado(d)}
+              style={{
+                padding: '12px 20px',
+                borderRadius: '12px',
+                border: '2px solid',
+                borderColor: isSelected ? 'var(--primary)' : 'transparent',
+                background: isSelected ? 'var(--primary-light, #eff6ff)' : 'white',
+                color: isSelected ? 'var(--primary)' : 'var(--dark)',
+                fontWeight: 600,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+                transition: 'all 0.2s ease',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px'
+              }}
+            >
+              <span>{getTipoLabel(d.tipo, d.nombre)}</span>
+            </button>
+          )
+        })}
       </div>
 
       {depositoSeleccionado && (
         <div className="grid-depositos" style={{ display: 'grid', gridTemplateColumns: '3fr 1.2fr', gap: '24px' }}>
           {/* Panel Principal: Stock */}
           <div className="card" style={{ padding: '24px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0 }}>Inventario Actual</h3>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                {canMove && (depositoSeleccionado.tipo !== 'capsula' || esAdmin) && (
+              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap' }}>
+                {puedeOperarEnDeposito && (
                   <>
-                    <button className="primary" onClick={() => { setModalType('ingreso'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <button className="primary" onClick={() => { setModalType('ingreso'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ width: 'auto', padding: '8px 14px', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
                       <ActionIcon name="agregar" size={14} /> Ingreso
                     </button>
-                    <button className="secondary" onClick={() => { setModalType('egreso'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ padding: '8px 14px', fontSize: '0.85rem' }}>- Egreso</button>
-                    <button className="secondary" onClick={() => { setModalType('traslado'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ padding: '8px 14px', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <button className="primary" onClick={() => { setModalType('egreso'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ width: 'auto', padding: '8px 14px', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
+                      <span style={{ fontSize: '1.1rem', fontWeight: 800, lineHeight: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 14, height: 14 }}>−</span> Egreso
+                    </button>
+                    <button className="primary" onClick={() => { setModalType('traslado'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ width: 'auto', padding: '8px 14px', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
                       <ActionIcon name="recargar" size={14} /> Traslado
                     </button>
                   </>
@@ -222,7 +323,7 @@ export default function Depositos() {
                     </tr>
                   </thead>
                   <tbody>
-                    {stock.map(s => {
+                    {stockMostrar.map(s => {
                       const isLow = s.cantidad < 10 && s.cantidad > 0
                       const isZero = s.cantidad === 0
                       return (
@@ -249,10 +350,10 @@ export default function Depositos() {
                         </tr>
                       )
                     })}
-                    {stock.length === 0 && (
+                    {stockMostrar.length === 0 && (
                       <tr>
                         <td colSpan={4} style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>
-                          No se encontraron productos vinculados.
+                          No se encontraron productos registrados en este depósito.
                         </td>
                       </tr>
                     )}
@@ -316,35 +417,14 @@ export default function Depositos() {
         depositoSeleccionado={depositoSeleccionado}
         msg={msg}
         handleAction={handleAction}
-        productos={productos}
+        productosOpciones={productosOpciones}
+        productoBusqueda={productoBusqueda}
+        setProductoBusqueda={setProductoBusqueda}
+        isOperadorCivico={isOperadorCivico}
         depositos={depositos}
       />
 
-      <style>{`
-        .depositos-container {
-          animation: fadeIn 0.3s ease-out;
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .deposito-tabs::-webkit-scrollbar {
-          height: 4px;
-        }
-        .deposito-tabs::-webkit-scrollbar-thumb {
-          background: #e2e8f0;
-          border-radius: 10px;
-        }
-        .card {
-          background: white;
-          border-radius: 16px;
-          border: 1px solid #f1f5f9;
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-        tr:hover {
-          background-color: #f8fafc;
-        }
-      `}</style>
+      <style>{DEPOSITOS_STYLES}</style>
     </div>
   )
 }

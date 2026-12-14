@@ -45,8 +45,26 @@ async function ensureDepositosSchema() {
   // Centralized in schemaManager.js
 }
 
+function isCentroCivicoDep(dep) {
+  if (!dep) return false;
+  const tipo = String(dep.tipo || dep.tipo_deposito || "").toLowerCase();
+  const nombre = String(dep.nombre || "").toLowerCase();
+  const id = Number(dep.id_deposito || dep.id);
+  return id === 2 || tipo === "centro_civico" || nombre.includes("civico") || nombre.includes("cívico");
+}
+
+function isCentralDep(dep) {
+  if (!dep) return false;
+  const tipo = String(dep.tipo || dep.tipo_deposito || "").toLowerCase();
+  const nombre = String(dep.nombre || "").toLowerCase();
+  const id = Number(dep.id_deposito || dep.id);
+  return id === 1 || tipo === "central" || nombre.includes("central");
+}
+
 module.exports = {
   getInstitucionNivelExpr,
   getDepartamentoSql,
-  ensureDepositosSchema
+  ensureDepositosSchema,
+  isCentroCivicoDep,
+  isCentralDep
 };

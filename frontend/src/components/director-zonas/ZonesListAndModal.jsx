@@ -5,6 +5,7 @@ import ZoneFormSection, {
 } from './ZoneFormSection'
 
 export function ZonesListSection({
+  isMaster,
   zonas,
   editingZoneId,
   startEditZone,
@@ -81,6 +82,7 @@ export function ZonesListSection({
                   </div>
 
                   {/* Botones de acción rápidos */}
+                  {!isMaster && (
                   <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
                     <button
                       type="button"
@@ -111,6 +113,7 @@ export function ZonesListSection({
                       <ActionIcon name="eliminar" size={15} /> <span className="btn-label-text">Eliminar</span>
                     </button>
                   </div>
+                  )}
                 </div>
 
                 {/* Acordeón de escuelas */}

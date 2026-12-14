@@ -12,12 +12,29 @@ import {
 } from './bajas/BajaDetailModals'
 
 export default function Bajas() {
-  const { token, hasPermission } = useAuth()
+  const { token, hasPermission, user } = useAuth()
   const [bajas, setBajas] = useState([])
   const [productos, setProductos] = useState([])
   const [depositos, setDepositos] = useState([])
   const [msg, setMsg] = useState({ text: '', type: '' })
   const [loading, setLoading] = useState(false)
+
+  const isOperadorCivico = user?.role === 'operador_civico'
+  const isOperadorDeposito = user?.role === 'operador'
+  const esJefeDeposito = (user?.role === 'jefe_deposito' || user?.role === 'admin') && user?.role !== 'master'
+
+  const isCivico = (d) => {
+    if (!d) return false
+    const tipo = (d.tipo || d.tipo_deposito || '').toLowerCase()
+    const nombre = (d.nombre || '').toLowerCase()
+    return tipo === 'centro_civico' || nombre.includes('civico') || nombre.includes('cívico')
+  }
+
+  const depositosBajaDisponibles = depositos.filter(d => {
+    if (isOperadorCivico) return isCivico(d)
+    if (isOperadorDeposito) return !isCivico(d)
+    return true
+  })
 
   // Selector modal
   const [prodModalOpen, setProdModalOpen] = useState(false)
@@ -52,8 +69,8 @@ export default function Bajas() {
   const [historialBaja, setHistorialBaja] = useState([])
   const [loadingHistory, setLoadingHistory] = useState(false)
 
-  const canCreate = hasPermission('movimientos.create')
-  const canAuthorize = hasPermission('bajas.authorize')
+  const canCreate = hasPermission('movimientos.create') && user?.role !== 'master'
+  const canAuthorize = hasPermission('bajas.authorize') && user?.role !== 'master'
 
   // ─── Loaders ───
   const loadBajas = useCallback(async (opts = {}) => {
@@ -149,7 +166,8 @@ export default function Bajas() {
   }
 
   const openModal = () => {
-    setForm({ depositoId: '', productoId: '', totalInspeccionado: '', unidadesDanadas: '', motivo: '', fotoFile: null })
+    const defaultDep = depositosBajaDisponibles[0]?.id ? String(depositosBajaDisponibles[0].id) : (isOperadorCivico ? '2' : '1')
+    setForm({ depositoId: defaultDep, productoId: '', totalInspeccionado: '', unidadesDanadas: '', motivo: '', fotoFile: null })
     setStockDisponible(null)
     setMsg({ text: '', type: '' })
     setModalOpen(true)
@@ -350,7 +368,9 @@ export default function Bajas() {
         handleSubmit={handleSubmit}
         form={form}
         setForm={setForm}
-        depositos={depositos}
+        depositosBajaDisponibles={depositosBajaDisponibles}
+        esJefeDeposito={esJefeDeposito}
+        isOperadorCivico={isOperadorCivico}
         productos={productos}
         setProdModalOpen={setProdModalOpen}
         stockDisponible={stockDisponible}

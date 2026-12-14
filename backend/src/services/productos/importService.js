@@ -24,10 +24,14 @@ async function importarProductosMasivo(user, productosArray) {
       tipoExpr = "tipo_deposito";
     }
 
-    const centralResult = await client.query(
-      `SELECT id_deposito FROM deposito WHERE ${tipoExpr} = 'central' LIMIT 1`
+    // Verificar depósito destino (Centro Cívico para operador_civico, Central para otros) y tablas de stock antes de empezar
+    const isCivicoBulk = user?.role === "operador_civico";
+    const targetDepResult = await client.query(
+      isCivicoBulk
+        ? `SELECT id_deposito FROM deposito WHERE ${tipoExpr} = 'centro_civico' OR id_deposito = 2 OR nombre ILIKE '%civico%' ORDER BY id_deposito ASC LIMIT 1`
+        : `SELECT id_deposito FROM deposito WHERE ${tipoExpr} = 'central' OR id_deposito = 1 ORDER BY id_deposito ASC LIMIT 1`
     );
-    const central = centralResult.rows[0];
+    const targetDep = targetDepResult.rows[0];
     const hasStockDeposito = await hasTable('stock_deposito');
     const hasMovimientoStock = await hasTable('movimiento_stock');
     const userId = user.id_usuario || user.sub || user.id || null;
@@ -69,21 +73,21 @@ async function importarProductosMasivo(user, productosArray) {
 
         const newId = insertResult.rows[0].id_producto;
 
-        if (stock_actual_val > 0 && central) {
+        if (targetDep) {
           if (hasStockDeposito) {
             await client.query(
               `INSERT INTO stock_deposito (id_deposito, id_producto, cantidad)
                VALUES ($1, $2, $3)
                ON CONFLICT (id_deposito, id_producto)
                DO UPDATE SET cantidad = stock_deposito.cantidad + EXCLUDED.cantidad`,
-              [central.id_deposito, newId, stock_actual_val]
+              [targetDep.id_deposito, newId, stock_actual_val]
             );
           }
-          if (hasMovimientoStock) {
+          if (stock_actual_val > 0 && hasMovimientoStock) {
             await client.query(
               `INSERT INTO movimiento_stock (id_producto, tipo, cantidad, motivo, id_usuario, id_deposito)
                VALUES ($1, 'ingreso', $2, 'Importación inicial masiva', $3, $4)`,
-              [newId, stock_actual_val, userId, central.id_deposito]
+              [newId, stock_actual_val, userId, targetDep.id_deposito]
             );
           }
         }

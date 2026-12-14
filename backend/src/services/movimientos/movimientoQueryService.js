@@ -1,9 +1,25 @@
 const { all, get, pool } = require("../../db.pg");
+const { columnExists, tableExists } = require("../../utils/schemaCache");
 
 const TIPOS_MOVIMIENTO = ["ingreso", "egreso", "ajuste", "devolucion"];
 
-async function listarMovimientos(queryParams) {
-  const { producto_id, id_deposito, tipo, proveedor, limit = 50, offset = 0 } = queryParams;
+async function getCivicoDepositoExpr(alias = "d") {
+  const [hasTipo, hasTipoDeposito] = await Promise.all([
+    columnExists("deposito", "tipo"),
+    columnExists("deposito", "tipo_deposito")
+  ]);
+  const parts = [`${alias}.nombre ILIKE '%civico%'`];
+  if (hasTipo) parts.unshift(`${alias}.tipo = 'centro_civico'`);
+  if (hasTipoDeposito) parts.unshift(`${alias}.tipo_deposito = 'centro_civico'`);
+  return parts.join(" OR ");
+}
+
+async function listarMovimientos(queryParams, user = null) {
+  const { producto_id, id_deposito, tipo, desde, hasta, usuario, proveedor, limit = 50, offset = 0 } = queryParams;
+  const [hasDepCol, civicoDepExpr] = await Promise.all([
+    columnExists("movimiento_stock", "dependencia_destino"),
+    getCivicoDepositoExpr("d")
+  ]);
 
   let query = `
     SELECT 
@@ -14,7 +30,9 @@ async function listarMovimientos(queryParams) {
       m.cantidad,
       m.estado_producto,
       m.cargo_retira,
-      i.nombre as institucion_nombre,
+      COALESCE(i.nombre${hasDepCol ? ", m.dependencia_destino" : ""}) as institucion_nombre,
+      i.cue as institucion_cue,
+      ${hasDepCol ? "m.dependencia_destino" : "NULL as dependencia_destino"},
       COALESCE(pr.nombre, pr_lic.proveedor_nombre) as proveedor_nombre,
       m.motivo,
       u.nombre as usuario_nombre,
@@ -78,6 +96,36 @@ async function listarMovimientos(queryParams) {
     params.push(id_deposito);
   }
 
+  if (desde) {
+    query += ` AND m.fecha_movimiento >= $${paramIndex++}::timestamp`;
+    params.push(desde);
+  }
+
+  if (hasta) {
+    query += ` AND m.fecha_movimiento <= ($${paramIndex++}::date + interval '1 day')`;
+    params.push(hasta);
+  }
+
+  if (usuario) {
+    query += ` AND (u.nombre ILIKE $${paramIndex} OR u.email ILIKE $${paramIndex})`;
+    paramIndex++;
+    params.push(`%${String(usuario).trim()}%`);
+  }
+
+  const isCivico = user && String(user.role).toLowerCase() === "operador_civico";
+  const isOperadorCentral = user && String(user.role).toLowerCase() === "operador";
+  const depCheckExpr = hasDepCol ? " OR m.dependencia_destino IS NOT NULL" : "";
+
+  if (isCivico) {
+    if (id_deposito) {
+      query += ` AND (m.id_deposito IN (1, 2) OR ${civicoDepExpr}${depCheckExpr})`;
+    } else {
+      query += ` AND (${civicoDepExpr} OR m.id_deposito = 2${depCheckExpr})`;
+    }
+  } else if (isOperadorCentral) {
+    query += ` AND NOT (${civicoDepExpr} OR m.id_deposito = 2${depCheckExpr})`;
+  }
+
   if (proveedor) {
     const proveedorStr = String(proveedor).trim();
     if (proveedorStr) {
@@ -98,7 +146,8 @@ async function listarMovimientos(queryParams) {
 }
 
 async function obtenerMovimiento(id) {
-  return await get(`
+  const hasDepCol = await columnExists("movimiento_stock", "dependencia_destino");
+  const mov = await get(`
     SELECT 
       m.id_movimiento as id,
       m.id_producto,
@@ -107,7 +156,9 @@ async function obtenerMovimiento(id) {
       m.cantidad,
       m.estado_producto,
       m.cargo_retira,
-      i.nombre as institucion_nombre,
+      COALESCE(i.nombre${hasDepCol ? ", m.dependencia_destino" : ""}) as institucion_nombre,
+      i.cue as institucion_cue,
+      ${hasDepCol ? "m.dependencia_destino" : "NULL as dependencia_destino"},
       COALESCE(pr.nombre, pr_lic.proveedor_nombre) as proveedor_nombre,
       m.motivo,
       u.nombre as usuario_nombre,
@@ -149,6 +200,14 @@ async function obtenerMovimiento(id) {
     ) pr_lic ON m.id_proveedor IS NULL
     WHERE m.id_movimiento = ?
   `, [id]);
+
+  if (mov && (await tableExists("movimiento_imagen"))) {
+    mov.imagenes = await all(
+      `SELECT nombre, mime_type, datos FROM movimiento_imagen WHERE id_movimiento = ?`,
+      [id]
+    );
+  }
+  return mov;
 }
 
 async function resolveDefaultDepositoId(client = pool) {
@@ -177,6 +236,7 @@ async function obtenerStatsResumen() {
 
 module.exports = {
   TIPOS_MOVIMIENTO,
+  getCivicoDepositoExpr,
   listarMovimientos,
   obtenerMovimiento,
   resolveDefaultDepositoId,

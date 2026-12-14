@@ -16,7 +16,7 @@ import {
 } from '../components/distribucion/distribucionActions'
 
 export function useDistribucionEscuelas() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const [vista, setVista] = useState('envios')
   const [zonas, setZonas] = useState([])
   const [detalleZona, setDetalleZona] = useState(null)
@@ -338,6 +338,7 @@ export function useDistribucionEscuelas() {
   }
 
   return {
+    isMaster: user?.role === 'master',
     vista, setVista, zonas, detalleZona, setDetalleZona, departamentosEnvio,
     detalleDepartamento, setDetalleDepartamento, seguimientoEnvio, resumenSeguimiento,
     detalleSeguimiento, setDetalleSeguimiento, depositos, selectedDeposito, setSelectedDeposito,

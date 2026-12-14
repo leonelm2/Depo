@@ -1,6 +1,6 @@
-const { all, get, run } = require("../../db.pg");
+const { all, get, run, pool } = require("../../db.pg");
 const bcrypt = require("bcryptjs");
-const { roleExists, normalizeRoleName } = require("../roles");
+const { roleExists, normalizeRoleName, ensureRoleConstraintUpdated } = require("../roles");
 const {
   normalizeDni,
   normalizeText,
@@ -11,6 +11,24 @@ const {
   ensureUserAccessForUpdate,
   validateRoleAssignment
 } = require("./helpers");
+
+async function runWithRoleConstraintRetry(sql, params, contextLabel) {
+  try {
+    return await run(sql, params);
+  } catch (err) {
+    if (err?.code === "23514" || String(err?.message || "").includes("usuario_role_check")) {
+      console.warn(`[${contextLabel}] Falló por usuario_role_check, auto-reparando restricción...`);
+      const client = await pool.connect();
+      try {
+        await ensureRoleConstraintUpdated(client);
+      } finally {
+        client.release();
+      }
+      return await run(sql, params);
+    }
+    throw err;
+  }
+}
 
 async function listUsers(authUserId, authUserRole) {
   const authRole = String(authUserRole || "").toLowerCase();
@@ -133,7 +151,7 @@ async function createUser(authUserId, authUserRole, {
   }
 
   const hash = await bcrypt.hash(password, 10);
-  const result = await run(
+  const result = await runWithRoleConstraintRetry(
     "INSERT INTO usuario (nombre, apellido, email, dni, password, telefono, id_institucion, role, activo, nivel_educativo, director_area_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?)",
     [
       nombre,
@@ -146,7 +164,8 @@ async function createUser(authUserId, authUserRole, {
       normalizedRole,
       assignment.nivelEducativo,
       assignment.directorAreaId
-    ]
+    ],
+    "createUser"
   );
 
   return result.lastID;
@@ -176,7 +195,7 @@ async function updateUserRole(authUserId, authUserRole, targetUserId, { role, in
     fallbackInstitucion: user.id_institucion || null
   });
 
-  await run(
+  await runWithRoleConstraintRetry(
     "UPDATE usuario SET role = ?, id_institucion = ?, nivel_educativo = ?, director_area_id = ? WHERE id_usuario = ?",
     [
       normalizedRole,
@@ -184,7 +203,8 @@ async function updateUserRole(authUserId, authUserRole, targetUserId, { role, in
       assignment.nivelEducativo,
       assignment.directorAreaId,
       targetUserId
-    ]
+    ],
+    "updateUserRole"
   );
   return true;
 }

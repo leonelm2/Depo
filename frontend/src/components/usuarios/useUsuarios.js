@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { apiFetch } from '../../api'
 import {
   ALL_SYSTEM_ROLES,
@@ -88,10 +88,13 @@ export function useUsuarios({ token, user }) {
     loadRoles()
   }, [])
 
-  let availableRoles = roles.length ? roles : ALL_SYSTEM_ROLES
-  if (isDirectorArea) {
-    availableRoles = ['supervisor']
-  }
+  const availableRoles = useMemo(() => {
+    if (isDirectorArea) {
+      return ['supervisor']
+    }
+    const set = new Set([...ALL_SYSTEM_ROLES, ...roles])
+    return Array.from(set)
+  }, [isDirectorArea, roles])
 
   const selectedCueModalidad = cueInfo?.modalidades?.find((modalidad) => modalidad.nivel_educativo === form.nivel) || null
 
@@ -183,7 +186,7 @@ export function useUsuarios({ token, user }) {
 
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setMsg({ text: data.error || 'No se pudo crear usuario', type: 'error' })
+        setMsg({ text: data.details || data.error || 'No se pudo crear usuario', type: 'error' })
         return
       }
 
@@ -346,7 +349,7 @@ export function useUsuarios({ token, user }) {
 
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setRoleModal({ ...roleModal, error: data.error || 'No se pudo actualizar rol' })
+        setRoleModal({ ...roleModal, error: data.details || data.error || 'No se pudo actualizar rol' })
         return
       }
 

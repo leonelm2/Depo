@@ -10,6 +10,7 @@ export default function InicioModals({
   movimientosModalInfo,
   setMovimientosModalInfo,
   movimientosList,
+  isOperadorCivico,
 }) {
   return (
     <>
@@ -93,6 +94,7 @@ export default function InicioModals({
                     <th>Tipo</th>
                     <th>Producto</th>
                     <th>Cantidad</th>
+                    <th>{isOperadorCivico ? 'Destino / Dependencia' : 'Institución / Destino'}</th>
                     <th>Usuario</th>
                     <th>Acción</th>
                   </tr>
@@ -100,13 +102,16 @@ export default function InicioModals({
                 <tbody>
                   {movimientosList.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--muted)' }}>
+                      <td colSpan={7} style={{ textAlign: 'center', color: 'var(--muted)' }}>
                         No hay movimientos para mostrar en esta categoría
                       </td>
                     </tr>
                   ) : (
                     movimientosList.map((mov) => {
                       const tipoStyle = TIPO_COLORS[mov.tipo] || {}
+                      const destinoLabel = isOperadorCivico
+                        ? (mov.dependencia_destino ? `🏛️ ${mov.dependencia_destino}` : (mov.institucion ? `🏫 ${mov.institucion}` : '-'))
+                        : (mov.institucion || '-')
                       return (
                         <tr key={mov.id}>
                           <td>{new Date(mov.fecha).toLocaleDateString('es-AR')}</td>
@@ -117,6 +122,7 @@ export default function InicioModals({
                           </td>
                           <td style={{ fontWeight: 600 }}>{mov.producto || '-'}</td>
                           <td style={{ textAlign: 'center' }}>{mov.cantidad}</td>
+                          <td>{destinoLabel}</td>
                           <td>{mov.usuario || '-'}</td>
                           <td>
                             <button

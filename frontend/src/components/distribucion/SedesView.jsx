@@ -3,6 +3,7 @@ export default function SedesView({
   solicitudesSede,
   handleEntregarSede,
   savingEnvio,
+  isMaster,
 }) {
   return (
     <section>
@@ -37,9 +38,11 @@ export default function SedesView({
                   <td>{sol.sede_nombre}</td>
                   <td>{new Date(sol.created_at).toLocaleDateString()}</td>
                   <td style={{ textAlign: 'right' }}>
-                    <button className="primary" onClick={() => handleEntregarSede(sol.id)} disabled={savingEnvio}>
-                      Confirmar Entrega
-                    </button>
+                    {!isMaster && (
+                      <button className="primary" onClick={() => handleEntregarSede(sol.id)} disabled={savingEnvio}>
+                        Confirmar Entrega
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

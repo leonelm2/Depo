@@ -17,12 +17,13 @@ export default function ComprasAdjudicacionSection({
   licitacionesHistoricas,
   historialExpandido,
   toggleHistorialDetalle,
+  isMaster,
 }) {
   return (
     <section className="card" style={{ padding: 18, minHeight: 'calc(100vh - 220px)', width: '100%' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 }}>
         <h3 style={{ margin: 0 }}>Licitaciones para adjudicar y enviar</h3>
-        {selectedLicitacion?.id && (
+        {selectedLicitacion?.id && !isMaster && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {selectedLicitacion.estado === 'adjudicada' && (
               <button className="primary" onClick={handleEnviarADeposito} disabled={saving}>
@@ -138,11 +139,13 @@ export default function ComprasAdjudicacionSection({
                 </tbody>
               </table>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <button onClick={handleGuardarAdjudicacion} disabled={saving}>
-                  {saving ? 'Guardando...' : 'Guardar adjudicacion'}
-                </button>
-              </div>
+              {!isMaster && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button onClick={handleGuardarAdjudicacion} disabled={saving}>
+                    {saving ? 'Guardando...' : 'Guardar adjudicacion'}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </>

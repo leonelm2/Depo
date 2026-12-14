@@ -1,5 +1,5 @@
 const { listarMovimientos, obtenerMovimiento, obtenerStatsResumen } = require("./movimientos/movimientoQueryService");
-const { crearMovimiento, crearLoteMovimientos, crearMovimientoDirecto } = require("./movimientos/movimientoWriteService");
+const { crearMovimiento, crearLoteMovimientos, crearMovimientoDirecto, eliminarMovimiento } = require("./movimientos/movimientoWriteService");
 const { registrarBaja, listarBajas, autorizarBaja, obtenerHistorialBaja } = require("./movimientos/bajaMovimientoService");
 
 module.exports = {
@@ -8,6 +8,7 @@ module.exports = {
   crearMovimiento,
   crearLoteMovimientos,
   crearMovimientoDirecto,
+  eliminarMovimiento,
   obtenerStatsResumen,
   registrarBaja,
   listarBajas,
