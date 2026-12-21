@@ -23,6 +23,9 @@ router.get("/:id(\\d+)", authorizePermissions(PERMISSIONS.MOVIMIENTOS_VIEW), mov
 // Eliminar un movimiento (sólo admin)
 router.delete("/:id(\\d+)", movimientoController.eliminarMovimiento);
 
+// Editar un movimiento (recalcula stock si cambia cantidad/producto)
+router.put("/:id(\\d+)", authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE), movimientoController.actualizarMovimiento);
+
 // Crear movimiento
 router.post("/", authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE), movimientoController.crearMovimiento);
 

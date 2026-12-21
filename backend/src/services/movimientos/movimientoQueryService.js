@@ -42,7 +42,11 @@ async function listarMovimientos(queryParams, user = null) {
       m.fecha_salida_camion,
       m.id_deposito,
       d.nombre as deposito_nombre,
-      m.estado_egreso
+      m.estado_egreso,
+      m.id_proveedor,
+      m.id_institucion,
+      m.id_deposito_destino,
+      m.fecha_vencimiento
     FROM movimiento_stock m
     LEFT JOIN producto p ON m.id_producto = p.id_producto
     LEFT JOIN usuario u ON m.id_usuario = u.id_usuario

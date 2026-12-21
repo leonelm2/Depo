@@ -30,6 +30,9 @@ export function useMovimientos() {
   const [devolucionProdModalOpen, setDevolucionProdModalOpen] = useState(false)
   const [devolucionInstModalOpen, setDevolucionInstModalOpen] = useState(false)
 
+  // Edición de movimiento
+  const [editMovimiento, setEditMovimiento] = useState(null)
+
   // Detalle modal
   const [detalleModalOpen, setDetalleModalOpen] = useState(false)
   const [detalleData, setDetalleData] = useState(null)
@@ -115,6 +118,13 @@ export function useMovimientos() {
       token, idMovimiento, setMsg,
       onSuccess: () => { setDetalleModalOpen(false); loadMovimientos() }
     })
+
+  const handleEditSaved = (data) => {
+    setDetalleModalOpen(false)
+    const sinCambios = data?.cambios && Object.keys(data.cambios).length === 0
+    setMsg({ text: sinCambios ? 'No se detectaron cambios en el movimiento' : 'Movimiento actualizado correctamente', type: 'success' })
+    loadMovimientos(); loadProductos()
+  }
 
   const loadInstituciones = async () => {
     const items = await fetchList('/api/instituciones/public/list', 'instituciones')
@@ -419,6 +429,7 @@ export function useMovimientos() {
     historialTab, setHistorialTab, filterBajaDesde, setFilterBajaDesde,
     filterBajaHasta, setFilterBajaHasta, filterBajaDeposito, setFilterBajaDeposito,
     fotoModalUrl, setFotoModalUrl, transfer, setTransfer,
-    loadProductos, loadMovimientos, loadBajas, findProducto, getStockDisponibleProducto, handleDeleteMovimiento
+    loadProductos, loadMovimientos, loadBajas, findProducto, getStockDisponibleProducto, handleDeleteMovimiento,
+    editMovimiento, setEditMovimiento, handleEditSaved, token
   }
 }

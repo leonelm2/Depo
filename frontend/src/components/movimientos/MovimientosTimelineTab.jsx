@@ -22,6 +22,7 @@ export default function MovimientosTimelineTab({
   setDetalleModalOpen,
   openDevolucionModal,
   handleEstadoEgresoChange,
+  setEditMovimiento,
 }) {
   const grouped = groupMovimientos(movimientos)
 
@@ -103,6 +104,20 @@ export default function MovimientosTimelineTab({
             else if (first.tipo === 'devolucion') { iconColor = '#2563eb'; iconBg = '#dbeafe'; iconChar = '↺'; borderColor = '#bfdbfe' }
             else if (first.tipo === 'ajuste') { iconColor = '#d97706'; iconBg = '#fef3c7'; iconChar = '±'; borderColor = '#fde68a' }
 
+            const openDetalle = () => {
+              setDetalleData({
+                proveedor: proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : (first.tipo === 'egreso' ? (first.dependencia_destino ? `🏛️ ${first.dependencia_destino}` : first.institucion_nombre) : null),
+                deposito: first.deposito_nombre,
+                institucion: first.dependencia_destino ? `Centro Cívico - ${first.dependencia_destino}` : first.institucion_nombre,
+                dependencia_destino: first.dependencia_destino,
+                cargo_retira: first.cargo_retira,
+                fecha_pedido: first.fecha_pedido,
+                fecha_salida_camion: first.fecha_salida_camion,
+                productos: group.items
+              })
+              setDetalleModalOpen(true)
+            }
+
             return (
               <div key={first.id || i} style={{ display: 'flex', gap: 24, position: 'relative', zIndex: 1, animation: `fadeInUp 0.4s ease-out ${Math.min(i * 0.05, 0.5)}s backwards` }}>
                 {/* Fecha a la izquierda */}
@@ -133,19 +148,7 @@ export default function MovimientosTimelineTab({
                   }}
                   onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'; e.currentTarget.style.borderColor = '#cbd5e1' }}
                   onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.05)'; e.currentTarget.style.borderColor = '#e2e8f0' }}
-                  onClick={() => {
-                    setDetalleData({
-                      proveedor: proveedoresResumen.length > 0 ? proveedoresResumen.join(', ') : (first.tipo === 'egreso' ? (first.dependencia_destino ? `🏛️ ${first.dependencia_destino}` : first.institucion_nombre) : null),
-                      deposito: first.deposito_nombre,
-                      institucion: first.dependencia_destino ? `Centro Cívico - ${first.dependencia_destino}` : first.institucion_nombre,
-                      dependencia_destino: first.dependencia_destino,
-                      cargo_retira: first.cargo_retira,
-                      fecha_pedido: first.fecha_pedido,
-                      fecha_salida_camion: first.fecha_salida_camion,
-                      productos: group.items
-                    })
-                    setDetalleModalOpen(true)
-                  }}
+                  onClick={openDetalle}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div>
@@ -195,6 +198,25 @@ export default function MovimientosTimelineTab({
                       >
                         <ActionIcon name="imprimir" size={15} /> Imprimir
                       </button>
+                      {canCreate && setEditMovimiento && (
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            if (isMulti) {
+                              // Varios productos: abrir el detalle para elegir cuál editar
+                              openDetalle()
+                            } else {
+                              setEditMovimiento(first)
+                            }
+                          }}
+                          title={isMulti ? 'Elegir el producto a editar' : 'Editar movimiento'}
+                          style={{ width: 'auto', margin: 0, padding: '4px 10px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, color: '#1d4ed8', borderColor: '#bfdbfe', background: '#eff6ff' }}
+                        >
+                          ✏️ Editar
+                        </button>
+                      )}
                       {canCreate && first.tipo === 'egreso' && first.estado_egreso !== 'entregado' && (
                         <button
                           type="button"

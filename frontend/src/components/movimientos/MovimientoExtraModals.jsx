@@ -31,6 +31,8 @@ export function MovimientoDetalleModal({
   productos,
   user,
   handleDeleteMovimiento,
+  canEdit = false,
+  onEdit,
 }) {
   if (!detalleModalOpen || !detalleData) return null
 
@@ -88,6 +90,11 @@ export function MovimientoDetalleModal({
                     <ActionIcon name="imprimir" size={14} />
                     Imprimir
                   </button>
+                  {canEdit && onEdit && p.id && (
+                    <button type="button" className="secondary" onClick={() => onEdit(p)} style={{ width: 'auto', margin: 0, padding: '4px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: 6, color: '#1d4ed8', borderColor: '#bfdbfe', background: '#eff6ff' }}>
+                      ✏️ Editar
+                    </button>
+                  )}
                   {(user?.role === 'admin' || user?.role === 'superadmin') && user?.role !== 'master' && (
                     <button type="button" onClick={() => handleDeleteMovimiento(p.id)} style={{ width: 'auto', margin: 0, padding: '4px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fee2e2', color: '#dc2626', border: '1px solid #fecaca' }}>
                       <ActionIcon name="basura" size={14} />

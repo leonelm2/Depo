@@ -11,6 +11,7 @@ import {
   DepositoTrasladosCard,
   DepositoMovimientoModal,
 } from './depositos/DepositoModalsAndPrint'
+import EditarMovimientoModal from './movimientos/EditarMovimientoModal'
 
 const FORM_INICIAL = { id_producto: '', cantidad: '', destino: '', dependencia_otra: '', motivo: '' }
 
@@ -30,6 +31,7 @@ export default function Depositos() {
   // destino (traslado): 'dep:<id>' para otro depósito o 'rep:<nombre>' para una repartición del Centro Cívico
   const [form, setForm] = useState(FORM_INICIAL)
   const [productoBusqueda, setProductoBusqueda] = useState(null)
+  const [editMovimiento, setEditMovimiento] = useState(null)
   useEffect(() => { setProductoBusqueda(null) }, [modalType])
 
   const isOperadorCivico = user?.role === 'operador_civico'
@@ -37,6 +39,7 @@ export default function Depositos() {
   const esJefeDeposito = user?.role === 'jefe_deposito'
   const esAdmin = (user?.role === 'admin' || esJefeDeposito) && user?.role !== 'master'
   const canMove = user?.role !== 'master' && (hasPermission('stock.movement.create') || esAdmin || isOperadorCivico || isOperadorDeposito)
+  const canEditMov = user?.role !== 'master' && hasPermission('movimientos.create')
 
   const puedeOperarEnDeposito = useMemo(() => {
     if (!depositoSeleccionado) return false
@@ -384,9 +387,22 @@ export default function Depositos() {
                       background: m.tipo === 'ingreso' ? '#22c55e' : (m.tipo === 'egreso' ? '#ef4444' : '#f59e0b')
                     }}></div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{m.producto_nombre}</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 600 }}>{m.producto_nombre}</div>
+                        {canEditMov && puedeOperarEnDeposito && m.id && (
+                          <button
+                            type="button"
+                            className="secondary"
+                            onClick={() => setEditMovimiento(m)}
+                            title="Editar movimiento"
+                            style={{ width: 'auto', margin: 0, padding: '2px 8px', fontSize: '0.72rem', flex: '0 0 auto', color: '#1d4ed8', borderColor: '#bfdbfe', background: '#eff6ff' }}
+                          >
+                            ✏️ Editar
+                          </button>
+                        )}
+                      </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
-                        {m.tipo === 'ingreso' ? 'Ingreso' : 'Egreso'} de {m.cantidad} unidades
+                        {m.tipo ? m.tipo.charAt(0).toUpperCase() + m.tipo.slice(1) : 'Movimiento'} de {m.cantidad} unidades
                       </div>
                       {m.proveedor_nombre && (
                         <div style={{ fontSize: '0.72rem', color: '#64748b', marginTop: '2px' }}>
@@ -407,6 +423,20 @@ export default function Depositos() {
       )}
 
       <DepositoTrasladosCard traslados={traslados} />
+
+      {canEditMov && (
+        <EditarMovimientoModal
+          movimiento={editMovimiento}
+          onClose={() => setEditMovimiento(null)}
+          onSaved={(data) => {
+            const sinCambios = data?.cambios && Object.keys(data.cambios).length === 0
+            setMsg({ text: sinCambios ? 'No se detectaron cambios en el movimiento' : 'Movimiento actualizado correctamente', type: 'success' })
+            loadStockYMovimientos()
+          }}
+          token={token}
+          productos={productos}
+        />
+      )}
 
       <DepositoMovimientoModal
         modalType={modalType}

@@ -7,6 +7,7 @@ import IngresoModal from './movimientos/IngresoModal'
 import DevolucionModal from './movimientos/DevolucionModal'
 import MovimientosTimelineTab from './movimientos/MovimientosTimelineTab'
 import BajasHistorialTab from './movimientos/BajasHistorialTab'
+import EditarMovimientoModal from './movimientos/EditarMovimientoModal'
 import {
   FotoBajaModal,
   MovimientoDetalleModal
@@ -124,7 +125,21 @@ export default function Movimientos() {
         productos={m.productos}
         user={m.user}
         handleDeleteMovimiento={m.handleDeleteMovimiento}
+        canEdit={m.canCreate}
+        onEdit={(mov) => m.setEditMovimiento(mov)}
       />
+
+      {m.canCreate && (
+        <EditarMovimientoModal
+          movimiento={m.editMovimiento}
+          onClose={() => m.setEditMovimiento(null)}
+          onSaved={m.handleEditSaved}
+          token={m.token}
+          productos={m.productos}
+          proveedores={m.proveedores}
+          instituciones={m.instituciones}
+        />
+      )}
 
       {/* Floating Selector Modals */}
       <InstitutionSelectorModal

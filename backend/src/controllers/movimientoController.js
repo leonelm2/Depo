@@ -130,8 +130,21 @@ async function eliminarMovimiento(req, res) {
   }
 }
 
+async function actualizarMovimiento(req, res) {
+  try {
+    const { id } = req.params;
+    const result = await movimientoService.actualizarMovimiento(id, req.user, req.body);
+    return res.json(result);
+  } catch (err) {
+    console.error("Error actualizando movimiento:", err);
+    const status = err.status || 500;
+    return res.status(status).json({ error: err.message || "No se pudo actualizar el movimiento" });
+  }
+}
+
 module.exports = {
   listarMovimientos,
+  actualizarMovimiento,
   obtenerMovimiento,
   crearMovimiento,
   crearLoteMovimientos,
