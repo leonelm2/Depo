@@ -629,6 +629,10 @@ button.secondary:hover .action-icon {
   z-index: var(--z-dropdown);
 }
 
+.filter-sort.is-open {
+  z-index: 35;
+}
+
 .filter-sort-overlay {
   display: none;
 }

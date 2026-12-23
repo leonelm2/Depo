@@ -65,8 +65,8 @@ export default function Productos() {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
-        <h2 style={{ margin: 0 }}>Gestión de Productos</h2>
-        <div className="productos-header-actions" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <h2 style={{ margin: 0, width: 'auto', paddingBottom: 0, borderBottom: 'none' }}>Gestión de Productos</h2>
+        <div className="productos-header-actions" style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end', marginLeft: 'auto' }}>
           {hasPermission('productos.create') && (
             <>
               <button

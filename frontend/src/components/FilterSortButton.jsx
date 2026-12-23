@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 export default function FilterSortButton({
   searchValue = '',
@@ -12,10 +12,51 @@ export default function FilterSortButton({
   activeCount = 0,
 }) {
   const [open, setOpen] = useState(false)
+  const [panelStyle, setPanelStyle] = useState({})
   const panelRef = useRef(null)
 
   // Check if we're on mobile (matches the CSS breakpoint)
   const isMobile = () => window.matchMedia('(max-width: 768px)').matches
+
+  useLayoutEffect(() => {
+    if (!open) return
+
+    const updatePosition = () => {
+      if (isMobile() || !panelRef.current) {
+        setPanelStyle({})
+        return
+      }
+
+      const triggerRect = panelRef.current.getBoundingClientRect()
+      const sidebar = document.querySelector('.dashboard-sidebar')
+      const sidebarRect = sidebar ? sidebar.getBoundingClientRect() : null
+      const sidebarRight = sidebarRect && sidebarRect.right > 0 ? sidebarRect.right : 0
+
+      const minLeft = sidebarRight + 16
+      const maxRight = window.innerWidth - 16
+      const availableWidth = Math.max(280, maxRight - minLeft)
+      const targetWidth = Math.min(520, availableWidth)
+
+      let desiredViewportLeft = triggerRect.right - targetWidth
+      if (desiredViewportLeft < minLeft) {
+        if (triggerRect.left >= minLeft && triggerRect.left + targetWidth <= maxRight) {
+          desiredViewportLeft = triggerRect.left
+        } else {
+          desiredViewportLeft = Math.max(minLeft, Math.min(triggerRect.left, maxRight - targetWidth))
+        }
+      }
+
+      setPanelStyle({
+        width: `${targetWidth}px`,
+        left: `${Math.round(desiredViewportLeft - triggerRect.left)}px`,
+        right: 'auto',
+      })
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    return () => window.removeEventListener('resize', updatePosition)
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -44,7 +85,7 @@ export default function FilterSortButton({
   }, [open])
 
   return (
-    <div className="filter-sort" ref={panelRef}>
+    <div className={`filter-sort ${open ? 'is-open' : ''}`} ref={panelRef}>
       <button
         type="button"
         className={`filter-sort-trigger ${activeCount > 0 ? 'is-active' : ''}`}
@@ -67,7 +108,7 @@ export default function FilterSortButton({
             className="filter-sort-overlay"
             onClick={() => setOpen(false)}
           />
-          <div className="filter-sort-panel">
+          <div className="filter-sort-panel" style={panelStyle}>
             {typeof onSearchChange === 'function' && (
               <div className="filter-sort-field filter-sort-field-wide">
                 <label>Filtrar</label>
