@@ -38,7 +38,7 @@ test.describe.serial('E2E Flujo Admin', () => {
       .first();
     await passwordInput.fill(TEST_USERS.admin.password);
 
-    const loginButton = page.getByRole('button', { name: /Iniciar sesión/i }).first();
+    const loginButton = page.getByRole('button', { name: /Iniciar sesión|Entrar al sistema/i }).first();
     await loginButton.click();
 
     await expect(page).toHaveURL(/.*dashboard.*/, { timeout: 15000 });

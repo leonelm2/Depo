@@ -17,7 +17,7 @@ function authenticate(req, res, next) {
     if (String(payload.role || "").toLowerCase() === "master") {
       if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
         return res.status(403).json({
-          error: "El rol Super Administrador (Master) tiene acceso de solo lectura. No se permiten modificaciones ni operaciones de escritura."
+          error: "El rol Auditor tiene acceso de solo lectura. No se permiten modificaciones ni operaciones de escritura."
         });
       }
     }

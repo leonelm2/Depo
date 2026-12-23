@@ -86,4 +86,608 @@
     padding: 22px 16px;
     border-radius: 12px;
   }
-
+
+
+
+/* ===== ESTÁNDAR DE LOGIN INSTITUCIONAL (SPLIT-SCREEN) — MINISTERIO DE EDUCACIÓN ===== */
+.me-login-page {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #ffffff;
+  overflow-x: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.me-login-page h1,
+.me-login-page h2,
+.me-login-page p {
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Panel Izquierdo: Branding Institucional (44% en lg+) */
+.me-login-brand {
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 56px;
+  background: linear-gradient(135deg, #FF9800 0%, #FF8C00 50%, #F07800 100%);
+  overflow: hidden;
+}
+
+@media (min-width: 1024px) {
+  .me-login-brand {
+    display: flex;
+    width: 44%;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+@media (min-width: 1280px) {
+  .me-login-brand {
+    padding: 64px;
+  }
+}
+
+.me-login-watermark {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  top: 50%;
+  right: -20%;
+  transform: translateY(-50%);
+  width: 72%;
+  opacity: 0.12;
+  filter: grayscale(1) brightness(0) invert(1);
+}
+
+.me-login-watermark img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+
+.me-login-ambient-light {
+  pointer-events: none;
+  position: absolute;
+  top: -96px;
+  left: -96px;
+  width: 320px;
+  height: 320px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.10);
+  filter: blur(64px);
+}
+
+.me-login-mountains {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 256px;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+@media (min-width: 1280px) {
+  .me-login-mountains {
+    height: 288px;
+  }
+}
+
+.me-login-brand-top {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.me-login-brand-bar {
+  height: 36px;
+  width: 2.5px;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.me-login-brand-top-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.me-login-brand-ministry {
+  color: #ffffff !important;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+}
+
+.me-login-brand-gov {
+  color: rgba(255, 255, 255, 0.80) !important;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+}
+
+.me-login-brand-center {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.me-login-brand-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.me-login-brand-title {
+  color: #ffffff !important;
+  font-size: clamp(2.25rem, 3.2vw, 3.55rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.me-login-brand-title span {
+  color: rgba(255, 237, 213, 0.90);
+}
+
+.me-login-brand-underline {
+  height: 6px;
+  width: 64px;
+  background: #ffffff;
+  border-radius: 9999px;
+}
+
+.me-login-brand-subtitle {
+  color: rgba(255, 255, 255, 0.95) !important;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  max-width: 340px;
+  line-height: 1.375;
+}
+
+@media (min-width: 1280px) {
+  .me-login-brand-subtitle {
+    font-size: 1.25rem;
+  }
+}
+
+.me-login-brand-bottom {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.me-login-shield-box {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.me-login-shield-divider {
+  height: 20px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.40);
+}
+
+.me-login-shield-text {
+  color: rgba(255, 255, 255, 0.95) !important;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.20em;
+}
+
+/* Panel Derecho: Acceso (56% en lg+, 100% en mobile) */
+.me-login-access {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background-color: #FAFAFB;
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  .me-login-access {
+    width: 56%;
+  }
+}
+
+.me-login-access-inner {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 448px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.me-login-access-inner--wide {
+  max-width: 540px;
+  gap: 20px;
+}
+
+.me-login-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .me-login-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.me-login-page .me-login-select {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  color: #111827;
+  font-size: 0.88rem;
+  font-weight: 500;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.me-login-page .me-login-select:focus {
+  border-color: #FF8C00;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(255, 140, 0, 0.14);
+}
+
+.me-login-page .me-login-input--readonly {
+  background-color: #f3f4f6;
+  color: #374151;
+  border-style: dashed;
+  cursor: default;
+  opacity: 1;
+}
+
+.me-login-page .me-login-input--found {
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+  font-weight: 600;
+  padding-right: 112px;
+}
+
+.me-login-badge-detected {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #15803d;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.me-login-field-status {
+  margin-top: 5px !important;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.me-login-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.me-login-logo-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.me-login-logo {
+  width: min(310px, 82%);
+  height: auto;
+  opacity: 0.95;
+  transition: opacity 0.2s ease;
+}
+
+.me-login-logo:hover {
+  opacity: 1;
+}
+
+.me-login-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.me-login-heading {
+  font-size: 1.875rem;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  color: #111827 !important;
+  text-transform: uppercase;
+  line-height: 1;
+  width: auto;
+  display: block;
+}
+
+.me-login-heading span {
+  color: #FF8C00;
+}
+
+.me-login-description {
+  color: #6b7280 !important;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.6;
+  max-width: 320px;
+  margin: 0 auto !important;
+}
+
+.me-login-description strong {
+  color: #1f2937;
+  font-weight: 700;
+}
+
+/* Tarjeta blanca flotante */
+.me-login-card {
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 32px;
+  box-shadow: 0 20px 55px -15px rgba(15, 23, 42, 0.08);
+  border: 1px solid #f3f4f6;
+}
+
+@media (min-width: 640px) {
+  .me-login-card {
+    padding: 36px;
+  }
+}
+
+.me-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.me-login-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.me-login-page .me-login-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.me-login-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.me-login-page .me-login-input {
+  width: 100%;
+  height: 46px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 13px;
+  border: 1px solid #e5e7eb;
+  background-color: #f9fafb;
+  color: #111827;
+  font-size: 0.9rem;
+  font-weight: 500;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.me-login-page .me-login-input--password {
+  padding-right: 44px;
+}
+
+.me-login-page .me-login-input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.me-login-page .me-login-input:hover:not(:disabled) {
+  border-color: #d1d5db;
+}
+
+.me-login-page .me-login-input:focus {
+  border-color: #FF8C00;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(255, 140, 0, 0.14);
+}
+
+.me-login-page .me-login-eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.me-login-page .me-login-eye-btn::after {
+  display: none;
+}
+
+.me-login-page .me-login-eye-btn:hover {
+  color: #4b5563;
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.me-login-page .me-login-submit {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 0 20px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #FF9800 0%, #FF8C00 55%, #F07800 100%);
+  color: #ffffff;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  box-shadow: 0 10px 22px -6px rgba(240, 120, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.me-login-page .me-login-submit:hover:not(:disabled) {
+  filter: brightness(1.03);
+  box-shadow: 0 14px 26px -6px rgba(240, 120, 0, 0.55);
+}
+
+.me-login-page .me-login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.me-login-page .me-login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.me-login-error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.me-login-register-box {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #f1f5f9;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.me-login-register-helper {
+  font-size: 0.78rem;
+  color: #6b7280 !important;
+  font-weight: 500;
+}
+
+.me-login-register-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #ea580c;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.me-login-register-link:hover {
+  color: #c2410c;
+  text-decoration: underline;
+}
+
+.me-login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.me-login-footer-line {
+  height: 1px;
+  width: 40px;
+  background: #e5e7eb;
+}
+
+.me-login-footer-text {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  color: #9ca3af !important;
+}

@@ -246,7 +246,7 @@ export default function MiStock() {
       {/* Alertas informativas discretas */}
       {isMaster && !institucion && (
         <div className="msg show" style={{ margin: 0, background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }}>
-          ℹ️ Esta vista corresponde al depósito interno de una escuela asignada a un usuario Directivo. El rol Super Administrador (Master) no posee una institución vinculada y accede en modo solo lectura.
+          ℹ️ Esta vista corresponde al depósito interno de una escuela asignada a un usuario Directivo. El rol Auditor no posee una institución vinculada y accede en modo solo lectura.
         </div>
       )}
       {error && <div className="msg show msg-error" style={{ margin: 0 }}>{error}</div>}

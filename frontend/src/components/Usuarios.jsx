@@ -15,6 +15,8 @@ export default function Usuarios() {
     msg,
     formOpen,
     setFormOpen,
+    createError,
+    setCreateError,
     roleModal,
     setRoleModal,
     editModal,
@@ -154,6 +156,8 @@ export default function Usuarios() {
         setInstModalOpen={setInstModalOpen}
         user={user}
         directorAreas={directorAreas}
+        createError={createError}
+        setCreateError={setCreateError}
       />
 
       {canEditUsers && (

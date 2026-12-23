@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="none">
+  <defs>
+    <!-- Gradiente cordillera lejana -->
+    <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E57000" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#C85800" stop-opacity="0.65" />
+    </linearGradient>
+
+    <!-- Gradiente cordillera principal -->
+    <linearGradient id="mtnMain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E86E00" stop-opacity="0.82" />
+      <stop offset="55%" stop-color="#D45D00" stop-opacity="0.90" />
+      <stop offset="100%" stop-color="#BC4E00" stop-opacity="0.95" />
+    </linearGradient>
+
+    <!-- Gradiente laderas iluminadas (sol lateral) -->
+    <linearGradient id="ridgeLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFA526" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#FF8C00" stop-opacity="0.0" />
+    </linearGradient>
+
+    <!-- Gradiente sombras de crestas -->
+    <linearGradient id="ridgeShadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A64100" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#8F3600" stop-opacity="0.05" />
+    </linearGradient>
+
+    <!-- Gradiente precordillera media -->
+    <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D96100" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#BA4D00" stop-opacity="0.96" />
+    </linearGradient>
+
+    <!-- Gradiente primer plano -->
+    <linearGradient id="mtnFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CF5800" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#B04500" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+
+  <!-- CAPA 1: Picos lejanos (fondo atmosférico) -->
+  <path
+    d="M0,420 L0,168 L52,142 L98,150 L158,108 L215,126 L278,102 L345,134 L415,112 L485,88 L555,124 L635,146 L720,130 L795,158 L885,136 L965,152 L1045,118 L1120,148 L1200,132 L1200,420 Z"
+    fill="url(#mtnFar)"
+  />
+
+  <!-- CAPA 2: Cordillera principal detallada -->
+  <path
+    d="M0,420 L0,145 L48,118 L82,126 L132,82 L176,58 L214,74 L252,96 L296,128 L352,152 L412,138 L475,112 L538,88 L585,74 L635,98 L692,126 L755,158 L818,166 L878,184 L942,162 L995,138 L1048,114 L1098,136 L1152,158 L1200,146 L1200,420 Z"
+    fill="url(#mtnMain)"
+  />
+
+  <!-- Facetas iluminadas de las cumbres principales (efecto relieve andino) -->
+  <path
+    d="M176,58 L214,74 L252,96 L296,128 L242,136 L205,104 L182,88 Z"
+    fill="url(#ridgeLight)"
+  />
+  <path
+    d="M176,58 L152,95 L128,125 L168,114 L184,86 Z"
+    fill="url(#ridgeShadow)"
+  />
+  <path
+    d="M585,74 L635,98 L692,126 L748,158 L675,154 L622,122 L592,96 Z"
+    fill="url(#ridgeLight)"
+  />
+  <path
+    d="M585,74 L548,112 L505,142 L562,132 L590,98 Z"
+    fill="url(#ridgeShadow)"
+  />
+  <path
+    d="M1048,114 L1098,136 L1148,158 L1096,158 L1056,134 Z"
+    fill="url(#ridgeLight)"
+  />
+  <path
+    d="M1048,114 L1012,148 L975,172 L1026,156 Z"
+    fill="url(#ridgeShadow)"
+  />
+
+  <!-- CAPA 3: Precordillera media (lomas suaves superpuestas) -->
+  <path
+    d="M0,420 L0,218 C65,196 125,186 190,204 C255,222 315,248 395,258 C475,268 545,232 625,212 C705,192 775,224 855,248 C935,272 1015,238 1095,218 C1140,206 1175,212 1200,224 L1200,420 Z"
+    fill="url(#mtnMid)"
+  />
+
+  <!-- Sombra suave en la ladera media -->
+  <path
+    d="M580,224 C635,204 695,202 765,228 C820,248 865,256 915,260 L785,295 L615,270 Z"
+    fill="#9A3B00"
+    fill-opacity="0.16"
+  />
+
+  <!-- CAPA 4: Primer plano (laderas bajas profundas) -->
+  <path
+    d="M0,420 L0,295 C95,268 185,278 285,308 C385,338 485,326 595,302 C705,278 795,298 895,328 C995,358 1095,324 1200,300 L1200,420 Z"
+    fill="url(#mtnFront)"
+  />
+</svg>

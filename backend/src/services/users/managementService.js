@@ -100,13 +100,24 @@ async function createUser(authUserId, authUserRole, {
 }) {
   const creatorContext = await getDirectorAreaCreatorContext(authUserId, authUserRole);
   const normalizedRole = normalizeRoleName(role);
+  const nombreNormalized = normalizeText(nombre);
+  const apellidoNormalized = normalizeText(apellido);
+  const telefonoNormalized = normalizeText(telefono);
   const dniNormalized = normalizeDni(dni);
   const emailNormalized = normalizeText(email)?.toLowerCase() || "";
   let finalNivel = nivel;
   let finalDirectorAreaId = director_area_id;
 
-  if (!nombre || !email || !password || !role) {
+  if (!nombreNormalized || !emailNormalized || !password || !role) {
     throw validationError("Faltan campos obligatorios", 400);
+  }
+
+  if (!emailNormalized.includes("@")) {
+    throw validationError("El email no es valido", 400);
+  }
+
+  if (String(password).length < 6) {
+    throw validationError("La contrasena debe tener al menos 6 caracteres", 400);
   }
 
   if (!(await roleExists(normalizedRole))) {
@@ -154,12 +165,12 @@ async function createUser(authUserId, authUserRole, {
   const result = await runWithRoleConstraintRetry(
     "INSERT INTO usuario (nombre, apellido, email, dni, password, telefono, id_institucion, role, activo, nivel_educativo, director_area_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?)",
     [
-      nombre,
-      apellido || null,
+      nombreNormalized,
+      apellidoNormalized,
       emailNormalized,
       dniNormalized,
       hash,
-      telefono || null,
+      telefonoNormalized,
       assignment.institucionId,
       normalizedRole,
       assignment.nivelEducativo,

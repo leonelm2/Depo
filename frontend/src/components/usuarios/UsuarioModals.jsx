@@ -15,9 +15,16 @@ export function CreateUsuarioModal({
   cueLoading,
   setInstModalOpen,
   user,
-  directorAreas
+  directorAreas,
+  createError,
+  setCreateError
 }) {
   if (!isOpen) return null
+
+  const updateField = (patch) => {
+    setCreateError?.('')
+    setForm({ ...form, ...patch })
+  }
 
   return (
     <div
@@ -35,26 +42,76 @@ export function CreateUsuarioModal({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(720px, 100%)' }}>
-        <h3>Crear usuario</h3>
+      <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(720px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+        <h3>{isDirectorArea ? 'Agregar Supervisor' : 'Crear usuario'}</h3>
         <form onSubmit={onSubmit} className="grid">
           <div>
-            <label>Nombre Completo</label>
-            <input type="text" value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} placeholder="Ej: Juan Garcia" required />
+            <label>Nombre</label>
+            <input
+              type="text"
+              value={form.nombre}
+              onChange={(e) => updateField({ nombre: e.target.value })}
+              placeholder="Ej: Juan"
+              required
+            />
           </div>
           <div>
-            <label>Correo Electronico</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="usuario@depo.local" required />
+            <label>Apellido</label>
+            <input
+              type="text"
+              value={form.apellido || ''}
+              onChange={(e) => updateField({ apellido: e.target.value })}
+              placeholder="Ej: García"
+            />
           </div>
           <div>
-            <label>Contrasena</label>
-            <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+            <label>Email</label>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(e) => updateField({ email: e.target.value })}
+              placeholder="usuario@depo.local"
+              required
+            />
+          </div>
+          <div>
+            <label>DNI</label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={form.dni || ''}
+              onChange={(e) => updateField({ dni: e.target.value.replace(/\D/g, '') })}
+              placeholder="Ej: 30123456"
+            />
+          </div>
+          <div>
+            <label>Telefono</label>
+            <input
+              type="text"
+              value={form.telefono || ''}
+              onChange={(e) => updateField({ telefono: e.target.value })}
+              placeholder="Ej: 264 4123456"
+            />
           </div>
           <div>
             <label>Rol</label>
             <select
               value={form.role}
-              onChange={(e) => setForm({ ...getInitialCreateForm(), nombre: form.nombre, email: form.email, password: form.password, role: e.target.value })}
+              onChange={(e) => {
+                setCreateError?.('')
+                setCueInfo(null)
+                setForm({
+                  ...getInitialCreateForm(),
+                  nombre: form.nombre,
+                  apellido: form.apellido || '',
+                  email: form.email,
+                  dni: form.dni || '',
+                  telefono: form.telefono || '',
+                  password: form.password,
+                  confirmPassword: form.confirmPassword || '',
+                  role: e.target.value
+                })
+              }}
               disabled={isDirectorArea}
               required
             >
@@ -72,7 +129,7 @@ export function CreateUsuarioModal({
                   placeholder="Buscar por CUE o nombre de escuela..."
                   selectedItem={cueInfo?.nombre ? { nombre: cueInfo.nombre, cue: form.cue, nivel_educativo: form.nivel } : (form.cue ? { cue: form.cue } : null)}
                   onClick={() => setInstModalOpen(true)}
-                  onClear={() => { setForm({ ...form, cue: '', nivel: '' }); setCueInfo(null) }}
+                  onClear={() => { updateField({ cue: '', nivel: '' }); setCueInfo(null) }}
                 />
               </div>
               <div>
@@ -80,7 +137,7 @@ export function CreateUsuarioModal({
                 <input
                   type="text"
                   value={form.cue}
-                  onChange={(e) => setForm({ ...form, cue: e.target.value.replace(/\D/g, '').slice(0, 9), nivel: '' })}
+                  onChange={(e) => updateField({ cue: e.target.value.replace(/\D/g, '').slice(0, 9), nivel: '' })}
                   placeholder="Ingresar CUE (9 dígitos)"
                   required
                 />
@@ -89,7 +146,7 @@ export function CreateUsuarioModal({
               {cueInfo && cueInfo.nombre && (
                 <div style={{ marginTop: 6 }}>
                   <label style={{ marginTop: 8 }}>Nivel educativo</label>
-                  <select value={form.nivel} onChange={(e) => setForm({ ...form, nivel: e.target.value })} required>
+                  <select value={form.nivel} onChange={(e) => updateField({ nivel: e.target.value })} required>
                     <option value="">-- Seleccionar nivel --</option>
                     {cueInfo.modalidades.map((m) => (
                       <option key={m.id} value={m.nivel_educativo}>{m.nivel_educativo}</option>
@@ -103,8 +160,8 @@ export function CreateUsuarioModal({
 
           {form.role === 'director_area' && (
             <div>
-              <label>Dirección de Área</label>
-              <select value={form.nivel} onChange={(e) => setForm({ ...form, nivel: e.target.value })} required>
+              <label>Dirección de Área / Nivel</label>
+              <select value={form.nivel} onChange={(e) => updateField({ nivel: e.target.value })} required>
                 {renderDireccionAreaSelectOptions('director_area')}
               </select>
             </div>
@@ -112,39 +169,51 @@ export function CreateUsuarioModal({
 
           {form.role === 'supervisor' && (
             <>
-              {user?.role !== 'director_area' && (
+              {!isDirectorArea ? (
                 <div>
-                  <label>Area de Direccion</label>
-                  <select value={form.director_area_id} onChange={(e) => {
-                    const selected = directorAreas.find((area) => String(area.id) === e.target.value)
-                    setForm({
-                      ...form,
-                      director_area_id: e.target.value,
-                      nivel: selected?.nivel_educativo || form.nivel
-                    })
-                  }} required>
-                    <option value="">-- Seleccionar area --</option>
+                  <label>Área de Dirección (Director de Área)</label>
+                  <select
+                    value={form.director_area_id}
+                    onChange={(e) => {
+                      const selected = directorAreas.find((area) => String(area.id) === e.target.value)
+                      updateField({
+                        director_area_id: e.target.value,
+                        nivel: selected?.nivel_educativo || form.nivel
+                      })
+                    }}
+                    required
+                  >
+                    <option value="">-- Seleccionar Director de Área --</option>
                     {directorAreas.map((area) => (
-                      <option key={area.id} value={area.id}>{area.nombre} - {area.nivel_educativo || 'Sin nivel'}</option>
+                      <option key={area.id} value={area.id}>
+                        {[area.nombre, area.apellido].filter(Boolean).join(' ')} — Dirección de Educación {area.nivel_educativo || 'Sin nivel'}
+                      </option>
                     ))}
                   </select>
                 </div>
+              ) : (
+                <div>
+                  <label>Área de Dirección (Director de Área)</label>
+                  <select value={user?.id || ''} disabled>
+                    <option value={user?.id || ''}>
+                      {[user?.nombre, user?.apellido].filter(Boolean).join(' ')} — Dirección de Educación {user?.nivel_educativo || 'Sin nivel'}
+                    </option>
+                  </select>
+                  <input type="hidden" name="director_area_id" value={user?.id || ''} />
+                </div>
               )}
-              {user?.role === 'director_area' && (
-                <input type="hidden" name="director_area_id" value={user.id} />
-              )}
-              {user?.role === 'director_area' ? (
+              {isDirectorArea ? (
                 <div>
                   <label>Dirección de Área / Nivel</label>
-                  <select value={user.nivel_educativo || ''} disabled>
-                    <option value={user.nivel_educativo || ''}>{user.nivel_educativo}</option>
+                  <select value={user?.nivel_educativo || ''} disabled>
+                    <option value={user?.nivel_educativo || ''}>{user?.nivel_educativo}</option>
                   </select>
-                  <input type="hidden" name="nivel" value={user.nivel_educativo || ''} />
+                  <input type="hidden" name="nivel" value={user?.nivel_educativo || ''} />
                 </div>
               ) : (
                 <div>
                   <label>Dirección de Área / Nivel</label>
-                  <select value={form.nivel} onChange={(e) => setForm({ ...form, nivel: e.target.value })} required>
+                  <select value={form.nivel} onChange={(e) => updateField({ nivel: e.target.value })} required>
                     {renderDireccionAreaSelectOptions('supervisor')}
                   </select>
                 </div>
@@ -152,9 +221,40 @@ export function CreateUsuarioModal({
             </>
           )}
 
+          <div>
+            <label>Contrasena</label>
+            <input
+              type="password"
+              value={form.password}
+              onChange={(e) => updateField({ password: e.target.value })}
+              placeholder="Mínimo 6 caracteres"
+              minLength={6}
+              required
+            />
+          </div>
+          <div>
+            <label>Confirmar contrasena</label>
+            <input
+              type="password"
+              value={form.confirmPassword || ''}
+              onChange={(e) => updateField({ confirmPassword: e.target.value })}
+              placeholder="Repetir contraseña"
+              minLength={6}
+              required
+            />
+          </div>
+
+          {createError && (
+            <div className="msg show msg-error" style={{ gridColumn: '1 / -1', margin: 0 }}>
+              {createError}
+            </div>
+          )}
+
           <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button type="button" className="secondary" onClick={onClose}>Cancelar</button>
-            <button type="submit" style={{ width: 'auto', margin: 0, padding: '10px 18px' }}>Guardar usuario</button>
+            <button type="submit" style={{ width: 'auto', margin: 0, padding: '10px 18px' }}>
+              {isDirectorArea ? 'Guardar supervisor' : 'Guardar usuario'}
+            </button>
           </div>
         </form>
       </div>

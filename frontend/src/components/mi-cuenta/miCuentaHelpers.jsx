@@ -134,7 +134,7 @@ export function getUserAssignment(user, profile) {
       cardTitle: 'Visualización y Auditoría Global',
       cardIcon: '👁️',
       items: [
-        { label: 'Nivel de acceso', value: 'Super Administrador (Solo Lectura)' },
+        { label: 'Nivel de acceso', value: 'Auditor (Solo Lectura)' },
         { label: 'Dependencia oficial', value: 'Ministerio de Educación de San Juan' },
         { label: 'Funciones habilitadas', value: 'Visualización integral de todos los módulos, reportes y auditoría' },
       ],

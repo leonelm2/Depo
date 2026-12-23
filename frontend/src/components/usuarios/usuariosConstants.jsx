@@ -57,6 +57,7 @@ export const INITIAL_FORM = {
   telefono: '',
   email: '',
   password: '',
+  confirmPassword: '',
   role: 'consulta',
   institucion: '',
   cue: '',
@@ -76,7 +77,7 @@ export function formatRoleLabel(roleName) {
   const normalized = String(roleName || '').toLowerCase()
   const labels = {
     admin: 'Administrador',
-    master: 'Super Administrador (Master)',
+    master: 'Auditor',
     supervisor: 'Supervisor',
     director_area: 'Director de Área',
     directivo: 'Directivo',

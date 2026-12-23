@@ -54,7 +54,7 @@ export const ROLE_LABELS = {
   area_compras: 'Area Compras',
   consulta: 'Consulta',
   control_ministerio: 'Control Ministerio',
-  master: 'Super Administrador (Master)',
+  master: 'Auditor',
   secretario_administrativo: 'Secretario Administrativo',
   ministro_financiero: 'Ministro Financiero',
 }

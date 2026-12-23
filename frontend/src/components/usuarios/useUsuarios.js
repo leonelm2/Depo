@@ -13,6 +13,7 @@ export function useUsuarios({ token, user }) {
   const [instituciones, setInstituciones] = useState([])
   const [msg, setMsg] = useState({ text: '', type: '' })
   const [formOpen, setFormOpen] = useState(false)
+  const [createError, setCreateError] = useState('')
   const [roleModal, setRoleModal] = useState(null)
   const [editModal, setEditModal] = useState(null)
   const [form, setForm] = useState(INITIAL_FORM)
@@ -110,10 +111,12 @@ export function useUsuarios({ token, user }) {
   const resetCreateForm = () => {
     setForm(getInitialCreateForm())
     setCueInfo(null)
+    setCreateError('')
   }
 
   const openCreateForm = () => {
     setMsg({ text: '', type: '' })
+    setCreateError('')
     setForm(getInitialCreateForm())
     setCueInfo(null)
     setFormOpen(true)
@@ -122,17 +125,39 @@ export function useUsuarios({ token, user }) {
   const handleCreate = async (e) => {
     e.preventDefault()
     setMsg({ text: '', type: '' })
+    setCreateError('')
+
+    const nombreTrim = normalizeText(form.nombre)
+    const apellidoTrim = normalizeText(form.apellido)
+    const emailTrim = normalizeText(form.email)
+    const dniClean = String(form.dni || '').replace(/\D/g, '')
+    const telefonoTrim = normalizeText(form.telefono)
+
+    if (!nombreTrim || !emailTrim) {
+      setCreateError('Nombre y email son obligatorios')
+      return
+    }
+
+    if (!form.password || String(form.password).length < 6) {
+      setCreateError('La contraseña debe tener al menos 6 caracteres')
+      return
+    }
+
+    if (form.password !== form.confirmPassword) {
+      setCreateError('La confirmación de contraseña no coincide')
+      return
+    }
 
     let nivelFinal = form.nivel
     let directorAreaIdFinal = form.director_area_id
 
     if (isDirectorArea) {
       if (normalizeText(user?.nivel_educativo) === '') {
-        setMsg({ text: 'Su usuario no tiene nivel educativo configurado. Contacte al administrador.', type: 'error' })
+        setCreateError('Su usuario no tiene nivel educativo configurado. Contacte al administrador.')
         return
       }
       if (form.role !== 'supervisor') {
-        setMsg({ text: 'Solo puede crear supervisores', type: 'error' })
+        setCreateError('Solo puede crear supervisores')
         return
       }
       nivelFinal = user.nivel_educativo || ''
@@ -140,28 +165,31 @@ export function useUsuarios({ token, user }) {
     }
 
     if (form.role === 'directivo' && (!cueInfo || !selectedCueModalidad)) {
-      setMsg({ text: 'Debe seleccionar un CUE y nivel validos para Directivo', type: 'error' })
+      setCreateError('Debe seleccionar un CUE y nivel válidos para Directivo')
       return
     }
 
     if (form.role === 'director_area' && !form.nivel) {
-      setMsg({ text: 'Debe seleccionar un nivel educativo para Director de Area', type: 'error' })
+      setCreateError('Debe seleccionar un nivel educativo para Director de Área')
       return
     }
     if (form.role === 'supervisor') {
       if (!nivelFinal) {
-        setMsg({ text: 'Debe seleccionar un nivel educativo para Supervisor', type: 'error' })
+        setCreateError('Debe seleccionar un nivel educativo para Supervisor')
         return
       }
       if (!directorAreaIdFinal) {
-        setMsg({ text: 'Debe vincular el supervisor a un Area de Direccion', type: 'error' })
+        setCreateError('Debe vincular el supervisor a un Área de Dirección')
         return
       }
     }
 
     const payload = {
-      nombre: form.nombre.trim(),
-      email: form.email.trim(),
+      nombre: nombreTrim,
+      apellido: apellidoTrim || null,
+      email: emailTrim,
+      dni: dniClean || null,
+      telefono: telefonoTrim || null,
       password: form.password,
       role: form.role
     }
@@ -186,7 +214,7 @@ export function useUsuarios({ token, user }) {
 
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        setMsg({ text: data.details || data.error || 'No se pudo crear usuario', type: 'error' })
+        setCreateError(data.details || data.error || 'No se pudo crear usuario')
         return
       }
 
@@ -195,7 +223,7 @@ export function useUsuarios({ token, user }) {
       resetCreateForm()
       loadUsers()
     } catch {
-      setMsg({ text: 'Error de conexion al crear usuario', type: 'error' })
+      setCreateError('Error de conexión al crear usuario')
     }
   }
 
@@ -366,6 +394,8 @@ export function useUsuarios({ token, user }) {
     msg,
     formOpen,
     setFormOpen,
+    createError,
+    setCreateError,
     roleModal,
     setRoleModal,
     editModal,
