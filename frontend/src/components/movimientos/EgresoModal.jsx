@@ -35,9 +35,11 @@ export default function EgresoModal(props) {
     egresoMotivo,
     setEgresoMotivo,
     isOperadorCivico,
+    usaFlujoCivico,
     egresoTipoDestinoCivico,
   } = props
   if (!egresoModalOpen) return null
+  const esFlujoCivico = Boolean(usaFlujoCivico ?? isOperadorCivico)
 
   return (
     <div
@@ -90,7 +92,7 @@ export default function EgresoModal(props) {
             }}>➖</div>
             <div>
               <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#0f172a', lineHeight: 1.2 }}>
-                {isOperadorCivico
+                {esFlujoCivico
                   ? (egresoTipoDestinoCivico === 'escuela' ? '🏫 Egreso a Escuelas - Centro Cívico' : '🏛️ Egreso a Dependencias - Centro Cívico')
                   : 'Egreso de Productos'}
               </div>
@@ -107,7 +109,7 @@ export default function EgresoModal(props) {
                     ))}
                   </select>
                 ) : (
-                  <strong>{depositosDisponibles.find(d => String(d.id) === String(egresoDeposito))?.nombre || (isOperadorCivico ? 'Centro Cívico' : 'Central')}</strong>
+                  <strong>{depositosDisponibles.find(d => String(d.id) === String(egresoDeposito))?.nombre || (esFlujoCivico ? 'Centro Cívico' : 'Central')}</strong>
                 )}
               </div>
             </div>
@@ -137,18 +139,18 @@ export default function EgresoModal(props) {
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
                 <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  {isOperadorCivico
+                  {esFlujoCivico
                     ? (egresoTipoDestinoCivico === 'escuela' ? '🏫 Destino del Egreso (Escuelas / Instituciones)' : '🏛️ Destino del Egreso (Dependencias Centro Cívico)')
                     : 'Destino del Egreso'}
                 </div>
-                {isOperadorCivico && (
+                {esFlujoCivico && (
                   <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                     Seleccioná si entregás a un área interna o a una escuela
                   </span>
                 )}
               </div>
 
-              {isOperadorCivico ? (
+              {esFlujoCivico ? (
                 <EgresoCivicoDestino {...props} />
               ) : (
                 <>
@@ -238,7 +240,7 @@ export default function EgresoModal(props) {
                   if (!inputVal) {
                     return (
                       <div style={{ marginTop: 6, fontSize: '0.78rem', color: '#64748b' }}>
-                        ℹ️ Busque un producto para verificar su stock en {isOperadorCivico ? 'Centro Cívico' : 'Depósito Central'}.
+                        ℹ️ Busque un producto para verificar su stock en {esFlujoCivico ? 'Centro Cívico' : (depositos.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Depósito Central')}.
                       </div>
                     )
                   }
@@ -251,7 +253,7 @@ export default function EgresoModal(props) {
                     )
                   }
                   const stockDisp = getStockDisponibleProducto(selectedProd, egresoDeposito)
-                  const nombreDep = isOperadorCivico ? 'Centro Cívico' : (depositos.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Depósito Central')
+                  const nombreDep = esFlujoCivico ? 'Centro Cívico' : (depositos.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Depósito Central')
                   if (stockDisp > 0) {
                     return (
                       <div style={{
@@ -383,7 +385,7 @@ export default function EgresoModal(props) {
                 type="text"
                 value={egresoMotivo}
                 onChange={e => setEgresoMotivo(e.target.value)}
-                placeholder={isOperadorCivico
+                placeholder={esFlujoCivico
                   ? (egresoTipoDestinoCivico === 'escuela' ? 'Ej: Entrega de útiles a escuela, retiro directivo...' : 'Ej: Solicitud interna de suministros, insumos para reunión...')
                   : 'Ej: Entrega a escuela, donación, traslado...'}
                 style={{ width: '100%', padding: '9px 14px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', minHeight: 40 }}
@@ -424,7 +426,7 @@ export default function EgresoModal(props) {
                 boxShadow: loteEgreso.length === 0 ? 'none' : '0 4px 12px rgba(225,29,72,0.30)',
               }}
             >
-              {isOperadorCivico
+              {esFlujoCivico
                 ? (egresoTipoDestinoCivico === 'escuela' ? '✓ Registrar Egreso a Escuela' : '✓ Registrar Egreso a Dependencia')
                 : '✓ Registrar Egreso'}
             </button>

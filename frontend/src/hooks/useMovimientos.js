@@ -180,6 +180,12 @@ export function useMovimientos() {
     if (!depositosDisponibles.some(d => String(d.id) === String(devolucionDeposito))) setDevolucionDeposito(defaultId)
   }, [depositosDisponibles, egresoModalOpen, ingresoModalOpen, devolucionModalOpen, isOperadorCivico])
 
+  const egresoDepositoObj = useMemo(
+    () => depositosDisponibles.find(d => String(d.id) === String(egresoDeposito)),
+    [depositosDisponibles, egresoDeposito]
+  )
+  const usaFlujoCivico = isOperadorCivico || (esJefeDeposito && isCivico(egresoDepositoObj))
+
   useEffect(() => {
     setDetalleImagenes([])
     if (!detalleModalOpen || !detalleData?.productos) return
@@ -225,7 +231,9 @@ export function useMovimientos() {
     const producto = findProducto(egresoItem.productoNombre)
     if (!producto) return setMsg({ text: 'Seleccione un producto válido de la lista', type: 'error' })
     const stockDisp = getStockDisponibleProducto(producto, egresoDeposito)
-    const nombreDep = isOperadorCivico ? 'Centro Cívico' : 'Depósito Central'
+    const nombreDep = usaFlujoCivico
+      ? 'Centro Cívico'
+      : (depositos.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Depósito Central')
     if (stockDisp <= 0) {
       return setMsg({ text: `🚨 ATENCIÓN: No hay stock disponible de "${producto.nombre}" en ${nombreDep} (Stock: 0)`, type: 'error' })
     }
@@ -260,7 +268,7 @@ export function useMovimientos() {
       await executeEgresoSubmit({
         token, loteEgreso, depositos, egresoInst, egresoDeposito, instituciones,
         egresoCargo, egresoFechaPedido, egresoFechaSalidaCamion, egresoMotivo,
-        isOperadorCivico, egresoTipoDestinoCivico, egresoDependencia, egresoDependenciaOtra,
+        isOperadorCivico, usaFlujoCivico, egresoTipoDestinoCivico, egresoDependencia, egresoDependenciaOtra,
         egresoPisoOficina, egresoPersonaRecibe, setMsg,
         onSuccessCivicoEscuela: (instNombre) => {
           setEgresoInst(''); setEgresoNivel(''); setEgresoCargo(''); setEgresoPersonaRecibe('')
@@ -403,7 +411,7 @@ export function useMovimientos() {
 
   return {
     user, movimientos, productos, productosParaEgreso, instituciones, depositos, depositosDisponibles, proveedores, bajas,
-    msg, setMsg, isLoading, canCreate, isOperadorCivico, isOperadorDeposito, printRef,
+    msg, setMsg, isLoading, canCreate, isOperadorCivico, isOperadorDeposito, usaFlujoCivico, printRef,
     ingresoModalOpen, setIngresoModalOpen, egresoModalOpen, setEgresoModalOpen,
     devolucionModalOpen, setDevolucionModalOpen,
     egresoInstModalOpen, setEgresoInstModalOpen, egresoProdModalOpen, setEgresoProdModalOpen,

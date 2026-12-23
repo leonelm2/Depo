@@ -192,10 +192,13 @@ async function crearMovimientoDirecto(user, body) {
     throw { status: 400, message: `Tipo inválido. Valores válidos: ${TIPOS_MOVIMIENTO.join(", ")}` };
   }
 
-  const isCivico = String(user?.role || "").toLowerCase() === "operador_civico";
+  const role = String(user?.role || "").toLowerCase();
+  const isCivico = role === "operador_civico";
+  const finalDependencia = dependencia_destino || body.dependencia || area_destino || null;
+  const canUseCivicoDestino = isCivico || role === "jefe_deposito" || role === "admin";
   if (tipo === "egreso") {
-    if (isCivico) {
-      if (!institucion_id && !dependencia_destino && !area_destino && !body.dependencia && !motivo) {
+    if (isCivico || (finalDependencia && canUseCivicoDestino)) {
+      if (!institucion_id && !finalDependencia && !motivo) {
         throw { status: 400, message: "Para egresos del Centro Cívico se requiere indicar la escuela o la dependencia/área de destino" };
       }
       if (institucion_id && !cargo_retira && !body.persona_recibe) {
@@ -230,13 +233,19 @@ async function crearMovimientoDirecto(user, body) {
     ]);
 
     let depositoId = id_deposito ? parseInt(id_deposito, 10) : await resolveDefaultDepositoId(client);
+    let isTargetCivico = isCivico;
     if (isCivico) {
       const civDep = await client.query(`SELECT id_deposito FROM deposito WHERE ${civicoCond} LIMIT 1`);
       depositoId = civDep.rows[0]?.id_deposito || 2;
-    } else if (String(user?.role || "").toLowerCase() === "operador") {
+      isTargetCivico = true;
+    } else {
       const civCheck = await client.query(`SELECT id_deposito FROM deposito WHERE id_deposito = $1 AND (${civicoCond})`, [depositoId]);
-      if (civCheck.rows.length > 0) {
+      isTargetCivico = civCheck.rows.length > 0;
+      if (role === "operador" && isTargetCivico) {
         throw { status: 403, message: "Las operaciones directas del Centro Cívico corresponden al Operador Cívico." };
+      }
+      if (tipo === "egreso" && finalDependencia && !isTargetCivico) {
+        throw { status: 400, message: "Los egresos a reparticiones solo pueden realizarse desde el depósito Centro Cívico." };
       }
     }
     const ids = [];
@@ -264,8 +273,7 @@ async function crearMovimientoDirecto(user, body) {
         detailedErrors: true
       });
 
-      const finalDependencia = dependencia_destino || body.dependencia || area_destino || null;
-      const finalMotivo = isCivico && finalDependencia
+      const finalMotivo = (isCivico || isTargetCivico) && finalDependencia
         ? (motivo && motivo.includes(finalDependencia) ? motivo : `[Centro Cívico - ${finalDependencia}] ${motivo || "Egreso a dependencia"}`)
         : (isCivico && institucion_id
           ? (motivo || "Egreso a escuela")

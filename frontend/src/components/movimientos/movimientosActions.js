@@ -1,4 +1,5 @@
 import { apiFetch } from '../../api'
+import { OTRA_DEPENDENCIA } from '../../utils/dependenciasCentroCivico'
 
 export async function executeEgresoSubmit({
   token,
@@ -12,6 +13,7 @@ export async function executeEgresoSubmit({
   egresoFechaSalidaCamion,
   egresoMotivo,
   isOperadorCivico,
+  usaFlujoCivico,
   egresoTipoDestinoCivico,
   egresoDependencia,
   egresoDependenciaOtra,
@@ -23,8 +25,10 @@ export async function executeEgresoSubmit({
   onSuccessEgreso,
   onSuccessTraslado,
 }) {
-  // 1. FLUJO ESPECIAL OPERADOR CÍVICO (Egreso a Dependencias/Áreas o a Escuelas desde Centro Cívico)
-  if (isOperadorCivico) {
+  // 1. FLUJO ESPECIAL CENTRO CÍVICO (Egreso a Dependencias/Áreas o a Escuelas desde Centro Cívico)
+  const aplicarFlujoCivico = Boolean(usaFlujoCivico ?? isOperadorCivico)
+  if (aplicarFlujoCivico) {
+    const civicoDepId = parseInt(egresoDeposito, 10) || 2
     if (egresoTipoDestinoCivico === 'escuela') {
       const instMatch = instituciones.find(i => i.nombre.toLowerCase() === egresoInst.trim().toLowerCase())
       if (!instMatch) {
@@ -41,7 +45,7 @@ export async function executeEgresoSubmit({
       ].filter(Boolean).join(' ')
       const payload = {
         tipo: 'egreso',
-        id_deposito: 2,
+        id_deposito: civicoDepId,
         institucion_id: instMatch.id,
         cargo_retira: detalleReceptor || egresoCargo,
         fecha_pedido: egresoFechaPedido || null,
@@ -59,7 +63,7 @@ export async function executeEgresoSubmit({
       return
     }
 
-    const destFinal = egresoDependencia === 'Otra Dependencia / Área...'
+    const destFinal = egresoDependencia === OTRA_DEPENDENCIA
       ? egresoDependenciaOtra.trim()
       : egresoDependencia.trim()
     if (!destFinal) {
@@ -77,7 +81,7 @@ export async function executeEgresoSubmit({
     ].filter(Boolean).join(' ')
     const payload = {
       tipo: 'egreso',
-      id_deposito: 2,
+      id_deposito: civicoDepId,
       dependencia_destino: destFinal,
       cargo_retira: detalleReceptor,
       fecha_pedido: egresoFechaPedido || null,

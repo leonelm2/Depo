@@ -1,5 +1,5 @@
 import SelectorTrigger from '../ui/SelectorTrigger'
-import { DEPENDENCIAS_CENTRO_CIVICO } from '../../utils/dependenciasCentroCivico'
+import { DEPENDENCIAS_CENTRO_CIVICO, OTRA_DEPENDENCIA } from '../../utils/dependenciasCentroCivico'
 import { CARGOS, CARGOS_CENTRO_CIVICO } from './movimientosHelpers'
 
 export default function EgresoCivicoDestino({
@@ -128,7 +128,7 @@ export default function EgresoCivicoDestino({
             </select>
           </div>
 
-          {egresoDependencia === 'Otra Dependencia / Área...' && (
+          {egresoDependencia === OTRA_DEPENDENCIA && (
             <div>
               <label style={labelStyle}>Nombre de la Dependencia o Área *</label>
               <input

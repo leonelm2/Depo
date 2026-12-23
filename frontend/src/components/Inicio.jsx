@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { printMovimiento } from '../utils/printHelpers'
 import { motion } from 'framer-motion'
 import { apiFetch } from '../api'
+import { TOTAL_DEPENDENCIAS_CENTRO_CIVICO } from '../utils/dependenciasCentroCivico'
 import ActionIcon from './ui/ActionIcon'
 import {
   ROLE_LABELS,
@@ -172,7 +173,7 @@ export default function Inicio({ onNavigate }) {
               {isOperadorCivico ? (
                 <StatCard
                   label="Dependencias"
-                  value={stats.dependencias?.total || 23}
+                  value={stats.dependencias?.total || TOTAL_DEPENDENCIAS_CENTRO_CIVICO}
                   icon={<BuildingIcon />}
                   onClick={() => onNavigate?.('movimientos')}
                 />

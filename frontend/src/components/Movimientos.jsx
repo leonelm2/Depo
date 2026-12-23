@@ -161,9 +161,9 @@ export default function Movimientos() {
           m.setEgresoItem(prev => ({ ...prev, productoNombre: prod.nombre }))
         }}
         selectedId={m.productos.find(p => p.nombre.toLowerCase() === m.egresoItem.productoNombre.trim().toLowerCase())?.id}
-        title={m.isOperadorCivico ? 'Seleccionar Producto (Centro Cívico)' : 'Seleccionar Producto del Catálogo'}
+        title={m.usaFlujoCivico ? 'Seleccionar Producto (Centro Cívico)' : 'Seleccionar Producto del Catálogo'}
         getStock={(p) => m.getStockDisponibleProducto(p, m.egresoDeposito)}
-        stockLabel={m.isOperadorCivico ? 'Stock Centro Cívico' : 'Stock Depósito'}
+        stockLabel={m.usaFlujoCivico ? 'Stock Centro Cívico' : 'Stock Depósito'}
       />
 
       <ProductSelectorModal

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Modal from '../ui/Modal'
 import { apiFetch } from '../../api'
 import { ESTADOS_PRODUCTO } from './movimientosHelpers'
+import { DEPENDENCIAS_CENTRO_CIVICO, OTRA_DEPENDENCIA } from '../../utils/dependenciasCentroCivico'
 
 const TIPOS_CON_STOCK_EDITABLE = ['ingreso', 'egreso', 'devolucion', 'traslado']
 
@@ -232,7 +233,17 @@ export default function EditarMovimientoModal({
           {(esEgresoDependencia || esTrasladoReparticion) && (
             <div style={{ gridColumn: '1 / -1' }}>
               <label style={labelStyle}>Dependencia / Repartición de destino</label>
-              <input value={form.dependencia_destino} onChange={set('dependencia_destino')} style={inputStyle} />
+              <input
+                list="dependencias-centro-civico"
+                value={form.dependencia_destino}
+                onChange={set('dependencia_destino')}
+                style={inputStyle}
+              />
+              <datalist id="dependencias-centro-civico">
+                {DEPENDENCIAS_CENTRO_CIVICO.filter(dep => dep !== OTRA_DEPENDENCIA).map(dep => (
+                  <option key={dep} value={dep} />
+                ))}
+              </datalist>
             </div>
           )}
 

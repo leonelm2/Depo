@@ -176,14 +176,14 @@ async function getDashboardStats(user) {
   }
 
   // Total dependencias / instituciones
-  let dependenciasCount = 23;
+  let dependenciasCount = 147;
   if (isCivico) {
     const depQuery = await get(`
       SELECT COUNT(DISTINCT dependencia_destino) as total
       FROM movimiento_stock
       WHERE dependencia_destino IS NOT NULL
     `);
-    dependenciasCount = Math.max(parseInt(depQuery?.total) || 0, 23);
+    dependenciasCount = Math.max(parseInt(depQuery?.total) || 0, 147);
   }
 
   const institucionesStats = isCivico
