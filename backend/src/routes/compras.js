@@ -40,7 +40,7 @@ router.post("/licitacion/anual/enviar-deposito", authorizePermissions(PERMISSION
 router.get("/refuerzos/pendientes-licitacion", authorizePermissions(PERMISSIONS.PLANILLA_VIEW), compraController.getRefuerzosPendientesLicitacion);
 
 // Adjudicacion (con alias)
-router.get("/adjudicacion", authorizePermissions(PERMISSIONS.PLANILLA_MANAGE), compraController.getAdjudicacion);
+router.get("/adjudicacion", authorizePermissions(PERMISSIONS.PLANILLA_VIEW), compraController.getAdjudicacion);
 router.post("/adjudicacion", authorizePermissions(PERMISSIONS.PLANILLA_MANAGE), compraController.adjudicar);
 router.get("/adjudicacion/historial", authorizePermissions(PERMISSIONS.PLANILLA_VIEW), compraController.getAdjudicacionHistorial);
 router.get("/licitacion/adjudicaciones/historial", authorizePermissions(PERMISSIONS.PLANILLA_VIEW), compraController.getAdjudicacionHistorial);

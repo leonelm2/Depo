@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useAuth } from '../../context/AuthContext'
 import HistorialConsumoPanel from '../HistorialConsumoPanel'
 import ActionIcon from '../ui/ActionIcon'
 
@@ -22,6 +23,7 @@ export default function SolicitudDetalleModal({
   onRequestClarification,
   disabled
 }) {
+  const { user } = useAuth()
   const solicitudes = useMemo(() => solicitud.solicitudes || [solicitud], [solicitud])
   const firstPending = solicitudes.find(item => item.estado === 'pendiente') || solicitudes[0]
   const [selectedId, setSelectedId] = useState(firstPending?.id)

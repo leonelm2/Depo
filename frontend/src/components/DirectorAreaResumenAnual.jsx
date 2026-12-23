@@ -3,7 +3,7 @@ import { apiFetch } from '../api'
 import { useAuth } from '../context/AuthContext'
 
 export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus, onSent }) {
-  const { token, withMasterDirector } = useAuth()
+  const { token, user, withMasterDirector } = useAuth()
   const [filtroEscuela, setFiltroEscuela] = useState('')
   const [loading, setLoading] = useState(false)
   const [pendientes, setPendientes] = useState([])
@@ -139,7 +139,7 @@ export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus
                 <span style={{ fontSize: '1.2rem' }}>✅</span> Enviado a Compras
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
-                Fecha: {new Date(sentAt).toLocaleString('es-AR')}
+                Fecha: {sentAt ? new Date(sentAt).toLocaleString('es-AR') : '-'}
               </div>
             </div>
           ) : user?.role === 'master' ? null : (

@@ -12,6 +12,7 @@ import {
   UserIcon,
   MenuIcon,
 } from '../components/dashboard/DashboardNavConfig'
+import DashboardErrorBoundary from '../components/dashboard/DashboardErrorBoundary'
 
 const Inicio = lazy(() => import('../components/Inicio'))
 const Productos = lazy(() => import('../components/Productos'))
@@ -394,9 +395,11 @@ export default function Dashboard() {
           <div className="dashboard-content">
             <div className="dashboard-view-frame">
               <section className="dashboard-module-card">
-                <Suspense fallback={<TabLoadingFallback />}>
-                  {renderTab()}
-                </Suspense>
+                <DashboardErrorBoundary resetKey={activeTab} onReset={() => setActiveTab('inicio')}>
+                  <Suspense fallback={<TabLoadingFallback />}>
+                    {renderTab()}
+                  </Suspense>
+                </DashboardErrorBoundary>
               </section>
             </div>
           </div>

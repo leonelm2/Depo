@@ -110,6 +110,7 @@ export default function ComprasAdjudicacionSection({
                           <select
                             value={form.proveedor_id || ''}
                             onChange={(e) => handleFormChange(String(item.producto_id), 'proveedor_id', e.target.value)}
+                            disabled={isMaster}
                           >
                             <option value="">Seleccionar proveedor</option>
                             {proveedores.map((proveedor) => (
@@ -130,6 +131,7 @@ export default function ComprasAdjudicacionSection({
                             step="0.01"
                             value={form.precio_compra_real || ''}
                             onChange={(e) => handleFormChange(String(item.producto_id), 'precio_compra_real', e.target.value)}
+                            disabled={isMaster}
                             placeholder="0,00"
                           />
                         </td>

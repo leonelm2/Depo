@@ -20,6 +20,7 @@ export default function OperadorDirectoView(props) {
     setOpEntregas,
     savingOp,
     handleConfirmarEnvioOperadorDirecto,
+    isMaster,
   } = props
 
   return (
@@ -149,7 +150,7 @@ export default function OperadorDirectoView(props) {
                             max={saldo}
                             value={valCurrent}
                             placeholder={`0-${saldo}`}
-                            disabled={saldo <= 0}
+                            disabled={isMaster || saldo <= 0}
                             onChange={(e) => {
                               const val = e.target.value
                               setOpEntregas(prev => ({
@@ -175,9 +176,11 @@ export default function OperadorDirectoView(props) {
             <button className="secondary" onClick={() => setOpDetalleDepto(null)} disabled={savingOp}>
               Limpiar Selección
             </button>
-            <button className="primary" onClick={handleConfirmarEnvioOperadorDirecto} disabled={savingOp}>
-              {savingOp ? 'Guardando Palet...' : '📦 Confirmar Armado de Palet'}
-            </button>
+            {!isMaster && (
+              <button className="primary" onClick={handleConfirmarEnvioOperadorDirecto} disabled={savingOp}>
+                {savingOp ? 'Guardando Palet...' : '📦 Confirmar Armado de Palet'}
+              </button>
+            )}
           </div>
 
           <SeguimientoEnviosPanel {...props} />

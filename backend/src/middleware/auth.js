@@ -67,9 +67,19 @@ function authorizePermissions(...permissions) {
   };
 }
 
+function authorizeMasterReadOrPermissions(...permissions) {
+  return (req, res, next) => {
+    if (req.method === "GET" && String(req.user?.role || "").toLowerCase() === "master") {
+      return next();
+    }
+    return authorizePermissions(...permissions)(req, res, next);
+  };
+}
+
 module.exports = {
   authenticate,
   authorizeRoles,
   authorizePermissions,
+  authorizeMasterReadOrPermissions,
   isAdminLikeRole
 };

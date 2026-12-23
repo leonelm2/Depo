@@ -6,7 +6,7 @@ import ActionIcon from './ui/ActionIcon'
 import KitModal, { emptyForm } from './kits/KitModal'
 
 export default function ProductKitsManager() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const [kits, setKits] = useState([])
   const [productos, setProductos] = useState([])
   const [loading, setLoading] = useState(true)

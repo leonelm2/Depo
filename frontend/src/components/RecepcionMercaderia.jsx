@@ -228,6 +228,12 @@ export default function RecepcionMercaderia() {
         </strong>
       </p>
 
+      {user?.role === 'master' && !institucion && (
+        <div className="msg show" style={{ marginBottom: 14, background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe' }}>
+          ℹ️ Esta vista corresponde a las recepciones de una escuela asignada a un usuario Directivo. El rol Super Administrador (Master) no posee una institución vinculada y accede en modo solo lectura.
+        </div>
+      )}
+
       {distMsg.text && (
         <div className={`msg show ${distMsg.type === 'success' ? 'msg-success' : 'msg-error'}`} style={{ marginBottom: 14 }}>
           {distMsg.text}

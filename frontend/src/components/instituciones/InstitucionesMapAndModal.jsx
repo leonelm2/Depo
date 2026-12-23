@@ -54,7 +54,7 @@ export function InstitucionesListadoTable({
           ))}
           {filteredInstituciones.length === 0 && (
             <tr>
-              <td colSpan="5" style={{ padding: 20, textAlign: 'center', color: 'var(--muted)' }}>No se encontraron instituciones con los filtros aplicados.</td>
+              <td colSpan={userRole === 'master' ? 6 : 5} style={{ padding: 20, textAlign: 'center', color: 'var(--muted)' }}>No se encontraron instituciones con los filtros aplicados.</td>
             </tr>
           )}
         </tbody>

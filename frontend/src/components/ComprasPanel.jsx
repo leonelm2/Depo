@@ -86,6 +86,7 @@ export default function ComprasPanel({ section = 'pedidos', onNavigate }) {
             consolidado={consolidado}
             loading={loading}
             filteredConsolidado={filteredConsolidado}
+            isMaster={isMaster}
           />
         )}
 

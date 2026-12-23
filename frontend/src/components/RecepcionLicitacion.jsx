@@ -14,7 +14,7 @@ import {
 } from './recepcion-licitacion/RecepcionIngresoTable'
 
 export default function RecepcionLicitacion() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   const navigate = useNavigate()
   const [recepciones, setRecepciones] = useState([])
   const [detalle, setDetalle] = useState(null)
@@ -331,6 +331,7 @@ export default function RecepcionLicitacion() {
             handleDamageObsChange={handleDamageObsChange}
             handleDamageFilesChange={handleDamageFilesChange}
             handleExpiryChange={handleExpiryChange}
+            isMaster={user?.role === 'master'}
           />
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginTop: 8 }}>

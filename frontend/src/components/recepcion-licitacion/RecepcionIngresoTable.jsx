@@ -70,6 +70,7 @@ export function RecepcionIngresoTable({
   handleDamageObsChange,
   handleDamageFilesChange,
   handleExpiryChange,
+  isMaster = false,
 }) {
   return (
     <div className="recepcion-table-wrap">
@@ -116,6 +117,7 @@ export function RecepcionIngresoTable({
                       placeholder={`Faltan ${pendiente}`}
                       value={currentIngreso.cantidad || ''}
                       onChange={e => handleQtyChange(item.producto_id, e.target.value)}
+                      disabled={isMaster}
                       style={{ textAlign: 'center', fontWeight: 700, borderColor: currentIngreso.cantidad ? 'var(--primary)' : '#cbd5e1' }}
                     />
                   )}
@@ -129,6 +131,7 @@ export function RecepcionIngresoTable({
                       placeholder="0"
                       value={currentIngreso.cantidad_danada || ''}
                       onChange={e => handleDamagedQtyChange(item.producto_id, e.target.value)}
+                      disabled={isMaster}
                       style={{ textAlign: 'center', fontWeight: 700, borderColor: currentIngreso.cantidad_danada ? 'var(--orange)' : '#cbd5e1' }}
                     />
                   )}
@@ -174,6 +177,7 @@ export function RecepcionIngresoTable({
                       type="date"
                       value={currentIngreso.fecha_vencimiento || ''}
                       onChange={e => handleExpiryChange(item.producto_id, e.target.value)}
+                      disabled={isMaster}
                       style={{ fontSize: '0.85rem', padding: '6px' }}
                     />
                   )}

@@ -146,6 +146,7 @@ export default function AsignarKit() {
                   <select
                     style={{ flex: 1, marginBottom: 0 }}
                     value={kitByInstitucion[String(inst.id)] || ''}
+                    disabled={user?.role === 'master'}
                     onChange={(e) => setKitByInstitucion((prev) => ({
                       ...prev,
                       [String(inst.id)]: e.target.value
@@ -162,6 +163,7 @@ export default function AsignarKit() {
                     title="Cantidad de kits (ej. cantidad de alumnos)"
                     style={{ width: 80, marginBottom: 0 }}
                     value={cantidadByInstitucion[String(inst.id)] || ''}
+                    disabled={user?.role === 'master'}
                     onChange={(e) => setCantidadByInstitucion((prev) => ({
                       ...prev,
                       [String(inst.id)]: e.target.value

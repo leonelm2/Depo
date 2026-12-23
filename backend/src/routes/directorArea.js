@@ -1,5 +1,5 @@
 const express = require("express");
-const { authenticate, authorizePermissions } = require("../middleware/auth");
+const { authenticate, authorizeMasterReadOrPermissions } = require("../middleware/auth");
 const { PERMISSIONS } = require("../permissions");
 const directorAreaController = require("../controllers/directorAreaController");
 const directorAreaService = require("../services/directorAreaService");
@@ -7,7 +7,7 @@ const directorAreaService = require("../services/directorAreaService");
 const router = express.Router();
 
 router.use(authenticate);
-router.use(authorizePermissions(PERMISSIONS.SUPERVISION_MANAGE));
+router.use(authorizeMasterReadOrPermissions(PERMISSIONS.SUPERVISION_MANAGE));
 
 async function attachDirectorAreaActingContext(req, res, next) {
   try {

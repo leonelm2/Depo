@@ -37,7 +37,7 @@ router.post("/reconciliar-stock", authorizePermissions(PERMISSIONS.STOCK_MOVEMEN
 // Stock & Traslados
 router.get("/stock-por-producto", authorizePermissions(PERMISSIONS.STOCK_VIEW), depositoController.getStockPorProducto);
 router.post("/mover", authorizePermissions(PERMISSIONS.STOCK_MOVEMENT_CREATE), depositoController.moverStock);
-router.get("/traslados", authorizePermissions(PERMISSIONS.STOCK_MOVEMENT_VIEW), depositoController.getTraslados);
+router.get("/traslados", authorizePermissions(PERMISSIONS.STOCK_VIEW), depositoController.getTraslados);
 
 // Depósitos y Operaciones Específicas
 router.get("/", authorizePermissions(PERMISSIONS.STOCK_VIEW), depositoController.listDepositos);

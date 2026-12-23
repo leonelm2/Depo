@@ -1,5 +1,5 @@
 const express = require("express");
-const { authenticate, authorizePermissions } = require("../middleware/auth");
+const { authenticate, authorizePermissions, authorizeMasterReadOrPermissions } = require("../middleware/auth");
 const { PERMISSIONS } = require("../permissions");
 const pedidoController = require("../controllers/pedidoController");
 
@@ -13,7 +13,7 @@ router.delete("/kits/:id(\\d+)", authorizePermissions(PERMISSIONS.PEDIDOS_VIEW),
 
 router.get("/", authorizePermissions(PERMISSIONS.PEDIDOS_VIEW), pedidoController.listarPedidos);
 router.get("/cupos-anuales", authorizePermissions(PERMISSIONS.PEDIDOS_VIEW), pedidoController.getCuposAnuales);
-router.get("/institucion/:institucion", authorizePermissions(PERMISSIONS.PEDIDOS_MANAGE), pedidoController.getHistorialInstitucion);
+router.get("/institucion/:institucion", authorizeMasterReadOrPermissions(PERMISSIONS.PEDIDOS_MANAGE), pedidoController.getHistorialInstitucion);
 router.get("/:id(\\d+)", authorizePermissions(PERMISSIONS.PEDIDOS_VIEW), pedidoController.getPedidoById);
 
 router.post("/", authorizePermissions(PERMISSIONS.PEDIDOS_CREATE), pedidoController.createPedido);

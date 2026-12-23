@@ -14,7 +14,7 @@ import {
 } from './director-zonas/ZonesListAndModal'
 
 export default function DirectorAreaZonas({ nivelEducativo }) {
-  const { token, withMasterDirector } = useAuth()
+  const { token, user, withMasterDirector } = useAuth()
   const [departamentos, setDepartamentos] = useState([])
   const [zonas, setZonas] = useState([])
   const [institucionesDisponibles, setInstitucionesDisponibles] = useState([])

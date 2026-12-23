@@ -70,6 +70,7 @@ export default function ComprasListadoFinalSection({
                         min="0"
                         value={currentVal !== undefined ? currentVal : ''}
                         onChange={(e) => handleEditQty(item.producto_id, e.target.value)}
+                        disabled={isMaster}
                         style={{ textAlign: 'center', fontWeight: 700, border: '1px solid #94a3b8', borderRadius: '6px', padding: '6px', width: '90px', margin: '0 auto', background: '#f8fafc' }}
                         title="Editar cantidad a licitar"
                       />

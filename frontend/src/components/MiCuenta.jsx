@@ -262,6 +262,7 @@ export default function MiCuenta() {
           savingProfile={savingProfile}
           handleSaveProfile={handleSaveProfile}
           profileMsg={profileMsg}
+          isReadOnly={user?.role === 'master'}
         />
       )}
 
@@ -279,6 +280,7 @@ export default function MiCuenta() {
           savingPassword={savingPassword}
           handleChangePassword={handleChangePassword}
           passwordMsg={passwordMsg}
+          isReadOnly={user?.role === 'master'}
         />
       )}
     </div>

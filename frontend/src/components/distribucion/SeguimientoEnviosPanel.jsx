@@ -24,6 +24,7 @@ export default function SeguimientoEnviosPanel({
   handlePrintLote,
   detalleSeguimiento,
   setDetalleSeguimiento,
+  isMaster,
 }) {
   return (
     <section style={{ marginTop: 18, borderTop: '1px solid #e2e8f0', paddingTop: 16 }}>
@@ -97,7 +98,7 @@ export default function SeguimientoEnviosPanel({
                         Ver Detalle
                       </button>
 
-                      {st === 'armado' && (
+                      {st === 'armado' && !isMaster && (
                         <button
                           type="button"
                           className="primary"
@@ -113,7 +114,7 @@ export default function SeguimientoEnviosPanel({
                         </button>
                       )}
 
-                      {(st === 'despachado' || st === 'en_transito') && (
+                      {(st === 'despachado' || st === 'en_transito') && !isMaster && (
                         <button
                           type="button"
                           className="primary"

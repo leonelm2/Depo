@@ -246,7 +246,8 @@ function ProgressBar({ total, recibido }) {
 }
 
 export default function LicitacionesCerradas() {
-  const { token } = useAuth()
+  const { token, user } = useAuth()
+  const isMaster = user?.role === 'master'
   const [licitaciones, setLicitaciones] = useState([])
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState({ text: '', type: '' })
@@ -356,7 +357,7 @@ export default function LicitacionesCerradas() {
                           Ver remitos
                         </button>
                       )}
-                      {lic.estado === 'adjudicada' && (
+                      {lic.estado === 'adjudicada' && !isMaster && (
                         <button className="primary" onClick={() => handleEnviarDeposito(lic.id)}>
                           🚀 Enviar a Depósito
                         </button>

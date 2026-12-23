@@ -38,7 +38,7 @@ export default function ZonasDistribucionView({
               <td style={{ textAlign: 'center' }}>{z.productos_pendientes}</td>
               <td style={{ textAlign: 'center' }}>{z.cantidad_pendiente_total}</td>
               <td style={{ textAlign: 'right' }}>
-                {!isMaster && <button onClick={() => verDetalleZona(z)}>Armar Egreso Múltiple</button>}
+                <button onClick={() => verDetalleZona(z)}>{isMaster ? 'Ver Detalle' : 'Armar Egreso Múltiple'}</button>
               </td>
             </tr>
           ))}
@@ -113,6 +113,7 @@ export default function ZonasDistribucionView({
                         max={pendiente}
                         value={entregas[escuela.id]?.[item.id] || ''}
                         placeholder={`0-${pendiente}`}
+                        disabled={isMaster}
                         onChange={(e) => handleQtyChange(escuela.id, item.id, e.target.value)}
                         style={{ width: 120, textAlign: 'center' }}
                       />

@@ -12,6 +12,7 @@ export default function ComprasLicitacionSection({
   consolidado,
   loading,
   filteredConsolidado,
+  isMaster,
 }) {
   return (
     <div>
@@ -52,7 +53,7 @@ export default function ComprasLicitacionSection({
                       )}
                     </td>
                     <td style={{ textAlign: 'center', padding: '12px 16px', minWidth: 150 }}>
-                      {dir.enviado && pid ? (
+                      {dir.enviado && pid && !isMaster ? (
                         <button
                           onClick={() => setDevolucionModal({
                             planillaId: pid,

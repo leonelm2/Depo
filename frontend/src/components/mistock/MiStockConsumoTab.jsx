@@ -6,6 +6,7 @@ export default function MiStockConsumoTab({
   setConsumos,
   savingConsumo,
   handleGuardarConsumo,
+  isMaster = false,
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -166,6 +167,7 @@ export default function MiStockConsumoTab({
           )}
 
           {/* Botones */}
+          {!isMaster && (
           <div style={{ display: 'flex', gap: 10 }}>
             <button
               type="button"
@@ -196,6 +198,7 @@ export default function MiStockConsumoTab({
               Limpiar
             </button>
           </div>
+          )}
         </>
       )}
     </div>

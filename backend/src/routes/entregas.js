@@ -1,5 +1,5 @@
 const express = require("express");
-const { authenticate, authorizePermissions } = require("../middleware/auth");
+const { authenticate, authorizePermissions, authorizeMasterReadOrPermissions } = require("../middleware/auth");
 const { PERMISSIONS } = require("../permissions");
 const entregaController = require("../controllers/entregaController");
 
@@ -9,7 +9,7 @@ router.use(authenticate);
 // GET /api/entregas/pedidos-disponibles - Obtener pedidos anuales aprobados disponibles para retirar
 router.get(
   "/pedidos-disponibles",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.listarPedidosDisponibles
 );
 
@@ -37,14 +37,14 @@ router.post(
 // GET /api/entregas/solicitudes-envio/departamentos - Listado consolidado de solicitudes de envío por departamento
 router.get(
   "/solicitudes-envio/departamentos",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.listarSolicitudesEnvioDepartamentos
 );
 
 // GET /api/entregas/solicitudes-envio/departamentos/:departamento/detalle - Detalle e instituciones de un departamento con envío
 router.get(
   "/solicitudes-envio/departamentos/:departamento/detalle",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.getDetalleSolicitudesEnvioDepartamento
 );
 
@@ -58,14 +58,14 @@ router.post(
 // GET /api/entregas/solicitudes-envio/seguimiento - Historial y seguimiento de lotes de distribución
 router.get(
   "/solicitudes-envio/seguimiento",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.listarSeguimientoEnvios
 );
 
 // GET /api/entregas/solicitudes-envio/seguimiento/:loteId - Detalle de un lote de distribución con recepción por escuela
 router.get(
   "/solicitudes-envio/seguimiento/:loteId",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.getDetalleSeguimientoLote
 );
 
@@ -79,7 +79,7 @@ router.patch(
 // GET /api/entregas/solicitudes/pendientes - Obtener solicitudes pendientes o aceptadas
 router.get(
   "/solicitudes/pendientes",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.listarSolicitudesPendientes
 );
 
@@ -156,7 +156,7 @@ router.get(
 // GET /api/entregas/escuelas-envio-directo - Obtener escuelas con asignación anual aprobada
 router.get(
   "/escuelas-envio-directo",
-  authorizePermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
+  authorizeMasterReadOrPermissions(PERMISSIONS.MOVIMIENTOS_CREATE),
   entregaController.getEscuelasParaEnvioDirecto
 );
 

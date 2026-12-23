@@ -169,6 +169,7 @@ export default function DirectorAreaPanel({ initialSection }) {
                   msg={msg}
                   supervisorMap={supervisorMap}
                   onAsignar={handleAsignar}
+                  isMaster={user?.role === 'master'}
                 />
               </div>
             </div>

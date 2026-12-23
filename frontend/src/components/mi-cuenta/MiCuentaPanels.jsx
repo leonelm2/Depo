@@ -7,6 +7,7 @@ export function DatosPersonalesPanel({
   savingProfile,
   handleSaveProfile,
   profileMsg,
+  isReadOnly = false,
 }) {
   return (
     <section
@@ -127,10 +128,16 @@ export function DatosPersonalesPanel({
           </div>
         </div>
 
+        {isReadOnly && (
+          <div className="msg show" style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', margin: 0 }}>
+            🔒 Cuenta de solo lectura: no se permiten modificaciones en los datos personales.
+          </div>
+        )}
+
         <div>
           <button
             type="submit"
-            disabled={savingProfile}
+            disabled={savingProfile || isReadOnly}
             className="cuenta-btn-submit"
           >
             <span>💾</span>
@@ -166,6 +173,7 @@ export function SeguridadPasswordPanel({
   savingPassword,
   handleChangePassword,
   passwordMsg,
+  isReadOnly = false,
 }) {
   return (
     <section
@@ -273,10 +281,16 @@ export function SeguridadPasswordPanel({
           </div>
         </div>
 
+        {isReadOnly && (
+          <div className="msg show" style={{ background: '#eff6ff', color: '#1d4ed8', border: '1px solid #bfdbfe', margin: 0 }}>
+            🔒 Cuenta de solo lectura: el cambio de contraseña está deshabilitado para este rol.
+          </div>
+        )}
+
         <div style={{ marginTop: '8px' }}>
           <button
             type="submit"
-            disabled={savingPassword}
+            disabled={savingPassword || isReadOnly}
             className="cuenta-btn-submit"
           >
             <span>🔑</span>

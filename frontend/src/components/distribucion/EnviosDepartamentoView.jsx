@@ -22,6 +22,7 @@ export default function EnviosDepartamentoView(props) {
     expandedSols,
     toggleSolicitudDetalle,
     handleConfirmarEgresoDepartamento,
+    isMaster,
   } = props
 
   if (!detalleDepartamento) {
@@ -50,7 +51,7 @@ export default function EnviosDepartamentoView(props) {
                 <td style={{ textAlign: 'center' }}>{d.cantidad_productos}</td>
                 <td style={{ textAlign: 'center' }}>{d.cantidad_total_pendiente}</td>
                 <td style={{ textAlign: 'right' }}>
-                  <button onClick={() => verDetalleDepartamento(d.departamento)}>Ver Detalle y Armar Egreso</button>
+                  <button onClick={() => verDetalleDepartamento(d.departamento)}>{isMaster ? 'Ver Detalle' : 'Ver Detalle y Armar Egreso'}</button>
                 </td>
               </tr>
             ))}
@@ -283,10 +284,12 @@ export default function EnviosDepartamentoView(props) {
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
-        <button className="secondary" onClick={() => setDetalleDepartamento(null)} disabled={savingEnvio}>Cancelar</button>
-        <button className="primary" onClick={handleConfirmarEgresoDepartamento} disabled={savingEnvio}>
-          {savingEnvio ? 'Registrando...' : 'Confirmar Egreso por Departamento'}
-        </button>
+        <button className="secondary" onClick={() => setDetalleDepartamento(null)} disabled={savingEnvio}>{isMaster ? 'Volver' : 'Cancelar'}</button>
+        {!isMaster && (
+          <button className="primary" onClick={handleConfirmarEgresoDepartamento} disabled={savingEnvio}>
+            {savingEnvio ? 'Registrando...' : 'Confirmar Egreso por Departamento'}
+          </button>
+        )}
       </div>
 
       <SeguimientoEnviosPanel {...props} />

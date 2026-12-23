@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 
 export default function DirectorAreaPedidosAnuales({ solicitudes, isSent, onUpdated }) {
   const [detalle, setDetalle] = useState(null)
-  const { token } = useAuth()
+  const { token, user } = useAuth()
   
   const anioActual = new Date().getFullYear()
 
@@ -110,7 +110,7 @@ export default function DirectorAreaPedidosAnuales({ solicitudes, isSent, onUpda
             <tbody>
               {solicitudesPendientesDirector.length === 0 && (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', padding: 32, color: 'var(--muted)' }}>
+                  <td colSpan={6} style={{ textAlign: 'center', padding: 32, color: 'var(--muted)' }}>
                     No hay solicitudes pendientes de tu aprobación.
                   </td>
                 </tr>
@@ -161,7 +161,7 @@ export default function DirectorAreaPedidosAnuales({ solicitudes, isSent, onUpda
             <tbody>
               {solicitudesPendientesSupervisor.length === 0 && (
                 <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', padding: 24, color: 'var(--muted)' }}>
+                  <td colSpan={5} style={{ textAlign: 'center', padding: 24, color: 'var(--muted)' }}>
                     No hay solicitudes en proceso.
                   </td>
                 </tr>

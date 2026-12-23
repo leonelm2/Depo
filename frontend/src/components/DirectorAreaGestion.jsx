@@ -12,7 +12,8 @@ export default function DirectorAreaGestion({
   setInformeForm,
   handleSolicitarInforme,
   msg,
-  supervisorMap
+  supervisorMap,
+  isMaster = false
 }) {
   return (
     <>
@@ -32,6 +33,7 @@ export default function DirectorAreaGestion({
 
       {/* Sección de asignación directa de escuelas a supervisores eliminada por migración a zonas */}
 
+        {!isMaster && (
         <section style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 14, background: '#fff' }}>
           <h3 style={{ marginTop: 0 }}>Solicitar Informes a Supervisores</h3>
           <form onSubmit={handleSolicitarInforme}>
@@ -70,6 +72,7 @@ export default function DirectorAreaGestion({
             <button type="submit">Solicitar informe</button>
           </form>
         </section>
+        )}
 
       {/* Tabla de asignaciones actuales eliminada por migración a zonas */}
 
