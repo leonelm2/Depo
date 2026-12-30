@@ -1,4 +1,7 @@
+import { useState, useEffect } from 'react'
 import ActionIcon from '../ui/ActionIcon'
+import SelectorTrigger from '../ui/SelectorTrigger'
+import ProductSelectorModal from '../ui/ProductSelectorModal'
 import { DEPENDENCIAS_CENTRO_CIVICO, OTRA_DEPENDENCIA } from '../../utils/dependenciasCentroCivico'
 
 export const DEPOSITOS_STYLES = `
@@ -229,32 +232,35 @@ export function DepositoMovimientoModal({
   msg,
   handleAction,
   productosOpciones,
-  productoBusqueda,
-  setProductoBusqueda,
   isOperadorCivico,
   depositos,
 }) {
+  const [productModalOpen, setProductModalOpen] = useState(false)
+
+  useEffect(() => {
+    setProductModalOpen(false)
+  }, [modalType])
+
   if (!modalType) return null
 
-  const labelDe = (p) => {
-    const disp = stock.find(s => s.id === p.id)?.cantidad || 0
-    const stockText = (modalType === 'egreso' || modalType === 'traslado') ? ` - Disp: ${disp}` : ''
-    return `${p.nombre}${p.marca ? ` - ${p.marca}` : ''} (${p.unidad_medida})${stockText}`
-  }
   const seleccionado = productosOpciones.find(p => String(p.id) === String(form.id_producto))
-  const valorInput = productoBusqueda !== null ? productoBusqueda : (seleccionado ? labelDe(seleccionado) : '')
-
   const permiteReparticiones = isOperadorCivico || isCivico(depositoSeleccionado)
   const selDepId = depositoSeleccionado.id || depositoSeleccionado.id_deposito
   const otrosDepositos = depositos.filter(d => (d.id || d.id_deposito) !== selDepId)
   const selectStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #d1d5db' }
+  const selectorTitle = modalType === 'ingreso'
+    ? 'Seleccionar Producto para Ingreso'
+    : modalType === 'egreso'
+      ? 'Seleccionar Producto para Egreso'
+      : 'Seleccionar Producto para Traslado'
 
   return (
+    <>
     <div className="modal-overlay custom-modal-overlay" onClick={() => setModalType(null)} style={{
       position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
     }}>
       <div className="modal custom-modal-sheet custom-modal-body" onClick={e => e.stopPropagation()} style={{
-        background: 'white', padding: '28px', borderRadius: '16px', width: 'min(500px, 95%)', maxHeight: '92dvh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+        background: 'white', padding: '28px', borderRadius: '16px', width: 'min(520px, 95%)', maxHeight: '92dvh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
       }}>
         {form.id_producto && (modalType === 'egreso' || modalType === 'traslado') && (() => {
           const disp = stock.find(s => s.id === parseInt(form.id_producto))?.cantidad || 0
@@ -288,29 +294,22 @@ export function DepositoMovimientoModal({
 
         <form onSubmit={handleAction} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>Producto</label>
-            <input
-              type="text"
-              list="productos-busqueda"
-              value={valorInput}
-              onChange={e => {
-                const texto = e.target.value
-                const match = productosOpciones.find(p => labelDe(p) === texto)
-                setProductoBusqueda(texto)
-                setForm({ ...form, id_producto: match ? String(match.id) : '' })
-                e.target.setCustomValidity(match ? '' : 'Seleccioná un producto de la lista')
-              }}
-              onFocus={e => e.target.select()}
+            <SelectorTrigger
+              label="Producto"
+              placeholder="Buscar producto por nombre, SKU o marca..."
+              selectedItem={seleccionado || null}
+              onClick={() => setProductModalOpen(true)}
+              onClear={() => setForm({ ...form, id_producto: '' })}
               required
-              placeholder="Escribí para buscar producto..."
-              autoComplete="off"
-              style={selectStyle}
+              getDisplaySubtitle={(item) => {
+                const parts = []
+                if (item.codigo_sku || item.sku) parts.push(`SKU: ${item.codigo_sku || item.sku}`)
+                if (item.marca) parts.push(`Marca: ${item.marca}`)
+                if (item.unidad_medida) parts.push(item.unidad_medida)
+                if (item.ubicacion_estante) parts.push(`Estante: ${item.ubicacion_estante}`)
+                return parts.join(' • ')
+              }}
             />
-            <datalist id="productos-busqueda">
-              {productosOpciones.map(p => (
-                <option key={p.id} value={labelDe(p)} />
-              ))}
-            </datalist>
           </div>
 
           {modalType === 'traslado' && (
@@ -394,5 +393,18 @@ export function DepositoMovimientoModal({
         </form>
       </div>
     </div>
+
+    <ProductSelectorModal
+      isOpen={productModalOpen}
+      onClose={() => setProductModalOpen(false)}
+      productos={productosOpciones}
+      selectedId={form.id_producto}
+      onSelect={(prod) => setForm({ ...form, id_producto: String(prod.id) })}
+      title={selectorTitle}
+      showStock={true}
+      getStock={(prod) => Number(stock.find(s => Number(s.id) === Number(prod.id))?.cantidad || 0)}
+      stockLabel={depositoSeleccionado?.nombre ? `Stock ${depositoSeleccionado.nombre}` : 'Stock Depósito'}
+    />
+    </>
   )
 }

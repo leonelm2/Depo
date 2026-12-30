@@ -30,9 +30,7 @@ export default function Depositos() {
   const [productos, setProductos] = useState([])
   // destino (traslado): 'dep:<id>' para otro depósito o 'rep:<nombre>' para una repartición del Centro Cívico
   const [form, setForm] = useState(FORM_INICIAL)
-  const [productoBusqueda, setProductoBusqueda] = useState(null)
   const [editMovimiento, setEditMovimiento] = useState(null)
-  useEffect(() => { setProductoBusqueda(null) }, [modalType])
 
   const isOperadorCivico = user?.role === 'operador_civico'
   const isOperadorDeposito = user?.role === 'operador'
@@ -448,8 +446,6 @@ export default function Depositos() {
         msg={msg}
         handleAction={handleAction}
         productosOpciones={productosOpciones}
-        productoBusqueda={productoBusqueda}
-        setProductoBusqueda={setProductoBusqueda}
         isOperadorCivico={isOperadorCivico}
         depositos={depositos}
       />

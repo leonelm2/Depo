@@ -173,9 +173,9 @@ export default function ProductSelectorModal({
                     }
                   }}
                 >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.93rem' }}>
+                      <span style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.93rem', whiteSpace: 'normal', wordBreak: 'break-word' }}>
                         {prod.nombre}
                       </span>
 
