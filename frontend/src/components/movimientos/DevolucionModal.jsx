@@ -21,6 +21,7 @@ export default function DevolucionModal({
   loteDevolucion,
   updateDevolucionItem,
   removeFromDevolucion,
+  cloneSourceInfo,
 }) {
   if (!devolucionModalOpen) return null
 
@@ -68,6 +69,20 @@ export default function DevolucionModal({
         </div>
 
         <div style={{ padding: '20px 24px', flex: 1 }}>
+          {cloneSourceInfo?.tipo === 'devolucion' && (
+            <div style={{
+              marginBottom: 16,
+              padding: '10px 14px',
+              background: '#f0fdfa',
+              border: '1px solid #99f6e4',
+              borderRadius: 10,
+              color: '#115e59',
+              fontSize: '0.82rem',
+              fontWeight: 500,
+            }}>
+              📋 <strong>Clonando devolución #{cloneSourceInfo.id}</strong> — Modificá los datos o cantidades y registrá para generar un nuevo movimiento.
+            </div>
+          )}
           <form id="devolucion-form" onSubmit={handleDevolucionSubmit}>
             <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 14, padding: '18px 20px', marginBottom: 20 }}>
               <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 14 }}>

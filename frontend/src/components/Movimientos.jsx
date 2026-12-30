@@ -1,4 +1,5 @@
-import PrintButton from './PrintButton'
+import { useMemo, useState } from 'react'
+import ActionIcon from './ui/ActionIcon'
 import InstitutionSelectorModal from './ui/InstitutionSelectorModal'
 import ProductSelectorModal from './ui/ProductSelectorModal'
 import { useMovimientos } from '../hooks/useMovimientos'
@@ -12,9 +13,44 @@ import {
   FotoBajaModal,
   MovimientoDetalleModal
 } from './movimientos/MovimientoExtraModals'
+import { getMovimientoGroupId, groupMovimientos } from './movimientos/movimientosHelpers'
+import { printHistorialMovimientos } from '../utils/printHelpers'
 
 export default function Movimientos() {
   const m = useMovimientos()
+  const [selectedGroupIds, setSelectedGroupIds] = useState([])
+
+  const groupedMovimientos = useMemo(() => groupMovimientos(m.movimientos), [m.movimientos])
+
+  const activeSelectedIds = useMemo(() => {
+    if (selectedGroupIds.length === 0) return []
+    const validIds = new Set(groupedMovimientos.map((g, idx) => getMovimientoGroupId(g, idx)))
+    return selectedGroupIds.filter((id) => validIds.has(id))
+  }, [selectedGroupIds, groupedMovimientos])
+
+  const groupsToPrint = useMemo(() => {
+    if (activeSelectedIds.length === 0) return groupedMovimientos
+    const selectedSet = new Set(activeSelectedIds)
+    return groupedMovimientos.filter((g, idx) => selectedSet.has(getMovimientoGroupId(g, idx)))
+  }, [groupedMovimientos, activeSelectedIds])
+
+  const handleToggleGroup = (groupId) => {
+    setSelectedGroupIds((prev) =>
+      prev.includes(groupId) ? prev.filter((id) => id !== groupId) : [...prev, groupId]
+    )
+  }
+
+  const handleSelectAllGroups = () => {
+    setSelectedGroupIds(groupedMovimientos.map((g, idx) => getMovimientoGroupId(g, idx)))
+  }
+
+  const handleClearSelectedGroups = () => {
+    setSelectedGroupIds([])
+  }
+
+  const selectedBajaDepositoNombre = m.filterBajaDeposito
+    ? (m.depositos.find((d) => String(d.id) === String(m.filterBajaDeposito))?.nombre || m.filterBajaDeposito)
+    : ''
 
   return (
     <div>
@@ -35,7 +71,7 @@ export default function Movimientos() {
                 type="button"
                 className="mov-action-btn"
                 style={{ width: 'auto', margin: 0, padding: '10px 18px', fontSize: '0.95rem' }}
-                onClick={() => { m.setIngresoModalOpen(true); m.setIngresoFoto(null); m.setMsg({ text: '', type: '' }) }}
+                onClick={m.openNewIngreso}
               >
                 Ingreso
               </button>
@@ -43,13 +79,50 @@ export default function Movimientos() {
                 type="button"
                 className="mov-action-btn"
                 style={{ width: 'auto', margin: 0, padding: '10px 18px', fontSize: '0.95rem' }}
-                onClick={() => { m.setEgresoModalOpen(true); m.setMsg({ text: '', type: '' }) }}
+                onClick={m.openNewEgreso}
               >
                 Egreso
               </button>
             </>
           )}
-          <PrintButton targetRef={m.printRef} title="Historial de Movimientos" />
+          <button
+            type="button"
+            onClick={() =>
+              printHistorialMovimientos({
+                historialTab: m.historialTab,
+                groups: groupsToPrint,
+                bajas: m.bajas,
+                hasSelection: activeSelectedIds.length > 0,
+                filters: {
+                  desde: m.filterDesde,
+                  hasta: m.filterHasta,
+                  tipo: m.filterTipo,
+                  usuario: m.filterUsuario,
+                  proveedor: m.filterProveedor,
+                },
+                bajaFilters: {
+                  desde: m.filterBajaDesde,
+                  hasta: m.filterBajaHasta,
+                  depositoNombre: selectedBajaDepositoNombre,
+                },
+                productos: m.productos,
+              })
+            }
+            className="secondary"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '6px 14px',
+              fontSize: '0.78rem',
+              width: 'auto',
+              margin: '0',
+              cursor: 'pointer',
+            }}
+          >
+            <ActionIcon name="imprimir" size={15} />
+            Imprimir
+          </button>
         </div>
       </div>
 
@@ -67,7 +140,7 @@ export default function Movimientos() {
         </div>
       )}
 
-      <div ref={m.printRef} style={{ marginTop: 20, overflowX: 'auto' }}>
+      <div style={{ marginTop: 20, overflowX: 'auto' }}>
         <h3>Historial de Movimientos</h3>
 
         {/* ===== TABS ===== */}
@@ -110,7 +183,16 @@ export default function Movimientos() {
           </button>
         </div>
 
-        {m.historialTab === 'movimientos' && <MovimientosTimelineTab {...m} />}
+        {m.historialTab === 'movimientos' && (
+          <MovimientosTimelineTab
+            {...m}
+            groupedMovimientos={groupedMovimientos}
+            selectedGroupIds={activeSelectedIds}
+            onToggleGroup={handleToggleGroup}
+            onSelectAllGroups={handleSelectAllGroups}
+            onClearSelectedGroups={handleClearSelectedGroups}
+          />
+        )}
         {m.historialTab === 'bajas' && <BajasHistorialTab {...m} />}
       </div>
 

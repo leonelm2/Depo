@@ -1,6 +1,6 @@
 import ActionIcon from '../ui/ActionIcon'
 import { printMovimiento } from '../../utils/printHelpers'
-import { groupMovimientos } from './movimientosHelpers'
+import { getMovimientoGroupId, groupMovimientos } from './movimientosHelpers'
 
 export default function MovimientosTimelineTab({
   filterDesde,
@@ -15,16 +15,24 @@ export default function MovimientosTimelineTab({
   setFilterProveedor,
   loadMovimientos,
   movimientos,
+  groupedMovimientos,
+  selectedGroupIds = [],
+  onToggleGroup,
+  onSelectAllGroups,
+  onClearSelectedGroups,
   productos,
   instituciones,
   canCreate,
   setDetalleData,
   setDetalleModalOpen,
   openDevolucionModal,
+  openCloneModal,
   handleEstadoEgresoChange,
   setEditMovimiento,
 }) {
-  const grouped = groupMovimientos(movimientos)
+  const grouped = groupedMovimientos || groupMovimientos(movimientos)
+  const selectedSet = new Set(selectedGroupIds)
+  const allSelected = grouped.length > 0 && grouped.every((g, idx) => selectedSet.has(getMovimientoGroupId(g, idx)))
 
   return (
     <>
@@ -74,12 +82,59 @@ export default function MovimientosTimelineTab({
         </div>
       </div>
 
+      {grouped.length > 0 && typeof onToggleGroup === 'function' && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 10,
+            padding: '8px 14px',
+            marginBottom: 12,
+            background: selectedGroupIds.length > 0 ? '#eff6ff' : '#f8fafc',
+            border: `1px solid ${selectedGroupIds.length > 0 ? '#bfdbfe' : '#e2e8f0'}`,
+            borderRadius: 10,
+            fontSize: '0.85rem',
+          }}
+        >
+          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', margin: 0, fontWeight: 600, color: '#334155', textTransform: 'none' }}>
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={() => (allSelected ? onClearSelectedGroups?.() : onSelectAllGroups?.())}
+              style={{ width: 16, height: 16, minHeight: 'auto', margin: 0, cursor: 'pointer' }}
+            />
+            {allSelected ? 'Deseleccionar todos' : 'Seleccionar todos'}
+          </label>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span style={{ color: selectedGroupIds.length > 0 ? '#1d4ed8' : '#64748b', fontWeight: selectedGroupIds.length > 0 ? 600 : 400 }}>
+              {selectedGroupIds.length > 0
+                ? `${selectedGroupIds.length} movimiento(s) seleccionado(s) para descargar`
+                : 'Sin selección: se descargarán todos los movimientos visibles'}
+            </span>
+            {selectedGroupIds.length > 0 && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => onClearSelectedGroups?.()}
+                style={{ width: 'auto', margin: 0, padding: '4px 10px', fontSize: '0.78rem' }}
+              >
+                Limpiar selección
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <div style={{ position: 'relative', paddingLeft: 12, marginTop: 24, marginBottom: 40 }}>
         {/* Línea vertical conectora */}
         <div style={{ position: 'absolute', top: 0, bottom: 0, left: 104, width: 2, background: '#e2e8f0', zIndex: 0 }}></div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {grouped.map((group, i) => {
+            const groupId = getMovimientoGroupId(group, i)
+            const isSelected = selectedSet.has(groupId)
             const first = group.items[0]
             const isMulti = group.items.length > 1
             const totalCantidad = group.items.reduce((sum, item) => sum + Number(item.cantidad || 0), 0)
@@ -142,17 +197,28 @@ export default function MovimientosTimelineTab({
                 {/* Tarjeta de Contenido */}
                 <div
                   style={{
-                    flex: 1, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, padding: '16px 20px',
-                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)', transition: 'transform 0.2s, box-shadow 0.2s',
+                    flex: 1, background: '#fff', border: `1px solid ${isSelected ? '#3b82f6' : '#e2e8f0'}`, borderRadius: 16, padding: '16px 20px',
+                    boxShadow: isSelected ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : '0 4px 6px -1px rgba(0, 0, 0, 0.05)', transition: 'transform 0.2s, box-shadow 0.2s, border-color 0.2s',
                     cursor: 'pointer'
                   }}
-                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'; e.currentTarget.style.borderColor = '#cbd5e1' }}
-                  onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.05)'; e.currentTarget.style.borderColor = '#e2e8f0' }}
+                  onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'; e.currentTarget.style.borderColor = isSelected ? '#2563eb' : '#cbd5e1' }}
+                  onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = isSelected ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : '0 4px 6px -1px rgba(0, 0, 0, 0.05)'; e.currentTarget.style.borderColor = isSelected ? '#3b82f6' : '#e2e8f0' }}
                   onClick={openDetalle}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                        {typeof onToggleGroup === 'function' && (
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onClick={e => e.stopPropagation()}
+                            onChange={() => onToggleGroup(groupId)}
+                            title="Seleccionar movimiento para descargar"
+                            aria-label="Seleccionar movimiento para descargar"
+                            style={{ width: 16, height: 16, minHeight: 'auto', margin: 0, cursor: 'pointer' }}
+                          />
+                        )}
                         <span style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: iconColor, background: iconBg, padding: '3px 10px', borderRadius: 12, letterSpacing: '0.5px' }}>
                           {first.tipo}
                         </span>
@@ -188,7 +254,7 @@ export default function MovimientosTimelineTab({
 
                   {/* ACCIONES DEL MOVIMIENTO */}
                   <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <button
                         type="button"
                         className="secondary"
@@ -198,6 +264,17 @@ export default function MovimientosTimelineTab({
                       >
                         <ActionIcon name="imprimir" size={15} /> Imprimir
                       </button>
+                      {canCreate && openCloneModal && ['ingreso', 'egreso', 'devolucion'].includes(String(first.tipo || '').toLowerCase()) && (
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={(e) => { e.stopPropagation(); openCloneModal(group) }}
+                          title="Clonar movimiento para editar y crear uno nuevo"
+                          style={{ width: 'auto', margin: 0, padding: '4px 10px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 6, color: '#0f766e', borderColor: '#99f6e4', background: '#f0fdfa' }}
+                        >
+                          📋 Clonar
+                        </button>
+                      )}
                       {canCreate && setEditMovimiento && (
                         <button
                           type="button"

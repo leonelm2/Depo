@@ -72,7 +72,7 @@ DIRECTOR_AREA:
 - Stock, Productos (CRUD), Movimientos, Bajas (declarar y autorizar), Auditoría, Ajustes, Proveedores
 
 ### Operador (Operador Depósito)
-- Dashboard, Stock (ver/editar/movimientos), Productos (ver/crear/editar; borrado restringido a admin/master)
+- Dashboard, Stock (ver/editar/movimientos), Productos (CRUD completo)
 - Movimientos (ingreso/egreso/devolución/lote/directo) enfocados en Depósito Central
 - **Restricción de Traslado:** Se excluye la posibilidad de iniciar traslados desde el Centro Cívico (operación delegada al Operador Cívico)
 - Bajas/Scrap con fotos, Ajustes, Auditoría, Proveedores (CRUD completo)
@@ -80,7 +80,7 @@ DIRECTOR_AREA:
 - Diagnóstico y reconciliación de stock por depósito
 
 ### Operador Cívico
-- Dashboard, Stock (ver/editar/movimientos), Productos, Movimientos, Proveedores
+- Dashboard, Stock (ver/editar/movimientos), Productos (CRUD), Movimientos, Proveedores
 - **Ámbito exclusivo:** Depósito Centro Cívico
 - **Traslados:** Solo puede originar traslados desde su propio depósito (Centro Cívico hacia Depósito Central u otros)
 - Egresos e ingresos directos enfocados en el stock de Centro Cívico

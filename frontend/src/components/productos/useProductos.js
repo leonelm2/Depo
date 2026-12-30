@@ -30,6 +30,8 @@ export function useProductos({ token, user }) {
   const [searchText, setSearchText] = useState('')
   const [filterCategoria, setFilterCategoria] = useState('')
   const [filterEstado, setFilterEstado] = useState('')
+  const [filterFechaDesde, setFilterFechaDesde] = useState('')
+  const [filterFechaHasta, setFilterFechaHasta] = useState('')
   const [sortBy, setSortBy] = useState('nombre_asc')
   const [form, setForm] = useState(INITIAL_PRODUCTO_FORM)
   const [vencimientosProximos, setVencimientosProximos] = useState(new Set())
@@ -245,6 +247,27 @@ export function useProductos({ token, user }) {
     return 'ok'
   }
 
+  const getProductoFechaLocal = (producto) => {
+    const raw = producto?.created_at || producto?.updated_at
+    if (!raw) return ''
+    if (typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+      return raw.trim()
+    }
+    const date = new Date(raw)
+    if (Number.isNaN(date.getTime())) return ''
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const day = String(date.getDate()).padStart(2, '0')
+    return `${year}-${month}-${day}`
+  }
+
+  const getProductoFechaTime = (producto) => {
+    const raw = producto?.created_at || producto?.updated_at
+    if (!raw) return 0
+    const time = new Date(raw).getTime()
+    return Number.isNaN(time) ? 0 : time
+  }
+
   const productosVista = useMemo(() => {
     const search = searchText.trim().toLowerCase()
 
@@ -260,18 +283,29 @@ export function useProductos({ token, user }) {
           producto.categoria_nombre,
         ].some((value) => String(value || '').toLowerCase().includes(search))
 
+        const matchesFecha = (!filterFechaDesde && !filterFechaHasta) || (() => {
+          const fechaProd = getProductoFechaLocal(producto)
+          if (!fechaProd) return false
+          if (filterFechaDesde && fechaProd < filterFechaDesde) return false
+          if (filterFechaHasta && fechaProd > filterFechaHasta) return false
+          return true
+        })()
+
         return matchesSearch &&
           (!filterCategoria || String(producto.categoria_nombre || '') === filterCategoria) &&
-          (!filterEstado || getProductoEstado(producto) === filterEstado)
+          (!filterEstado || getProductoEstado(producto) === filterEstado) &&
+          matchesFecha
       })
       .sort((a, b) => {
         if (sortBy === 'stock_desc') return getProductoStock(b) - getProductoStock(a)
         if (sortBy === 'stock_asc') return getProductoStock(a) - getProductoStock(b)
         if (sortBy === 'categoria_asc') return String(a.categoria_nombre || '').localeCompare(String(b.categoria_nombre || ''), 'es', { sensitivity: 'base' })
         if (sortBy === 'deposito_asc') return String(a.deposito || '').localeCompare(String(b.deposito || ''), 'es', { sensitivity: 'base' })
+        if (sortBy === 'fecha_desc') return getProductoFechaTime(b) - getProductoFechaTime(a)
+        if (sortBy === 'fecha_asc') return getProductoFechaTime(a) - getProductoFechaTime(b)
         return String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es', { sensitivity: 'base' })
       })
-  }, [productos, searchText, filterCategoria, filterEstado, sortBy, vencimientosProximos, isOperadorCivico])
+  }, [productos, searchText, filterCategoria, filterEstado, filterFechaDesde, filterFechaHasta, sortBy, vencimientosProximos, isOperadorCivico])
 
   const handleExportExcel = async (onlyWithStock) => {
     const XLSX = await import('xlsx')
@@ -408,6 +442,10 @@ export function useProductos({ token, user }) {
     setFilterCategoria,
     filterEstado,
     setFilterEstado,
+    filterFechaDesde,
+    setFilterFechaDesde,
+    filterFechaHasta,
+    setFilterFechaHasta,
     sortBy,
     setSortBy,
     form,

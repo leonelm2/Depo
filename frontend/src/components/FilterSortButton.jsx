@@ -124,12 +124,22 @@ export default function FilterSortButton({
             {filters.map((filter) => (
               <div key={filter.key} className="filter-sort-field">
                 <label>{filter.label}</label>
-                <select value={filter.value} onChange={(event) => filter.onChange(event.target.value)}>
-                  <option value="">{filter.emptyLabel || 'Todos'}</option>
-                  {filter.options.map((option) => (
-                    <option key={option.value} value={option.value}>{option.label}</option>
-                  ))}
-                </select>
+                {filter.type === 'date' ? (
+                  <input
+                    type="date"
+                    value={filter.value || ''}
+                    min={filter.min}
+                    max={filter.max}
+                    onChange={(event) => filter.onChange(event.target.value)}
+                  />
+                ) : (
+                  <select value={filter.value} onChange={(event) => filter.onChange(event.target.value)}>
+                    <option value="">{filter.emptyLabel || 'Todos'}</option>
+                    {filter.options.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                )}
               </div>
             ))}
 

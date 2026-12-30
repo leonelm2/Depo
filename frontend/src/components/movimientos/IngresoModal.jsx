@@ -17,6 +17,7 @@ export default function IngresoModal({
   addToIngreso,
   loteIngreso,
   removeFromIngreso,
+  updateIngresoItemCantidad,
   ingresoMotivo,
   setIngresoMotivo,
   ingresoFoto,
@@ -24,6 +25,8 @@ export default function IngresoModal({
   handleIngresoSubmit,
   isOperadorCivico,
   isOperadorDeposito,
+  cloneSourceInfo,
+  msg,
   setMsg,
 }) {
   if (!ingresoModalOpen) return null
@@ -113,6 +116,20 @@ export default function IngresoModal({
 
         {/* Body */}
         <div style={{ padding: '20px 24px', flex: 1 }}>
+          {cloneSourceInfo?.tipo === 'ingreso' && (
+            <div style={{
+              marginBottom: 16,
+              padding: '10px 14px',
+              background: '#f0fdfa',
+              border: '1px solid #99f6e4',
+              borderRadius: 10,
+              color: '#115e59',
+              fontSize: '0.82rem',
+              fontWeight: 500,
+            }}>
+              📋 <strong>Clonando ingreso #{cloneSourceInfo.id}</strong> — Modificá los productos, cantidades o motivo y registrá para generar un nuevo movimiento.
+            </div>
+          )}
           {/* Add item section */}
           <div style={{
             background: '#f8fafc',
@@ -259,9 +276,17 @@ export default function IngresoModal({
                       {item.nombre}
                     </div>
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                      <span style={{ background: '#f0fdf4', color: '#047857', border: '1px solid #a7f3d0', borderRadius: 99, padding: '2px 10px', fontSize: '0.75rem', fontWeight: 700 }}>
-                        {item.cantidad} u.
-                      </span>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                        <input
+                          type="number"
+                          min="1"
+                          value={item.cantidad}
+                          onChange={e => updateIngresoItemCantidad?.(idx, e.target.value)}
+                          aria-label={`Cantidad de ${item.nombre}`}
+                          style={{ width: 72, padding: '4px 8px', borderRadius: 8, border: '1.5px solid #a7f3d0', fontSize: '0.8rem', fontWeight: 700, color: '#047857', textAlign: 'right', minHeight: 30, margin: 0, background: '#fff' }}
+                        />
+                        <span style={{ fontSize: '0.75rem', color: '#047857', fontWeight: 600 }}>u.</span>
+                      </div>
                       <span style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', borderRadius: 99, padding: '2px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
                         {item.estado}
                       </span>
@@ -344,6 +369,11 @@ export default function IngresoModal({
               </div>
             )}
           </div>
+          {msg?.type === 'error' && msg?.text && (
+            <div className="msg show msg-error" style={{ marginTop: 14, marginBottom: 0 }}>
+              {msg.text}
+            </div>
+          )}
         </div>
 
         {/* Footer */}

@@ -69,12 +69,22 @@ async function healOrphanProducts() {
 async function getProductos(user) {
   await healOrphanProducts();
   const isEscolar = user.role === "operador_escolar";
-  const [hasStockDeposito, hasDeposito, hasTipo, hasTipoDeposito] = await Promise.all([
+  const [hasStockDeposito, hasDeposito, hasTipo, hasTipoDeposito, hasCreatedAt, hasUpdatedAt] = await Promise.all([
     hasTable('stock_deposito'),
     hasTable('deposito'),
     columnExists('deposito', 'tipo'),
-    columnExists('deposito', 'tipo_deposito')
+    columnExists('deposito', 'tipo_deposito'),
+    columnExists('producto', 'created_at'),
+    columnExists('producto', 'updated_at')
   ]);
+
+  const createdAtSelect = hasCreatedAt ? 'p.created_at' : 'NULL::timestamp as created_at';
+  const updatedAtSelect = hasUpdatedAt ? 'p.updated_at' : 'NULL::timestamp as updated_at';
+  const timestampGroupBy = [
+    hasCreatedAt ? 'p.created_at' : null,
+    hasUpdatedAt ? 'p.updated_at' : null
+  ].filter(Boolean).join(', ');
+  const timestampGroupByClause = timestampGroupBy ? `, ${timestampGroupBy}` : '';
 
   let tipoExpr = "'central'";
   if (hasTipo && hasTipoDeposito) {
@@ -102,6 +112,8 @@ async function getProductos(user) {
         p.descripcion,
         p.es_perecedero,
         p.requiere_autorizacion,
+        ${createdAtSelect},
+        ${updatedAtSelect},
         c.nombre as categoria_nombre,
         COALESCE(SUM(sd.cantidad), 0) as stock_total,
         COALESCE(SUM(CASE WHEN ${tipoExpr} = 'central' OR d.id_deposito = 1 THEN sd.cantidad ELSE 0 END), 0) as stock_central,
@@ -126,7 +138,7 @@ async function getProductos(user) {
 
     const isCivico = user?.role === "operador_civico";
     query += `
-      GROUP BY p.id_producto, p.nombre, p.unidad_medida, p.stock_actual, p.stock_minimo, p.id_categoria, p.codigo_sku, p.marca, p.precio_unitario, p.ubicacion_estante, p.descripcion, p.es_perecedero, p.requiere_autorizacion, c.nombre
+      GROUP BY p.id_producto, p.nombre, p.unidad_medida, p.stock_actual, p.stock_minimo, p.id_categoria, p.codigo_sku, p.marca, p.precio_unitario, p.ubicacion_estante, p.descripcion, p.es_perecedero, p.requiere_autorizacion, c.nombre${timestampGroupByClause}
     `;
 
     if (isCivico) {
@@ -166,6 +178,8 @@ async function getProductos(user) {
         p.descripcion,
         p.es_perecedero,
         p.requiere_autorizacion,
+        ${createdAtSelect},
+        ${updatedAtSelect},
         c.nombre as categoria_nombre,
         p.stock_actual as stock_central,
         0 as stock_centro_civico,

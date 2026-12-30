@@ -90,3 +90,55 @@ export const groupMovimientos = (movimientos) => {
 
   return grouped
 }
+
+const TIPO_LABELS = {
+  ingreso: 'Ingreso',
+  egreso: 'Egreso',
+  devolucion: 'Devolución',
+  ajuste: 'Ajuste',
+}
+
+export const getMovimientoGroupId = (group, index) => {
+  const firstId = group?.items?.[0]?.id
+  return firstId !== undefined && firstId !== null ? String(firstId) : `${group?.key || 'mov'}::${index}`
+}
+
+export const summarizeMovimientoGroup = (group) => {
+  const items = group?.items || []
+  const first = items[0] || {}
+  const tipo = String(first.tipo || '').toLowerCase()
+  const tipoLabel = TIPO_LABELS[tipo] || (tipo ? tipo.charAt(0).toUpperCase() + tipo.slice(1) : '-')
+  const totalCantidad = items.reduce((sum, item) => sum + Number(item.cantidad || 0), 0)
+  const isNegative = tipo === 'egreso' || (tipo === 'ajuste' && totalCantidad < 0)
+  const cantidadDisplay = `${isNegative ? '-' : '+'}${Math.abs(items.length > 1 ? totalCantidad : Number(first.cantidad || 0))}`
+
+  const productosUnicos = [...new Set(items.map((item) => item.producto_nombre).filter(Boolean))]
+  const productosResumen = productosUnicos.length === 0
+    ? '-'
+    : productosUnicos.length <= 2
+      ? productosUnicos.join(', ')
+      : `${productosUnicos.slice(0, 2).join(', ')} (+${productosUnicos.length - 2} más)`
+
+  const proveedores = [...new Set(items.map((item) => item.proveedor_nombre).filter(Boolean))]
+  let origenDestino = '-'
+  if (tipo === 'egreso' || tipo === 'devolucion') {
+    origenDestino = first.dependencia_destino
+      ? `Centro Cívico - ${first.dependencia_destino}`
+      : (first.institucion_nombre || '-')
+  } else if (tipo === 'ingreso') {
+    origenDestino = proveedores.length > 0 ? proveedores.join(', ') : '-'
+  } else if (proveedores.length > 0) {
+    origenDestino = proveedores.join(', ')
+  }
+
+  return {
+    fecha: first.created_at ? formatFechaCorta(first.created_at) : '-',
+    tipo,
+    tipoLabel,
+    productosResumen,
+    cantidadDisplay,
+    origenDestino,
+    deposito: first.deposito_nombre || '-',
+    responsable: first.usuario_nombre || '-',
+  }
+}

@@ -18,6 +18,9 @@ export default function Productos() {
   const { token, user, hasPermission } = useAuth()
   const printRef = useRef(null)
   const canDeleteProductos = user?.role !== 'master' && (hasPermission('productos.delete') || user?.role === 'admin')
+  const showFechaFilter = ['jefe_deposito', 'operador', 'operador_civico'].includes(
+    String(user?.role || '').toLowerCase()
+  )
 
   const {
     categorias,
@@ -42,6 +45,10 @@ export default function Productos() {
     setFilterCategoria,
     filterEstado,
     setFilterEstado,
+    filterFechaDesde,
+    setFilterFechaDesde,
+    filterFechaHasta,
+    setFilterFechaHasta,
     sortBy,
     setSortBy,
     form,
@@ -60,7 +67,12 @@ export default function Productos() {
     confirmDelete
   } = useProductos({ token, user })
 
-  const productoFilterCount = [searchText.trim(), filterCategoria, filterEstado].filter(Boolean).length
+  const productoFilterCount = [
+    searchText.trim(),
+    filterCategoria,
+    filterEstado,
+    ...(showFechaFilter ? [filterFechaDesde, filterFechaHasta] : []),
+  ].filter(Boolean).length
 
   return (
     <div>
@@ -122,6 +134,26 @@ export default function Productos() {
                   { value: 'vence_proximo', label: 'Proximo a vencer' },
                 ],
               },
+              ...(showFechaFilter
+                ? [
+                    {
+                      key: 'fecha_desde',
+                      label: 'Fecha desde',
+                      type: 'date',
+                      value: filterFechaDesde,
+                      max: filterFechaHasta || undefined,
+                      onChange: setFilterFechaDesde,
+                    },
+                    {
+                      key: 'fecha_hasta',
+                      label: 'Fecha hasta',
+                      type: 'date',
+                      value: filterFechaHasta,
+                      min: filterFechaDesde || undefined,
+                      onChange: setFilterFechaHasta,
+                    },
+                  ]
+                : []),
             ]}
             sortValue={sortBy}
             sortOptions={[
@@ -130,12 +162,20 @@ export default function Productos() {
               { value: 'deposito_asc', label: 'Deposito' },
               { value: 'stock_desc', label: 'Stock mayor' },
               { value: 'stock_asc', label: 'Stock menor' },
+              ...(showFechaFilter
+                ? [
+                    { value: 'fecha_desc', label: 'Fecha (más reciente)' },
+                    { value: 'fecha_asc', label: 'Fecha (más antigua)' },
+                  ]
+                : []),
             ]}
             onSortChange={setSortBy}
             onClear={() => {
               setSearchText('')
               setFilterCategoria('')
               setFilterEstado('')
+              setFilterFechaDesde('')
+              setFilterFechaHasta('')
               setSortBy('nombre_asc')
             }}
             activeCount={productoFilterCount}

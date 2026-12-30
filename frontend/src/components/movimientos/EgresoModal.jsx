@@ -32,11 +32,14 @@ export default function EgresoModal(props) {
     addToEgreso,
     loteEgreso,
     removeFromEgreso,
+    updateEgresoItemCantidad,
     egresoMotivo,
     setEgresoMotivo,
     isOperadorCivico,
     usaFlujoCivico,
     egresoTipoDestinoCivico,
+    cloneSourceInfo,
+    msg,
   } = props
   if (!egresoModalOpen) return null
   const esFlujoCivico = Boolean(usaFlujoCivico ?? isOperadorCivico)
@@ -128,6 +131,20 @@ export default function EgresoModal(props) {
 
         {/* Body */}
         <div style={{ padding: '20px 24px', flex: 1 }}>
+          {cloneSourceInfo?.tipo === 'egreso' && (
+            <div style={{
+              marginBottom: 16,
+              padding: '10px 14px',
+              background: '#f0fdfa',
+              border: '1px solid #99f6e4',
+              borderRadius: 10,
+              color: '#115e59',
+              fontSize: '0.82rem',
+              fontWeight: 500,
+            }}>
+              📋 <strong>Clonando egreso #{cloneSourceInfo.id}</strong> — Modificá el destino, los productos o las cantidades y registrá para generar una nueva Orden de Dispensación.
+            </div>
+          )}
           <form id="egreso-form" onSubmit={handleEgresoSubmit}>
             {/* Destino section */}
             <div style={{
@@ -341,9 +358,17 @@ export default function EgresoModal(props) {
                         {item.nombre}
                       </div>
                       <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexShrink: 0 }}>
-                        <span style={{ background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3', borderRadius: 99, padding: '2px 10px', fontSize: '0.75rem', fontWeight: 700 }}>
-                          {item.cantidad} u.
-                        </span>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                          <input
+                            type="number"
+                            min="1"
+                            value={item.cantidad}
+                            onChange={e => updateEgresoItemCantidad?.(idx, e.target.value)}
+                            aria-label={`Cantidad de ${item.nombre}`}
+                            style={{ width: 72, padding: '4px 8px', borderRadius: 8, border: '1.5px solid #fecdd3', fontSize: '0.8rem', fontWeight: 700, color: '#be123c', textAlign: 'right', minHeight: 30, margin: 0, background: '#fff' }}
+                          />
+                          <span style={{ fontSize: '0.75rem', color: '#be123c', fontWeight: 600 }}>u.</span>
+                        </div>
                         <span style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0', borderRadius: 99, padding: '2px 10px', fontSize: '0.75rem', fontWeight: 600 }}>
                           {item.estado}
                         </span>
@@ -391,6 +416,11 @@ export default function EgresoModal(props) {
                 style={{ width: '100%', padding: '9px 14px', borderRadius: 8, border: '1.5px solid #e2e8f0', fontSize: '0.875rem', minHeight: 40 }}
               />
             </div>
+            {msg?.type === 'error' && msg?.text && (
+              <div className="msg show msg-error" style={{ marginTop: 14, marginBottom: 0 }}>
+                {msg.text}
+              </div>
+            )}
           </form>
         </div>
 

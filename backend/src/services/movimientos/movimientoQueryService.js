@@ -26,6 +26,8 @@ async function listarMovimientos(queryParams, user = null) {
       m.id_movimiento as id,
       m.id_producto,
       p.nombre as producto_nombre,
+      p.codigo_sku,
+      c.nombre as categoria_nombre,
       m.tipo,
       m.cantidad,
       m.estado_producto,
@@ -49,6 +51,7 @@ async function listarMovimientos(queryParams, user = null) {
       m.fecha_vencimiento
     FROM movimiento_stock m
     LEFT JOIN producto p ON m.id_producto = p.id_producto
+    LEFT JOIN categoria c ON p.id_categoria = c.id_categoria
     LEFT JOIN usuario u ON m.id_usuario = u.id_usuario
     LEFT JOIN institucion i ON m.id_institucion = i.id_institucion
     LEFT JOIN proveedor pr ON m.id_proveedor = pr.id_proveedor
@@ -156,6 +159,8 @@ async function obtenerMovimiento(id) {
       m.id_movimiento as id,
       m.id_producto,
       p.nombre as producto_nombre,
+      p.codigo_sku,
+      c.nombre as categoria_nombre,
       m.tipo,
       m.cantidad,
       m.estado_producto,
@@ -172,6 +177,7 @@ async function obtenerMovimiento(id) {
       m.estado_egreso
     FROM movimiento_stock m
     LEFT JOIN producto p ON m.id_producto = p.id_producto
+    LEFT JOIN categoria c ON p.id_categoria = c.id_categoria
     LEFT JOIN usuario u ON m.id_usuario = u.id_usuario
     LEFT JOIN institucion i ON m.id_institucion = i.id_institucion
     LEFT JOIN proveedor pr ON m.id_proveedor = pr.id_proveedor

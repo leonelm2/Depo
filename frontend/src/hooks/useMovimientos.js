@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { apiFetch } from '../api'
-import { getTodayStr, isCivico } from '../components/movimientos/movimientosHelpers'
+import { getTodayStr, isCivico, CARGOS_CENTRO_CIVICO } from '../components/movimientos/movimientosHelpers'
+import { DEPENDENCIAS_CENTRO_CIVICO, OTRA_DEPENDENCIA } from '../utils/dependenciasCentroCivico'
 import {
   executeEgresoSubmit,
   executeIngresoSubmit,
@@ -30,8 +31,9 @@ export function useMovimientos() {
   const [devolucionProdModalOpen, setDevolucionProdModalOpen] = useState(false)
   const [devolucionInstModalOpen, setDevolucionInstModalOpen] = useState(false)
 
-  // Edición de movimiento
+  // Edición y clonación de movimiento
   const [editMovimiento, setEditMovimiento] = useState(null)
+  const [cloneSourceInfo, setCloneSourceInfo] = useState(null)
 
   // Detalle modal
   const [detalleModalOpen, setDetalleModalOpen] = useState(false)
@@ -259,41 +261,90 @@ export function useMovimientos() {
 
   const removeFromEgreso = (index) => setLoteEgreso(prev => prev.filter((_, i) => i !== index))
 
+  const updateEgresoItemCantidad = (index, cantidad) => {
+    const parsed = parseInt(cantidad, 10)
+    setLoteEgreso(prev => prev.map((item, i) => (
+      i === index ? { ...item, cantidad: Number.isNaN(parsed) ? '' : parsed } : item
+    )))
+  }
+
+  const resetEgresoState = () => {
+    setCloneSourceInfo(null)
+    setEgresoInst(''); setEgresoNivel(''); setEgresoCargo(''); setEgresoPersonaRecibe('')
+    setEgresoMotivo(''); setEgresoFechaPedido(getTodayStr()); setEgresoFechaSalidaCamion(getTodayStr())
+    setEgresoTipoDestinoCivico('dependencia'); setEgresoDependencia(''); setEgresoDependenciaOtra('')
+    setEgresoPisoOficina(''); setLoteEgreso([]); setEgresoItem({ productoNombre: '', cantidad: '', estado: 'nuevo' })
+  }
+
+  const openNewEgreso = () => {
+    resetEgresoState()
+    setMsg({ text: '', type: '' })
+    setEgresoModalOpen(true)
+  }
+
   const handleEgresoSubmit = async (e) => {
     e.preventDefault()
     setMsg({ text: '', type: '' })
     if (loteEgreso.length === 0) { setMsg({ text: 'Agregue al menos un producto al egreso', type: 'error' }); return }
+
+    const totalsByProd = new Map()
+    for (const item of loteEgreso) {
+      const qty = parseInt(item.cantidad, 10)
+      if (!qty || qty <= 0) {
+        setMsg({ text: `Ingrese una cantidad válida mayor a 0 para "${item.nombre}"`, type: 'error' })
+        return
+      }
+      totalsByProd.set(item.producto_id, (totalsByProd.get(item.producto_id) || 0) + qty)
+    }
+
+    const nombreDep = usaFlujoCivico
+      ? 'Centro Cívico'
+      : (depositos.find(d => String(d.id) === String(egresoDeposito))?.nombre || 'Depósito Central')
+
+    for (const [prodId, totalQty] of totalsByProd.entries()) {
+      const prod = productos.find(p => Number(p.id) === Number(prodId))
+      if (!prod) continue
+      const stockDisp = getStockDisponibleProducto(prod, egresoDeposito)
+      if (totalQty > stockDisp) {
+        setMsg({
+          text: `⚠️ La cantidad total a egresar de "${prod.nombre}" (${totalQty}) supera el stock disponible en ${nombreDep} (${stockDisp} ${prod.unidad_medida || 'unidades'})`,
+          type: 'error'
+        })
+        return
+      }
+    }
+
+    const normalizedLote = loteEgreso.map(item => ({
+      ...item,
+      cantidad: parseInt(item.cantidad, 10)
+    }))
+
     setIsLoading(true)
     try {
       await executeEgresoSubmit({
-        token, loteEgreso, depositos, egresoInst, egresoDeposito, instituciones,
+        token, loteEgreso: normalizedLote, depositos, egresoInst, egresoDeposito, instituciones,
         egresoCargo, egresoFechaPedido, egresoFechaSalidaCamion, egresoMotivo,
         isOperadorCivico, usaFlujoCivico, egresoTipoDestinoCivico, egresoDependencia, egresoDependenciaOtra,
         egresoPisoOficina, egresoPersonaRecibe, setMsg,
         onSuccessCivicoEscuela: (instNombre) => {
-          setEgresoInst(''); setEgresoNivel(''); setEgresoCargo(''); setEgresoPersonaRecibe('')
-          setEgresoMotivo(''); setEgresoFechaPedido(getTodayStr()); setEgresoFechaSalidaCamion(getTodayStr())
-          setLoteEgreso([]); setEgresoModalOpen(false)
+          resetEgresoState(); setEgresoModalOpen(false)
           setMsg({ text: `Egreso a escuela "${instNombre}" registrado correctamente`, type: 'success' })
           loadMovimientos(); loadProductos()
         },
         onSuccessCivicoDependencia: () => {
-          setEgresoDependencia(''); setEgresoDependenciaOtra(''); setEgresoPisoOficina('')
-          setEgresoPersonaRecibe(''); setEgresoCargo(''); setEgresoMotivo('')
-          setEgresoFechaPedido(getTodayStr()); setLoteEgreso([]); setEgresoModalOpen(false)
+          resetEgresoState(); setEgresoModalOpen(false)
           setMsg({ text: 'Egreso a dependencia registrado correctamente', type: 'success' })
           loadMovimientos(); loadProductos()
         },
         onSuccessEgreso: (clearDep) => {
-          setEgresoInst(''); setEgresoCargo(''); setEgresoNivel(''); setEgresoMotivo('')
-          setEgresoFechaPedido(getTodayStr()); setEgresoFechaSalidaCamion(getTodayStr()); setLoteEgreso([])
+          resetEgresoState()
           if (clearDep) setEgresoDeposito('')
           setEgresoModalOpen(false)
           setMsg({ text: 'Egreso registrado correctamente', type: 'success' })
           loadMovimientos(); loadProductos()
         },
         onSuccessTraslado: () => {
-          setEgresoInst(''); setEgresoMotivo(''); setLoteEgreso([]); setEgresoDeposito('')
+          resetEgresoState(); setEgresoDeposito('')
           setEgresoModalOpen(false)
           setMsg({ text: 'Traslado registrado correctamente', type: 'success' })
           loadMovimientos(); loadProductos()
@@ -342,16 +393,46 @@ export function useMovimientos() {
 
   const removeFromIngreso = (index) => setLoteIngreso(prev => prev.filter((_, i) => i !== index))
 
+  const updateIngresoItemCantidad = (index, cantidad) => {
+    const parsed = parseInt(cantidad, 10)
+    setLoteIngreso(prev => prev.map((item, i) => (
+      i === index ? { ...item, cantidad: Number.isNaN(parsed) ? '' : parsed } : item
+    )))
+  }
+
+  const resetIngresoState = () => {
+    setCloneSourceInfo(null)
+    setIngresoMotivo(''); setIngresoFoto(null); setLoteIngreso([])
+    setIngresoItem({ productoId: '', cantidad: '', estado: 'nuevo', fechaVencimiento: '', proveedorId: '' })
+  }
+
+  const openNewIngreso = () => {
+    resetIngresoState()
+    setMsg({ text: '', type: '' })
+    setIngresoModalOpen(true)
+  }
+
   const handleIngresoSubmit = async (e) => {
     e.preventDefault()
     setMsg({ text: '', type: '' })
     if (loteIngreso.length === 0) { setMsg({ text: 'Agregue al menos un producto al ingreso', type: 'error' }); return }
+    for (const item of loteIngreso) {
+      const qty = parseInt(item.cantidad, 10)
+      if (!qty || qty <= 0) {
+        setMsg({ text: `Ingrese una cantidad válida mayor a 0 para "${item.nombre}"`, type: 'error' })
+        return
+      }
+    }
+    const normalizedLote = loteIngreso.map(item => ({
+      ...item,
+      cantidad: parseInt(item.cantidad, 10)
+    }))
     setIsLoading(true)
     try {
       await executeIngresoSubmit({
-        token, loteIngreso, ingresoDeposito, ingresoMotivo, ingresoFoto, setMsg,
+        token, loteIngreso: normalizedLote, ingresoDeposito, ingresoMotivo, ingresoFoto, setMsg,
         onSuccess: () => {
-          setIngresoMotivo(''); setIngresoFoto(null); setLoteIngreso([]); setIngresoDeposito(''); setIngresoModalOpen(false)
+          resetIngresoState(); setIngresoDeposito(''); setIngresoModalOpen(false)
           setMsg({ text: 'Ingreso registrado correctamente', type: 'success' })
           loadMovimientos(); loadProductos()
         }
@@ -400,13 +481,134 @@ export function useMovimientos() {
 
   const openDevolucionModal = (group) => {
     const first = group.items[0]
+    setCloneSourceInfo(null)
     setDevolucionInst(first.institucion_nombre || '')
+    setDevolucionMotivo('')
     setDevolucionDeposito(String(first.id_deposito || depositosDisponibles[0]?.id || 1))
     setDevolucionMantenerReserva(false)
+    setDevolucionImagenes([])
     setLoteDevolucion(group.items.map(item => ({
       producto_id: item.id_producto, nombre: item.producto_nombre, cantidad: item.cantidad, estado: 'bueno'
     })))
     setDevolucionModalOpen(true)
+  }
+
+  const openCloneModal = (group) => {
+    const items = group?.items || []
+    if (items.length === 0) return
+    const first = items[0]
+    const tipo = String(first.tipo || '').toLowerCase()
+    const preferredDepId = first.id_deposito
+      ? String(first.id_deposito)
+      : (first.dependencia_destino ? String(depositosDisponibles.find(isCivico)?.id || '') : '')
+    const validDepId = depositosDisponibles.some(d => String(d.id) === preferredDepId)
+      ? preferredDepId
+      : String(depositosDisponibles[0]?.id || (isOperadorCivico ? 2 : 1))
+
+    setMsg({ text: '', type: '' })
+
+    if (tipo === 'egreso') {
+      resetEgresoState()
+      setEgresoDeposito(validDepId)
+      const depObj = depositosDisponibles.find(d => String(d.id) === validDepId)
+      const esCivicoClone = isOperadorCivico || (esJefeDeposito && isCivico(depObj)) || Boolean(first.dependencia_destino)
+
+      if (first.dependencia_destino) {
+        setEgresoTipoDestinoCivico('dependencia')
+        if (DEPENDENCIAS_CENTRO_CIVICO.includes(first.dependencia_destino)) {
+          setEgresoDependencia(first.dependencia_destino)
+          setEgresoDependenciaOtra('')
+        } else {
+          setEgresoDependencia(OTRA_DEPENDENCIA)
+          setEgresoDependenciaOtra(first.dependencia_destino)
+        }
+        const cargoRaw = String(first.cargo_retira || '').trim()
+        const match = cargoRaw.match(/^(.*?)\s*\(([^)]+)\)(?:\s*-\s*(.*))?$/)
+        if (match) {
+          setEgresoPersonaRecibe(match[1].trim())
+          const parsedCargo = match[2].trim()
+          setEgresoCargo(CARGOS_CENTRO_CIVICO.includes(parsedCargo) ? parsedCargo : '')
+          setEgresoPisoOficina((match[3] || '').trim())
+        } else {
+          setEgresoPersonaRecibe(cargoRaw)
+          setEgresoCargo('')
+          setEgresoPisoOficina('')
+        }
+      } else {
+        setEgresoTipoDestinoCivico('escuela')
+        setEgresoInst(first.institucion_nombre || '')
+        const cargoRaw = String(first.cargo_retira || '').trim()
+        const match = cargoRaw.match(/^(.*?)\s*\(([^)]+)\)$/)
+        if (esCivicoClone && match) {
+          setEgresoPersonaRecibe(match[1].trim())
+          setEgresoCargo(match[2].trim())
+        } else {
+          setEgresoPersonaRecibe('')
+          setEgresoCargo(cargoRaw)
+        }
+      }
+
+      let cleanMotivo = String(first.motivo || '').trim()
+      if (first.cargo_retira && cleanMotivo.startsWith(`${first.cargo_retira}: `)) {
+        cleanMotivo = cleanMotivo.slice(first.cargo_retira.length + 2).trim()
+      }
+      setEgresoMotivo(cleanMotivo)
+      setEgresoFechaPedido(getTodayStr())
+      setEgresoFechaSalidaCamion(getTodayStr())
+
+      setLoteEgreso(items.map(item => {
+        const prod = productos.find(p => Number(p.id) === Number(item.id_producto))
+        const stockDisp = prod ? getStockDisponibleProducto(prod, validDepId) : 0
+        return {
+          producto_id: item.id_producto,
+          nombre: item.producto_nombre || prod?.nombre || '-',
+          cantidad: Math.max(1, parseInt(item.cantidad, 10) || 1),
+          estado: item.estado_producto || 'nuevo',
+          stock_disponible: stockDisp,
+          unidad_medida: prod?.unidad_medida || 'unidad'
+        }
+      }))
+
+      setCloneSourceInfo({ tipo: 'egreso', id: first.id })
+      setEgresoModalOpen(true)
+      return
+    }
+
+    if (tipo === 'ingreso') {
+      resetIngresoState()
+      setIngresoDeposito(validDepId)
+      setIngresoMotivo(String(first.motivo || '').trim())
+      setLoteIngreso(items.map(item => {
+        const prod = productos.find(p => Number(p.id) === Number(item.id_producto))
+        return {
+          producto_id: item.id_producto,
+          nombre: item.producto_nombre || prod?.nombre || '-',
+          cantidad: Math.max(1, parseInt(item.cantidad, 10) || 1),
+          estado: item.estado_producto || 'nuevo',
+          fecha_vencimiento: item.fecha_vencimiento ? String(item.fecha_vencimiento).slice(0, 10) : null,
+          proveedor_id: item.id_proveedor ? `prov-${item.id_proveedor}` : ''
+        }
+      }))
+      setCloneSourceInfo({ tipo: 'ingreso', id: first.id })
+      setIngresoModalOpen(true)
+      return
+    }
+
+    if (tipo === 'devolucion') {
+      setDevolucionInst(first.institucion_nombre || '')
+      setDevolucionDeposito(validDepId)
+      setDevolucionMotivo(String(first.motivo || '').trim())
+      setDevolucionMantenerReserva(false)
+      setDevolucionImagenes([])
+      setLoteDevolucion(items.map(item => ({
+        producto_id: item.id_producto,
+        nombre: item.producto_nombre || '-',
+        cantidad: Math.max(1, parseInt(item.cantidad, 10) || 1),
+        estado: item.estado_producto || 'bueno'
+      })))
+      setCloneSourceInfo({ tipo: 'devolucion', id: first.id })
+      setDevolucionModalOpen(true)
+    }
   }
 
   return {
@@ -424,14 +626,15 @@ export function useMovimientos() {
     egresoTipoDestinoCivico, setEgresoTipoDestinoCivico, egresoDependencia, setEgresoDependencia,
     egresoDependenciaOtra, setEgresoDependenciaOtra, egresoPisoOficina, setEgresoPisoOficina,
     egresoPersonaRecibe, setEgresoPersonaRecibe,
-    egresoDeposito, setEgresoDeposito, addToEgreso, removeFromEgreso, handleEgresoSubmit, handleEstadoEgresoChange,
+    egresoDeposito, setEgresoDeposito, addToEgreso, removeFromEgreso, updateEgresoItemCantidad, handleEgresoSubmit, handleEstadoEgresoChange, openNewEgreso,
     ingresoMotivo, setIngresoMotivo, ingresoFoto, setIngresoFoto, loteIngreso, ingresoItem, setIngresoItem,
-    ingresoDeposito, setIngresoDeposito, addToIngreso, removeFromIngreso, handleIngresoSubmit,
+    ingresoDeposito, setIngresoDeposito, addToIngreso, removeFromIngreso, updateIngresoItemCantidad, handleIngresoSubmit, openNewIngreso,
     devolucionInst, setDevolucionInst, devolucionMotivo, setDevolucionMotivo,
     devolucionMantenerReserva, setDevolucionMantenerReserva, loteDevolucion,
     devolucionItem, setDevolucionItem, devolucionDeposito, setDevolucionDeposito,
     devolucionImagenes, setDevolucionImagenes,
-    addToDevolucion, removeFromDevolucion, updateDevolucionItem, handleDevolucionSubmit, openDevolucionModal,
+    addToDevolucion, removeFromDevolucion, updateDevolucionItem, handleDevolucionSubmit, openDevolucionModal, openCloneModal,
+    cloneSourceInfo, setCloneSourceInfo,
     filterDesde, setFilterDesde, filterHasta, setFilterHasta, filterTipo, setFilterTipo,
     filterUsuario, setFilterUsuario, filterProveedor, setFilterProveedor,
     historialTab, setHistorialTab, filterBajaDesde, setFilterBajaDesde,
