@@ -98,7 +98,7 @@ export default function ProductSelectorModal({
 
         {/* Marca filter chips */}
         {marcasDisponibles.length > 2 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="selector-modal-chips">
             <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', marginRight: 4 }}>Marca:</span>
             {marcasDisponibles.map(m => (
               <button
@@ -133,7 +133,7 @@ export default function ProductSelectorModal({
         </div>
 
         {/* Results List */}
-        <div style={{ maxHeight: 390, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingRight: 4 }}>
+        <div className="selector-modal-list">
           {filtered.length === 0 ? (
             <div style={{ padding: '36px 20px', textAlign: 'center', color: '#64748b', background: '#f8fafc', borderRadius: 8, border: '1px dashed #cbd5e1' }}>
               <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>📦</div>
@@ -149,6 +149,7 @@ export default function ProductSelectorModal({
               return (
                 <div
                   key={prod.id}
+                  className="selector-modal-item"
                   onClick={() => handleSelect(prod)}
                   style={{
                     padding: '12px 14px',
@@ -157,10 +158,6 @@ export default function ProductSelectorModal({
                     borderColor: isSelected ? '#f97316' : '#e2e8f0',
                     background: isSelected ? '#fff7ed' : '#ffffff',
                     cursor: 'pointer',
-                    display: 'flex',
-                    justify: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
                     transition: 'all 0.15s ease'
                   }}
                   onMouseEnter={(e) => {
@@ -229,7 +226,7 @@ export default function ProductSelectorModal({
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <div className="selector-modal-item-actions">
                     {showStock && (
                       <div style={{ textAlign: 'right' }}>
                         <div style={{

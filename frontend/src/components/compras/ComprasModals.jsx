@@ -56,7 +56,7 @@ export default function ComprasModals({
 
       {/* Modal de Devolución de Planilla */}
       {devolucionModal && (
-        <div style={{
+        <div className="custom-modal-overlay" style={{
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(29, 37, 45, 0.4)',
@@ -67,7 +67,7 @@ export default function ComprasModals({
           zIndex: 1000,
           animation: 'fadeIn 0.2s ease'
         }}>
-          <div className="card" style={{
+          <div className="card custom-modal-sheet custom-modal-body" style={{
             width: '100%',
             maxWidth: '480px',
             padding: '28px',
@@ -105,7 +105,7 @@ export default function ComprasModals({
               />
             </div>
 
-            <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
+            <div className="mobile-stack" style={{ display: 'flex', gap: 12, justifyContent: 'flex-end' }}>
               <button
                 type="button"
                 className="secondary"
@@ -143,7 +143,7 @@ export default function ComprasModals({
 
       {/* Modal de Detalle de Planilla */}
       {detalle && detalle.planilla && (
-        <div style={{
+        <div className="custom-modal-overlay" style={{
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(29, 37, 45, 0.4)',
@@ -154,7 +154,7 @@ export default function ComprasModals({
           zIndex: 1000,
           animation: 'fadeIn 0.2s ease'
         }}>
-          <div className="card" style={{
+          <div className="card custom-modal-sheet custom-modal-body" style={{
             width: '100%',
             maxWidth: '850px',
             padding: '28px',

@@ -221,7 +221,7 @@ export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus
                 placeholder="Filtrar por nombre de escuela..." 
                 value={filtroEscuela}
                 onChange={(e) => setFiltroEscuela(e.target.value)}
-                style={{ width: '280px', padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.9rem' }}
+                style={{ width: 'min(280px, 100%)', maxWidth: '100%', padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: '0.9rem' }}
               />
             </div>
           </div>
@@ -295,7 +295,7 @@ export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus
 
       {/* MODAL VER DETALLE */}
       {selectedSolicitud && (
-        <div style={{
+        <div className="custom-modal-overlay" style={{
           position: 'fixed',
           top: 0,
           left: 0,
@@ -309,7 +309,7 @@ export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus
           zIndex: 9999,
           padding: 20
         }}>
-          <div style={{
+          <div className="custom-modal-sheet custom-modal-body" style={{
             background: '#ffffff',
             borderRadius: 16,
             width: '100%',
@@ -317,7 +317,7 @@ export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus
             boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
             padding: 32,
             position: 'relative',
-            maxHeight: '90vh',
+            maxHeight: '90dvh',
             overflowY: 'auto'
           }}>
             <button 
@@ -345,9 +345,7 @@ export default function DirectorAreaResumenAnual({ solicitudes, submissionStatus
             </h4>
             
             {/* Info Grid */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
+            <div className="responsive-grid-2-sm" style={{
               gap: 16,
               background: '#f8fafc',
               padding: 16,

@@ -100,60 +100,62 @@ export default function HistorialInstitucion() {
     }
 
     return (
-      <table>
-        <thead>
-          <tr>
-            <th>Fecha</th>
-            <th>Institución</th>
-            <th>Tipo</th>
-            <th>Clase</th>
-            <th>Detalle</th>
-            <th>Estado</th>
-            <th>Usuario</th>
-            <th>Observación</th>
-          </tr>
-        </thead>
-        <tbody>
-          {eventos.map((e, i) => {
-            const tipoBadge = tipoBadgeColor(e.tipo)
-            const estadoBadge = estadoBadgeColor(e.estado)
-            return (
-              <tr key={`${e.tipo}-${e.id}-${i}`}>
-                <td style={{ whiteSpace: 'nowrap', fontSize: '0.85rem' }}>{formatFecha(e.fecha)}</td>
-                <td style={{ fontSize: '0.85rem' }}>
-                  {e.institucionNombre ? `${e.institucionNombre} (CUE: ${e.institucionCue || '-'})` : '-'}
-                </td>
-                <td>
-                  <span style={{
-                    display: 'inline-block', padding: '2px 10px', borderRadius: 12,
-                    fontSize: '0.75rem', fontWeight: 600,
-                    background: tipoBadge.bg, color: tipoBadge.color
-                  }}>
-                    {e.tipo}
-                  </span>
-                </td>
-                <td style={{ fontSize: '0.85rem' }}>
-                  {e.subtipoPedido === 'anual' ? 'Anual' : e.subtipoPedido === 'refuerzo' ? 'Refuerzo' : '-'}
-                </td>
-                <td style={{ fontSize: '0.85rem' }}>{e.detalle}</td>
-                <td>
-                  <span style={{
-                    display: 'inline-block', padding: '2px 10px', borderRadius: 12,
-                    fontSize: '0.75rem', fontWeight: 600,
-                    background: estadoBadge.bg, color: estadoBadge.color
-                  }}>
-                    {e.estado || '-'}
-                  </span>
-                </td>
-                <td style={{ fontSize: '0.85rem' }}>{e.usuario || '-'}</td>
-                <td style={{ fontSize: '0.8rem', color: '#6b7280', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {e.observacion || '-'}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+      <div className="table-scroll-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Institución</th>
+              <th>Tipo</th>
+              <th>Clase</th>
+              <th>Detalle</th>
+              <th>Estado</th>
+              <th>Usuario</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {eventos.map((e, i) => {
+              const tipoBadge = tipoBadgeColor(e.tipo)
+              const estadoBadge = estadoBadgeColor(e.estado)
+              return (
+                <tr key={`${e.tipo}-${e.id}-${i}`}>
+                  <td style={{ whiteSpace: 'nowrap', fontSize: '0.85rem' }}>{formatFecha(e.fecha)}</td>
+                  <td style={{ fontSize: '0.85rem' }}>
+                    {e.institucionNombre ? `${e.institucionNombre} (CUE: ${e.institucionCue || '-'})` : '-'}
+                  </td>
+                  <td>
+                    <span style={{
+                      display: 'inline-block', padding: '2px 10px', borderRadius: 12,
+                      fontSize: '0.75rem', fontWeight: 600,
+                      background: tipoBadge.bg, color: tipoBadge.color
+                    }}>
+                      {e.tipo}
+                    </span>
+                  </td>
+                  <td style={{ fontSize: '0.85rem' }}>
+                    {e.subtipoPedido === 'anual' ? 'Anual' : e.subtipoPedido === 'refuerzo' ? 'Refuerzo' : '-'}
+                  </td>
+                  <td style={{ fontSize: '0.85rem' }}>{e.detalle}</td>
+                  <td>
+                    <span style={{
+                      display: 'inline-block', padding: '2px 10px', borderRadius: 12,
+                      fontSize: '0.75rem', fontWeight: 600,
+                      background: estadoBadge.bg, color: estadoBadge.color
+                    }}>
+                      {e.estado || '-'}
+                    </span>
+                  </td>
+                  <td style={{ fontSize: '0.85rem' }}>{e.usuario || '-'}</td>
+                  <td style={{ fontSize: '0.8rem', color: '#6b7280', maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {e.observacion || '-'}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     )
   }
 
@@ -165,14 +167,14 @@ export default function HistorialInstitucion() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <h2>Historial por Institución</h2>
         <PrintButton targetRef={printRef} title={`Historial — ${selectedNombre || 'General'}`} />
       </div>
 
       {/* Buscador */}
       <div style={{ background: '#f9fafb', padding: 24, borderRadius: 8, marginBottom: 24 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto auto', gap: 16, alignItems: 'end' }}>
+        <div className="historial-inst-filters">
           <div style={{ position: 'relative' }}>
             <label>Institución</label>
             {selectedId ? (
@@ -258,7 +260,7 @@ export default function HistorialInstitucion() {
       {/* Resumen */}
       {historial && (
         <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 12, marginBottom: 24 }}>
+          <div className="historial-resumen-grid">
             {[
               { label: 'Pedidos', value: historial.resumen.total_pedidos, color: '#1d4ed8' },
               { label: 'Anuales', value: historial.resumen.total_pedidos_anuales || 0, color: '#2563eb' },

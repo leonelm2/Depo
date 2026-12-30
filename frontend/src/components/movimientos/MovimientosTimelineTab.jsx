@@ -36,16 +36,16 @@ export default function MovimientosTimelineTab({
 
   return (
     <>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        <div>
+      <div className="mov-filters-bar">
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Desde</label>
           <input type="date" value={filterDesde} onChange={e => setFilterDesde(e.target.value)} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Hasta</label>
           <input type="date" value={filterHasta} onChange={e => setFilterHasta(e.target.value)} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Tipo</label>
           <select value={filterTipo} onChange={e => setFilterTipo(e.target.value)}>
             <option value="">Todos</option>
@@ -55,15 +55,15 @@ export default function MovimientosTimelineTab({
             <option value="devolucion">Devolución</option>
           </select>
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Usuario</label>
           <input placeholder="Nombre o id" value={filterUsuario} onChange={e => setFilterUsuario(e.target.value)} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Proveedor</label>
           <input placeholder="Nombre o id" value={filterProveedor} onChange={e => setFilterProveedor(e.target.value)} />
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+        <div className="mov-filter-actions">
           <button type="button" onClick={() => loadMovimientos()}>Buscar</button>
           <button
             type="button"
@@ -84,6 +84,7 @@ export default function MovimientosTimelineTab({
 
       {grouped.length > 0 && typeof onToggleGroup === 'function' && (
         <div
+          className="mov-selection-bar"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -127,11 +128,11 @@ export default function MovimientosTimelineTab({
         </div>
       )}
 
-      <div style={{ position: 'relative', paddingLeft: 12, marginTop: 24, marginBottom: 40 }}>
+      <div className="mov-timeline">
         {/* Línea vertical conectora */}
-        <div style={{ position: 'absolute', top: 0, bottom: 0, left: 104, width: 2, background: '#e2e8f0', zIndex: 0 }}></div>
+        <div className="mov-timeline-line"></div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div className="mov-timeline-list">
           {grouped.map((group, i) => {
             const groupId = getMovimientoGroupId(group, i)
             const isSelected = selectedSet.has(groupId)
@@ -174,9 +175,9 @@ export default function MovimientosTimelineTab({
             }
 
             return (
-              <div key={first.id || i} style={{ display: 'flex', gap: 24, position: 'relative', zIndex: 1, animation: `fadeInUp 0.4s ease-out ${Math.min(i * 0.05, 0.5)}s backwards` }}>
+              <div key={first.id || i} className="mov-timeline-row" style={{ animation: `fadeInUp 0.4s ease-out ${Math.min(i * 0.05, 0.5)}s backwards` }}>
                 {/* Fecha a la izquierda */}
-                <div style={{ width: 65, flexShrink: 0, textAlign: 'right', paddingTop: 6 }}>
+                <div className="mov-timeline-date">
                   <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#334155' }}>
                     {first.created_at ? new Date(first.created_at).toLocaleDateString('es-AR', { day: '2-digit', month: 'short' }) : '-'}
                   </div>
@@ -186,28 +187,33 @@ export default function MovimientosTimelineTab({
                 </div>
 
                 {/* Nodo Central */}
-                <div style={{
-                  width: 34, height: 34, borderRadius: '50%', background: iconBg, border: `2px solid ${borderColor}`,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', color: iconColor, fontWeight: 'bold', fontSize: '1.1rem',
-                  boxShadow: '0 0 0 5px #f8fafc', flexShrink: 0, marginTop: 4
-                }}>
+                <div
+                  className="mov-timeline-node"
+                  style={{
+                    background: iconBg,
+                    border: `2px solid ${borderColor}`,
+                    color: iconColor,
+                  }}
+                >
                   {iconChar}
                 </div>
 
                 {/* Tarjeta de Contenido */}
                 <div
+                  className="mov-timeline-card"
                   style={{
-                    flex: 1, background: '#fff', border: `1px solid ${isSelected ? '#3b82f6' : '#e2e8f0'}`, borderRadius: 16, padding: '16px 20px',
-                    boxShadow: isSelected ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : '0 4px 6px -1px rgba(0, 0, 0, 0.05)', transition: 'transform 0.2s, box-shadow 0.2s, border-color 0.2s',
+                    border: `1px solid ${isSelected ? '#3b82f6' : '#e2e8f0'}`,
+                    boxShadow: isSelected ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+                    transition: 'transform 0.2s, box-shadow 0.2s, border-color 0.2s',
                     cursor: 'pointer'
                   }}
                   onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)'; e.currentTarget.style.borderColor = isSelected ? '#2563eb' : '#cbd5e1' }}
                   onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = isSelected ? '0 0 0 2px rgba(59, 130, 246, 0.15)' : '0 4px 6px -1px rgba(0, 0, 0, 0.05)'; e.currentTarget.style.borderColor = isSelected ? '#3b82f6' : '#e2e8f0' }}
                   onClick={openDetalle}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                  <div className="mov-timeline-header">
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
                         {typeof onToggleGroup === 'function' && (
                           <input
                             type="checkbox"
@@ -228,21 +234,21 @@ export default function MovimientosTimelineTab({
                           </span>
                         )}
                       </div>
-                      <h4 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a', fontWeight: 800, lineHeight: 1.3 }}>
+                      <h4 style={{ margin: 0, fontSize: '1.05rem', color: '#0f172a', fontWeight: 800, lineHeight: 1.3, wordBreak: 'break-word' }}>
                         {productosDisplay}
                       </h4>
-                      <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 6, display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500 }}>
+                      <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: 6, display: 'flex', alignItems: 'center', gap: 8, fontWeight: 500, flexWrap: 'wrap' }}>
                         <span>👤 {first.usuario_nombre}</span>
                         <span style={{ color: '#cbd5e1' }}>•</span>
                         <span>🏢 {proveedorDisplay}</span>
                       </div>
                       {first.motivo && (
-                        <div style={{ fontSize: '0.85rem', color: '#475569', marginTop: 8, fontStyle: 'italic', background: '#f8fafc', padding: '6px 12px', borderRadius: 6 }}>
+                        <div style={{ fontSize: '0.85rem', color: '#475569', marginTop: 8, fontStyle: 'italic', background: '#f8fafc', padding: '6px 12px', borderRadius: 6, wordBreak: 'break-word' }}>
                           "{first.motivo}"
                         </div>
                       )}
                     </div>
-                    <div style={{ textAlign: 'right' }}>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
                       <div style={{ fontSize: '1.5rem', fontWeight: 800, color: iconColor }}>
                         {first.tipo === 'egreso' || (first.tipo === 'ajuste' && totalCantidad < 0) ? '-' : '+'}{Math.abs(isMulti ? totalCantidad : first.cantidad)}
                       </div>
@@ -253,7 +259,7 @@ export default function MovimientosTimelineTab({
                   </div>
 
                   {/* ACCIONES DEL MOVIMIENTO */}
-                  <div style={{ marginTop: 16, paddingTop: 12, borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="mov-timeline-actions">
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       <button
                         type="button"

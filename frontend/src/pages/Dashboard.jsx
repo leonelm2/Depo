@@ -332,30 +332,16 @@ export default function Dashboard() {
           </header>
 
           {user?.role === 'master' && (
-            <div
-              className="dashboard-master-context"
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: '12px 20px',
-                padding: '12px 20px',
-                margin: '0 20px',
-                background: 'linear-gradient(90deg, #f0f7ff 0%, #fff 100%)',
-                border: '1px solid #cfe2ff',
-                borderRadius: 12,
-                fontSize: '0.95rem',
-              }}
-            >
-              <label htmlFor="master-director-select" style={{ fontWeight: 600, color: '#1e3a5f' }}>
+            <div className="dashboard-master-context">
+              <label htmlFor="master-director-select" className="dashboard-master-label">
                 Director de area (contexto de prueba)
               </label>
               <select
                 id="master-director-select"
+                className="dashboard-master-select"
                 value={masterDirectorAreaId}
                 onChange={(e) => setMasterDirectorAreaId(e.target.value)}
                 disabled={directoresMaster.length === 0}
-                style={{ minWidth: 260, padding: '8px 10px', borderRadius: 8, border: '1px solid #94a3b8' }}
               >
                 {directoresMaster.length === 0 ? (
                   <option value="">Sin directores en el sistema</option>
@@ -373,20 +359,7 @@ export default function Dashboard() {
                   Creá un usuario con rol Director de area para usar los paneles de direccion y planillas.
                 </span>
               )}
-              <span
-                style={{
-                  marginLeft: 'auto',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  fontSize: '0.82rem',
-                  color: '#475569',
-                  background: '#e2e8f0',
-                  padding: '4px 10px',
-                  borderRadius: 6,
-                  fontWeight: 600,
-                }}
-              >
+              <span className="dashboard-master-badge">
                 🔒 Modo Visualización Global (Sin edición)
               </span>
             </div>

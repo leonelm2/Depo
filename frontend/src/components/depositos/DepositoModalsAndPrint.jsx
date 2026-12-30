@@ -168,15 +168,15 @@ export function handlePrintSingleTraslado(t) {
 
 export function DepositoTrasladosCard({ traslados }) {
   return (
-    <div className="card" style={{ padding: '24px', marginTop: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+    <div className="card depositos-card" style={{ padding: '24px', marginTop: '24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: 12 }}>
         <h3 style={{ margin: 0 }}>Historial de Traslados</h3>
-        <button type="button" className="secondary" onClick={() => handlePrintTraslados(traslados)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+        <button type="button" className="secondary" onClick={() => handlePrintTraslados(traslados)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, width: 'auto', margin: 0 }}>
           <ActionIcon name="imprimir" size={15} />
           Imprimir Historial
         </button>
       </div>
-      <div className="table-responsive">
+      <div className="table-scroll-wrap">
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
             <tr style={{ borderBottom: '2px solid #f1f5f9', textAlign: 'left' }}>
@@ -250,11 +250,11 @@ export function DepositoMovimientoModal({
   const selectStyle = { width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #d1d5db' }
 
   return (
-    <div className="modal-overlay" onClick={() => setModalType(null)} style={{
+    <div className="modal-overlay custom-modal-overlay" onClick={() => setModalType(null)} style={{
       position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000
     }}>
-      <div className="modal" onClick={e => e.stopPropagation()} style={{
-        background: 'white', padding: '28px', borderRadius: '16px', width: 'min(500px, 95%)', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+      <div className="modal custom-modal-sheet custom-modal-body" onClick={e => e.stopPropagation()} style={{
+        background: 'white', padding: '28px', borderRadius: '16px', width: 'min(500px, 95%)', maxHeight: '92dvh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
       }}>
         {form.id_producto && (modalType === 'egreso' || modalType === 'traslado') && (() => {
           const disp = stock.find(s => s.id === parseInt(form.id_producto))?.cantidad || 0
@@ -381,7 +381,7 @@ export function DepositoMovimientoModal({
             />
           </div>
 
-          <div style={{ marginTop: '12px', display: 'flex', gap: '12px' }}>
+          <div className="mobile-stack" style={{ marginTop: '12px', display: 'flex', gap: '12px' }}>
             <button type="submit" className="primary" style={{ flex: 1, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <ActionIcon name="guardar" size={15} />
               Confirmar Operación

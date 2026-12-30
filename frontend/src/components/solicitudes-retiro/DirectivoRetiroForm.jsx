@@ -55,7 +55,7 @@ export default function DirectivoRetiroForm({
         </div>
 
         {selectedPedido && (
-          <div style={{ gridColumn: '1 / -1' }}>
+          <div className="table-scroll-wrap" style={{ gridColumn: '1 / -1' }}>
             <table>
               <thead>
                 <tr>

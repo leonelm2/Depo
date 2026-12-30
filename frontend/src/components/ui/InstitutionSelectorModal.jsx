@@ -94,7 +94,7 @@ export default function InstitutionSelectorModal({
 
         {/* Nivel filter chips */}
         {nivelesDisponibles.length > 2 && (
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="selector-modal-chips">
             <span style={{ fontSize: '0.78rem', color: '#64748b', fontWeight: 600, textTransform: 'uppercase', marginRight: 4 }}>Nivel:</span>
             {nivelesDisponibles.map(n => (
               <button
@@ -129,7 +129,7 @@ export default function InstitutionSelectorModal({
         </div>
 
         {/* Results List */}
-        <div style={{ maxHeight: 380, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingRight: 4 }}>
+        <div className="selector-modal-list">
           {filtered.length === 0 ? (
             <div style={{ padding: '36px 20px', textAlign: 'center', color: '#64748b', background: '#f8fafc', borderRadius: 8, border: '1px dashed #cbd5e1' }}>
               <div style={{ fontSize: '1.8rem', marginBottom: 8 }}>🏫</div>
@@ -142,6 +142,7 @@ export default function InstitutionSelectorModal({
               return (
                 <div
                   key={inst.id}
+                  className="selector-modal-item"
                   onClick={() => handleSelect(inst)}
                   style={{
                     padding: '12px 14px',
@@ -150,10 +151,6 @@ export default function InstitutionSelectorModal({
                     borderColor: isSelected ? '#f97316' : '#e2e8f0',
                     background: isSelected ? '#fff7ed' : '#ffffff',
                     cursor: 'pointer',
-                    display: 'flex',
-                    justify: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
                     transition: 'all 0.15s ease'
                   }}
                   onMouseEnter={(e) => {
@@ -202,31 +199,33 @@ export default function InstitutionSelectorModal({
                     </div>
 
                     {(inst.departamento || inst.domicilio) && (
-                      <div style={{ fontSize: '0.8rem', color: '#64748b', display: 'flex', gap: 12 }}>
+                      <div style={{ fontSize: '0.8rem', color: '#64748b', display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                         {inst.departamento && <span>📍 {inst.departamento}</span>}
                         {inst.domicilio && <span>🏠 {inst.domicilio}</span>}
                       </div>
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    style={{
-                      width: 'auto',
-                      margin: 0,
-                      padding: '6px 14px',
-                      fontSize: '0.82rem',
-                      borderRadius: 6,
-                      background: isSelected ? '#ea580c' : '#f8fafc',
-                      color: isSelected ? '#ffffff' : '#0f172a',
-                      border: '1px solid',
-                      borderColor: isSelected ? '#ea580c' : '#cbd5e1',
-                      whiteSpace: 'nowrap',
-                      minHeight: 'auto'
-                    }}
-                  >
-                    {isSelected ? '✓ Seleccionado' : 'Seleccionar'}
-                  </button>
+                  <div className="selector-modal-item-actions">
+                    <button
+                      type="button"
+                      style={{
+                        width: 'auto',
+                        margin: 0,
+                        padding: '6px 14px',
+                        fontSize: '0.82rem',
+                        borderRadius: 6,
+                        background: isSelected ? '#ea580c' : '#f8fafc',
+                        color: isSelected ? '#ffffff' : '#0f172a',
+                        border: '1px solid',
+                        borderColor: isSelected ? '#ea580c' : '#cbd5e1',
+                        whiteSpace: 'nowrap',
+                        minHeight: 'auto'
+                      }}
+                    >
+                      {isSelected ? '✓ Seleccionado' : 'Seleccionar'}
+                    </button>
+                  </div>
                 </div>
               )
             })

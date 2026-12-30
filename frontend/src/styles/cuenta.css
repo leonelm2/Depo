@@ -443,3 +443,77 @@ button.cuenta-password-toggle:focus-visible {
   font-size: 1.25rem;
   flex-shrink: 0;
 }
+
+@media (max-width: 640px) {
+  .cuenta-container {
+    gap: 16px;
+    padding: 4px 0 28px;
+  }
+
+  .cuenta-header-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .cuenta-user-profile {
+    gap: 12px;
+  }
+
+  .cuenta-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 1.1rem;
+  }
+
+  .cuenta-user-name {
+    font-size: 1.15rem;
+  }
+
+  .cuenta-tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .cuenta-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cuenta-tab-btn {
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+
+  .cuenta-card {
+    padding: 18px 14px;
+  }
+
+  .cuenta-card-header {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+  }
+
+  .cuenta-card-title {
+    font-size: 1.15rem;
+  }
+
+  .cuenta-institucion-card {
+    padding: 14px;
+  }
+
+  .cuenta-institucion-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .cuenta-btn-submit {
+    width: 100%;
+    align-self: stretch;
+  }
+}

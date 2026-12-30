@@ -28,6 +28,7 @@ export function CreateUsuarioModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -42,7 +43,7 @@ export function CreateUsuarioModal({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(720px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+      <div className="custom-modal-sheet custom-modal-body" style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(720px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
         <h3>{isDirectorArea ? 'Agregar Supervisor' : 'Crear usuario'}</h3>
         <form onSubmit={onSubmit} className="grid">
           <div>
@@ -250,7 +251,7 @@ export function CreateUsuarioModal({
             </div>
           )}
 
-          <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="mobile-stack" style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button type="button" className="secondary" onClick={onClose}>Cancelar</button>
             <button type="submit" style={{ width: 'auto', margin: 0, padding: '10px 18px' }}>
               {isDirectorArea ? 'Guardar supervisor' : 'Guardar usuario'}
@@ -274,6 +275,7 @@ export function EditUsuarioModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -288,7 +290,7 @@ export function EditUsuarioModal({
         if (e.target === e.currentTarget) setEditModal(null)
       }}
     >
-      <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(720px, 100%)' }}>
+      <div className="custom-modal-sheet custom-modal-body" style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(720px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
         <h3>Editar usuario</h3>
         <div className="grid">
           <div>
@@ -356,7 +358,7 @@ export function EditUsuarioModal({
 
         {editModal.error && <div className="msg show msg-error" style={{ marginTop: 12 }}>{editModal.error}</div>}
 
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
+        <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
           <button type="button" className="secondary" onClick={() => setEditModal(null)}>Cancelar</button>
           <button type="button" onClick={onSave} style={{ width: 'auto', margin: 0, padding: '10px 18px' }}>Guardar cambios</button>
         </div>
@@ -376,6 +378,7 @@ export function RoleUsuarioModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -390,7 +393,7 @@ export function RoleUsuarioModal({
         if (e.target === e.currentTarget) setRoleModal(null)
       }}
     >
-      <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(560px, 100%)' }}>
+      <div className="custom-modal-sheet custom-modal-body" style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(560px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
         <h3>Cambiar rol</h3>
         <p style={{ marginTop: 8, marginBottom: 16 }}>Usuario: {roleModal.nombre}</p>
 
@@ -442,7 +445,7 @@ export function RoleUsuarioModal({
 
         {roleModal.error && <div className="msg show msg-error" style={{ marginTop: 12 }}>{roleModal.error}</div>}
 
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
+        <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
           <button type="button" className="secondary" onClick={() => setRoleModal(null)}>Cancelar</button>
           <button type="button" onClick={onSave} style={{ width: 'auto', margin: 0, padding: '10px 18px' }}>Guardar</button>
         </div>

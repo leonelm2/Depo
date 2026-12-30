@@ -256,70 +256,72 @@ export default function RetirarPedidoAnual({ onSuccess, onCancel }) {
 
           <form onSubmit={handleRetirar}>
             <h4>Productos Disponibles para Retirar</h4>
-            <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: 16 }}>
-              <thead>
-                <tr style={{ background: '#f1f5fa' }}>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'left', width: 40 }}>Sel.</th>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'left' }}>Producto</th>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Solicitado</th>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Entregado</th>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Pendiente</th>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Stock Actual</th>
-                  <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center', width: 120 }}>A Retirar</th>
-                </tr>
-              </thead>
-              <tbody>
-                {selectedPedido.items.map(item => {
-                  const seleccionado = itemsSeleccionados.find(i => i.producto_id === item.producto_id)
-                  const maximoRetirable = Math.min(item.cantidad_pendiente, item.stock_actual)
-                  
-                  return (
-                    <tr key={item.producto_id} style={{ opacity: item.cantidad_pendiente === 0 ? 0.5 : 1 }}>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
-                        <input
-                          type="checkbox"
-                          checked={!!seleccionado}
-                          onChange={() => handleToggleItem(item)}
-                          disabled={item.cantidad_pendiente === 0}
-                        />
-                      </td>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0' }}>
-                        {item.producto_nombre}
-                        {item.unidad_medida !== 'unidad' && ` (${item.unidad_medida})`}
-                      </td>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
-                        {item.cantidad_solicitada}
-                      </td>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
-                        {item.cantidad_entregada}
-                      </td>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
-                        <strong>{item.cantidad_pendiente}</strong>
-                      </td>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
-                        <span className={item.stock_actual > 0 ? 'badge' : 'badge badge-error'}>
-                          {item.stock_actual}
-                        </span>
-                      </td>
-                      <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
-                        {seleccionado ? (
+            <div className="table-scroll-wrap" style={{ marginBottom: 16 }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                <thead>
+                  <tr style={{ background: '#f1f5fa' }}>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'left', width: 40 }}>Sel.</th>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'left' }}>Producto</th>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Solicitado</th>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Entregado</th>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Pendiente</th>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>Stock Actual</th>
+                    <th style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center', width: 120 }}>A Retirar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedPedido.items.map(item => {
+                    const seleccionado = itemsSeleccionados.find(i => i.producto_id === item.producto_id)
+                    const maximoRetirable = Math.min(item.cantidad_pendiente, item.stock_actual)
+                    
+                    return (
+                      <tr key={item.producto_id} style={{ opacity: item.cantidad_pendiente === 0 ? 0.5 : 1 }}>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
                           <input
-                            type="number"
-                            min="1"
-                            max={maximoRetirable}
-                            value={seleccionado.cantidad}
-                            onChange={(e) => handleCantidadChange(item.producto_id, e.target.value)}
-                            style={{ width: 80, margin: 0, padding: '4px 8px' }}
+                            type="checkbox"
+                            checked={!!seleccionado}
+                            onChange={() => handleToggleItem(item)}
+                            disabled={item.cantidad_pendiente === 0}
                           />
-                        ) : (
-                          '-'
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                        </td>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0' }}>
+                          {item.producto_nombre}
+                          {item.unidad_medida !== 'unidad' && ` (${item.unidad_medida})`}
+                        </td>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
+                          {item.cantidad_solicitada}
+                        </td>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
+                          {item.cantidad_entregada}
+                        </td>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
+                          <strong>{item.cantidad_pendiente}</strong>
+                        </td>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
+                          <span className={item.stock_actual > 0 ? 'badge' : 'badge badge-error'}>
+                            {item.stock_actual}
+                          </span>
+                        </td>
+                        <td style={{ padding: 10, border: '1px solid #e0e0e0', textAlign: 'center' }}>
+                          {seleccionado ? (
+                            <input
+                              type="number"
+                              min="1"
+                              max={maximoRetirable}
+                              value={seleccionado.cantidad}
+                              onChange={(e) => handleCantidadChange(item.producto_id, e.target.value)}
+                              style={{ width: 80, margin: 0, padding: '4px 8px' }}
+                            />
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
 
             {itemsSeleccionados.length > 0 && (
               <div style={{ background: '#f0f7ff', padding: 12, borderRadius: 6, marginBottom: 16 }}>
@@ -329,7 +331,7 @@ export default function RetirarPedidoAnual({ onSuccess, onCancel }) {
               </div>
             )}
 
-            <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+            <div className="responsive-grid-2-sm" style={{ gap: 16, marginBottom: 16 }}>
               <div>
                 <label>Cargo de quien retira *</label>
                 <select 
@@ -354,7 +356,7 @@ export default function RetirarPedidoAnual({ onSuccess, onCancel }) {
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+            <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button 
                 type="button" 
                 className="secondary" 

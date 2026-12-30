@@ -33,6 +33,7 @@ export default function IngresoModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed',
         inset: 0,
@@ -48,7 +49,7 @@ export default function IngresoModal({
       }}
       onClick={e => { if (e.target === e.currentTarget) setIngresoModalOpen(false) }}
     >
-      <div style={{
+      <div className="custom-modal-sheet" style={{
         background: '#ffffff',
         borderRadius: 20,
         width: 'min(900px, 100%)',
@@ -62,7 +63,7 @@ export default function IngresoModal({
       }}>
 
         {/* Header */}
-        <div style={{
+        <div className="custom-modal-header" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -115,7 +116,7 @@ export default function IngresoModal({
         </div>
 
         {/* Body */}
-        <div style={{ padding: '20px 24px', flex: 1 }}>
+        <div className="custom-modal-body" style={{ padding: '20px 24px', flex: 1 }}>
           {cloneSourceInfo?.tipo === 'ingreso' && (
             <div style={{
               marginBottom: 16,
@@ -143,7 +144,7 @@ export default function IngresoModal({
             </div>
 
             {/* Row 1: Producto + Origen */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+            <div className="responsive-grid-2-sm" style={{ marginBottom: 12 }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Producto *</label>
                 <SelectorTrigger
@@ -207,7 +208,7 @@ export default function IngresoModal({
             </div>
 
             {/* Row 2: Cantidad + Estado + Vencimiento + Botón */}
-            <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr 1fr auto', gap: 12, alignItems: 'end' }}>
+            <div className="mov-add-row-ingreso">
               <div>
                 <label style={{ display: 'block', fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: 5 }}>Cantidad *</label>
                 <input
@@ -267,8 +268,8 @@ export default function IngresoModal({
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {loteIngreso.map((item, idx) => (
-                  <div key={idx} style={{
-                    display: 'flex', alignItems: 'center', gap: 12, padding: '11px 16px',
+                  <div key={idx} className="mov-lote-item" style={{
+                    padding: '11px 16px',
                     background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10,
                     borderLeft: '3px solid #10b981',
                   }}>
@@ -377,7 +378,7 @@ export default function IngresoModal({
         </div>
 
         {/* Footer */}
-        <div style={{
+        <div className="custom-modal-footer" style={{
           display: 'flex', justifyContent: 'space-between', alignItems: 'center',
           padding: '16px 24px', borderTop: '1px solid #e2e8f0',
           background: '#f8fafc', borderRadius: '0 0 20px 20px', flexShrink: 0, gap: 12,
@@ -388,7 +389,7 @@ export default function IngresoModal({
               : <span>Agregá al menos un producto para continuar</span>
             }
           </div>
-          <div style={{ display: 'flex', gap: 10 }}>
+          <div className="custom-modal-footer-actions">
             <button
               type="button"
               className="secondary"

@@ -5,6 +5,8 @@
   border-radius: 8px;
   border: 1px solid var(--border);
   min-height: 300px;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
 }
@@ -44,7 +46,8 @@
   }
 
   .chart-wrapper {
-    min-height: 190px;
+    height: 220px;
+    min-height: 200px;
   }
 }
 

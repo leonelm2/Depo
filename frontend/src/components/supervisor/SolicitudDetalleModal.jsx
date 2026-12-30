@@ -55,7 +55,7 @@ export default function SolicitudDetalleModal({
         </div>
 
         <div className="sv-modal-body-scroll">
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 0.9fr) 1.4fr', gap: 18 }}>
+        <div className="sv-detalle-split">
           <div>
             <h4 style={{ marginTop: 0 }}>Solicitudes</h4>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -90,6 +90,7 @@ export default function SolicitudDetalleModal({
 
             <h4 style={{ marginTop: 16 }}>Detalle del pedido</h4>
             {selected.items?.length > 0 ? (
+              <div className="table-scroll-wrap">
               <table className="sv-historial-table">
                 <thead>
                   <tr>
@@ -106,6 +107,7 @@ export default function SolicitudDetalleModal({
                   ))}
                 </tbody>
               </table>
+              </div>
             ) : (
               <p style={{ color: 'var(--muted)' }}>{selected.producto || 'Sin detalle de productos.'}</p>
             )}
@@ -136,7 +138,7 @@ export default function SolicitudDetalleModal({
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
           <h4 style={{ marginTop: 20 }}>Historial de pedidos de la escuela</h4>
           <div>
             <button className="secondary" style={{ marginLeft: 8 }} onClick={() => setShowConsumoPanel(true)}>
@@ -149,6 +151,7 @@ export default function SolicitudDetalleModal({
         ) : historial.length === 0 ? (
           <p style={{ color: 'var(--muted)' }}>Sin historial disponible.</p>
         ) : (
+          <div className="table-scroll-wrap">
           <table className="sv-historial-table">
             <thead>
               <tr>
@@ -169,6 +172,7 @@ export default function SolicitudDetalleModal({
               ))}
             </tbody>
           </table>
+          </div>
         )}
         </div>
 

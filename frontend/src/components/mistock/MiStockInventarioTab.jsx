@@ -24,7 +24,7 @@ export default function MiStockInventarioTab({
         borderRadius: 10,
         padding: '10px 14px',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 240 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 200px', minWidth: 0 }}>
           <input
             type="text"
             placeholder="Buscar producto por nombre..."
@@ -44,7 +44,7 @@ export default function MiStockInventarioTab({
           )}
         </div>
 
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
           {[
             { key: 'todos', label: 'Todos' },
             { key: 'con_stock', label: 'En stock' },

@@ -51,12 +51,12 @@ export default function ZonasDistribucionView({
     <section>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
         <button className="secondary" onClick={() => setDetalleZona(null)} disabled={saving}>Volver a zonas</button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', maxWidth: '100%' }}>
           <label style={{ fontSize: '0.85rem' }}>Depósito de origen:</label>
           <select
             value={selectedDeposito}
             onChange={(e) => setSelectedDeposito(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: 8, minWidth: 220 }}
+            style={{ padding: '8px 12px', borderRadius: 8, minWidth: 0, width: 'min(260px, 100%)' }}
           >
             {depositos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
           </select>
@@ -84,6 +84,7 @@ export default function ZonasDistribucionView({
             </div>
           </div>
 
+          <div className="table-scroll-wrap">
           <table style={{ marginBottom: 0 }}>
             <thead>
               <tr style={{ background: '#f8fafc' }}>
@@ -123,6 +124,7 @@ export default function ZonasDistribucionView({
               })}
             </tbody>
           </table>
+          </div>
         </div>
       ))}
 

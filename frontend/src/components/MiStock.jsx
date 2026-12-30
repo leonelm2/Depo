@@ -158,7 +158,7 @@ export default function MiStock() {
       {/* ── TARJETAS MÉTRICAS (Balanceadas, fondo blanco neutro, tipografía sobria) ── */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))',
         gap: 12,
       }}>
         {/* 1. Stock disponible en escuela */}

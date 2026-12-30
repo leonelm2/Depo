@@ -31,25 +31,25 @@ export default function RecepcionHistorialSection({
       </div>
 
       {/* Filtros Historial */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-        gap: 12,
-        padding: 16,
-        background: '#f8fafc',
-        borderRadius: 10,
-        marginBottom: 20,
-        border: '1px solid var(--border)'
-      }}>
-        <div>
+      <div
+        className="mov-filters-bar"
+        style={{
+          padding: 16,
+          background: '#f8fafc',
+          borderRadius: 10,
+          marginBottom: 20,
+          border: '1px solid var(--border)'
+        }}
+      >
+        <div className="mov-filter-field">
           <label style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600, letterSpacing: 0.3 }}>Desde</label>
           <input type="date" value={filterDesde} onChange={e => setFilterDesde(e.target.value)} style={{ margin: 0 }} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600, letterSpacing: 0.3 }}>Hasta</label>
           <input type="date" value={filterHasta} onChange={e => setFilterHasta(e.target.value)} style={{ margin: 0 }} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+        <div className="mov-filter-actions">
           <button type="button" onClick={handleFilterApply} style={{ margin: 0, padding: '10px 16px', width: 'auto' }}>Filtrar</button>
           <button type="button" className="secondary" onClick={handleFilterClear} style={{ margin: 0, padding: '10px 16px', width: 'auto' }}>Limpiar</button>
         </div>
@@ -61,7 +61,7 @@ export default function RecepcionHistorialSection({
       ) : historialLotes.length === 0 ? (
         <div className="sv-empty-state">No se encontraron recepciones en el historial.</div>
       ) : (
-        <div style={{ overflowX: 'auto' }}>
+        <div className="table-scroll-wrap">
           <table>
             <thead>
               <tr style={{ background: '#f8fafc' }}>
@@ -109,7 +109,7 @@ export default function RecepcionHistorialSection({
                         </span>
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <div style={{ display: 'inline-flex', gap: 6, justifyContent: 'flex-end', width: '100%' }}>
+                        <div style={{ display: 'inline-flex', gap: 6, justifyContent: 'flex-end', width: '100%', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             className="secondary"
@@ -138,6 +138,7 @@ export default function RecepcionHistorialSection({
                             <h4 style={{ margin: '0 0 12px 0', fontSize: '0.95rem', color: 'var(--dark)' }}>
                               Detalle de Productos Recibidos
                             </h4>
+                            <div className="table-scroll-wrap">
                             <table style={{ margin: 0, background: '#fff' }}>
                               <thead>
                                 <tr style={{ background: '#f1f5f9' }}>
@@ -213,6 +214,7 @@ export default function RecepcionHistorialSection({
                                 })}
                               </tbody>
                             </table>
+                            </div>
                           </div>
                         </td>
                       </tr>

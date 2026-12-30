@@ -301,7 +301,7 @@ export default function Bajas() {
             Registro de mercadería dañada, descartada o dada de baja del stock
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             type="button"
             className="secondary"

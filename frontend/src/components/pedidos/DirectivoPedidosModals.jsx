@@ -21,10 +21,11 @@ export default function DirectivoPedidosModals({
       {/* Modal nuevo pedido */}
       {modalOpen && (
         <div
+          className="custom-modal-overlay"
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}
           onClick={e => { if (e.target === e.currentTarget) setModalOpen(false) }}
         >
-          <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(760px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="custom-modal-sheet custom-modal-body" style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(760px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
             <h3 style={{ marginTop: 0 }}>
               Nueva {tab === 'anual' ? 'Solicitud Anual' : 'Solicitud de Refuerzos'}
             </h3>
@@ -83,7 +84,7 @@ export default function DirectivoPedidosModals({
                           El kit asignado no tiene productos configurados.
                         </div>
                       ) : (
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', gap: 10 }}>
+                        <div className="refuerzo-item-grid">
                           {(kitAsignado.items || []).map((item) => (
                             <div key={`${kitAsignado.id}-${item.producto_id}`} style={{ display: 'contents' }}>
                               <div style={{ padding: '10px 12px', border: '1px solid var(--border)', borderRadius: 8, background: '#fff' }}>
@@ -129,7 +130,7 @@ export default function DirectivoPedidosModals({
                   style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', fontFamily: 'inherit', fontSize: '0.9rem', resize: 'vertical' }}
                 />
               </div>
-              <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div className="mobile-stack" style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button type="button" className="secondary" onClick={() => { setModalOpen(false); setForm({ kit_id: '', cantidad: '1', notas: '', items: {} }) }}>
                   Cancelar
                 </button>
@@ -202,7 +203,7 @@ export default function DirectivoPedidosModals({
               )}
             </div>
 
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+            <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button
                 type="button"
                 className="secondary"

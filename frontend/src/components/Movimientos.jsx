@@ -144,7 +144,7 @@ export default function Movimientos() {
         <h3>Historial de Movimientos</h3>
 
         {/* ===== TABS ===== */}
-        <div style={{ display: 'flex', gap: 0, marginBottom: 16, borderBottom: '2px solid #e5e7eb' }}>
+        <div className="mov-tabs">
           <button
             type="button"
             onClick={() => { m.setHistorialTab('movimientos'); m.loadMovimientos() }}

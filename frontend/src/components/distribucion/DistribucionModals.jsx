@@ -11,13 +11,14 @@ export function DespachoLoteModal({
   if (!loteDespachoModal) return null
 
   return (
-    <div style={{
+    <div className="custom-modal-overlay" style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex',
       alignItems: 'center', justifyContent: 'center', padding: 20
     }}>
-      <div style={{
+      <div className="custom-modal-sheet custom-modal-body" style={{
         background: '#fff', borderRadius: 12, width: '100%', maxWidth: 520,
+        maxHeight: '90dvh', overflowY: 'auto',
         padding: 24, boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
       }}>
         <h3 style={{ marginTop: 0, borderBottom: '2px solid #0284c7', paddingBottom: 10, color: '#0284c7' }}>
@@ -51,7 +52,7 @@ export function DespachoLoteModal({
           />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <div className="mobile-stack" style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
           <button type="button" className="secondary" onClick={() => setLoteDespachoModal(null)} disabled={savingEnvio}>
             Cancelar
           </button>
@@ -80,14 +81,14 @@ export function ResultadoEntregaModal({
   if (!loteResultadoModal) return null
 
   return (
-    <div style={{
+    <div className="custom-modal-overlay" style={{
       position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
       background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex',
       alignItems: 'center', justifyContent: 'center', padding: 20
     }}>
-      <div style={{
+      <div className="custom-modal-sheet custom-modal-body" style={{
         background: '#fff', borderRadius: 12, width: '100%', maxWidth: 780,
-        maxHeight: '90vh', overflowY: 'auto', padding: 24, boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
+        maxHeight: '90dvh', overflowY: 'auto', padding: 24, boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)'
       }}>
         <h3 style={{ marginTop: 0, borderBottom: '2px solid var(--primary)', paddingBottom: 10 }}>
           Registrar Resultado de Entrega en Escuela - Lote #{loteResultadoModal.lote_id}
@@ -144,6 +145,7 @@ export function ResultadoEntregaModal({
             {loteItemsResultado.map(inst => (
               <div key={inst.id_institucion} style={{ border: '1px solid #fee2e2', borderRadius: 8, padding: 12, marginBottom: 12, background: '#fff5f5' }}>
                 <strong style={{ fontSize: '0.95rem' }}>{inst.institucion_nombre}</strong>
+                <div className="table-scroll-wrap">
                 <table style={{ marginTop: 8, marginBottom: 0 }}>
                   <thead>
                     <tr style={{ background: '#fee2e2' }}>
@@ -216,6 +218,7 @@ export function ResultadoEntregaModal({
                     })}
                   </tbody>
                 </table>
+                </div>
               </div>
             ))}
           </div>
@@ -232,7 +235,7 @@ export function ResultadoEntregaModal({
           />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <div className="mobile-stack" style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
           <button type="button" className="secondary" onClick={() => setLoteResultadoModal(null)} disabled={savingEnvio}>
             Cancelar
           </button>

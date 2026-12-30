@@ -183,8 +183,8 @@ export function AssignSupervisorModal({
   if (!modalOpen) return null
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-      <div className="card fade-in" style={{ padding: 28, borderRadius: 16, minWidth: 420, maxWidth: '90%', minHeight: 'auto', boxShadow: 'var(--shadow-premium)' }}>
+    <div className="custom-modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
+      <div className="card fade-in custom-modal-sheet custom-modal-body" style={{ padding: 28, borderRadius: 16, width: 'min(480px, 100%)', minWidth: 0, minHeight: 'auto', maxHeight: '90dvh', overflowY: 'auto', boxShadow: 'var(--shadow-premium)' }}>
         <h4 style={{ margin: '0 0 8px 0', fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: 8 }}>
           <ActionIcon name="usuario" size={20} /> Asignar Supervisor
         </h4>
@@ -236,7 +236,7 @@ export function AssignSupervisorModal({
             ))}
           </div>
         )}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+        <div className="mobile-stack" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
           <button
             className="secondary"
             onClick={() => {

@@ -70,11 +70,13 @@ function RemitosModal({ lic, token, onClose }) {
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 1000,
         display: 'flex', alignItems: 'flex-start', justifyContent: 'center', overflowY: 'auto', padding: '32px 16px' }}
       onClick={e => { if (e.target === e.currentTarget) onClose() }}
     >
-      <div style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 780,
+      <div className="custom-modal-sheet custom-modal-body" style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 780,
+        maxHeight: '90dvh', overflowY: 'auto',
         boxShadow: '0 20px 60px rgba(0,0,0,0.18)', padding: 28, position: 'relative' }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 20 }}>
@@ -103,7 +105,7 @@ function RemitosModal({ lic, token, onClose }) {
               return (
                 <div key={remito.id} style={{ border: '1px solid #e2e8f0', borderRadius: 10, overflow: 'hidden' }}>
                   {/* Remito header row */}
-                  <div style={{ display: 'flex', alignItems: 'stretch', background: '#f8fafc' }}>
+                  <div style={{ display: 'flex', alignItems: 'stretch', background: '#f8fafc', flexWrap: 'wrap' }}>
                     <button
                       onClick={() => setExpanded(isOpen ? null : remito.id)}
                       style={{ flex: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -222,7 +224,7 @@ function ProgressBar({ total, recibido }) {
   const done = pct >= 100
   const color = done ? '#16a34a' : '#f97316'
   return (
-    <div style={{ minWidth: 180 }}>
+    <div style={{ minWidth: 0, flex: '1 1 160px' }}>
       <div style={{
         background: '#e5e7eb',
         borderRadius: 6,

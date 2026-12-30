@@ -356,24 +356,26 @@ export default function ProductKitsManager() {
                   paddingTop: 16,
                   animation: 'fadeIn 0.2s ease-out'
                 }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                    <thead>
-                      <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
-                        <th style={{ textAlign: 'left', padding: '10px 12px', color: '#475569', fontWeight: 600, fontSize: '0.85rem' }}>Producto</th>
-                        <th style={{ textAlign: 'center', padding: '10px 12px', color: '#475569', fontWeight: 600, fontSize: '0.85rem' }}>Cantidad</th>
-                        <th style={{ textAlign: 'left', padding: '10px 12px', color: '#475569', fontWeight: 600, fontSize: '0.85rem' }}>Unidad</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(kit.items || []).map((item) => (
-                        <tr key={`${kit.id}-${item.producto_id}`} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '10px 12px', color: '#334155' }}>{item.producto_nombre}</td>
-                          <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: 600, color: '#1e3a8a' }}>{item.cantidad}</td>
-                          <td style={{ padding: '10px 12px', color: '#64748b' }}>{item.unidad_medida || 'unidad'}</td>
+                  <div className="table-scroll-wrap">
+                    <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                      <thead>
+                        <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0' }}>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#475569', fontWeight: 600, fontSize: '0.85rem' }}>Producto</th>
+                          <th style={{ textAlign: 'center', padding: '10px 12px', color: '#475569', fontWeight: 600, fontSize: '0.85rem' }}>Cantidad</th>
+                          <th style={{ textAlign: 'left', padding: '10px 12px', color: '#475569', fontWeight: 600, fontSize: '0.85rem' }}>Unidad</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {(kit.items || []).map((item) => (
+                          <tr key={`${kit.id}-${item.producto_id}`} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <td style={{ padding: '10px 12px', color: '#334155' }}>{item.producto_nombre}</td>
+                            <td style={{ padding: '10px 12px', textAlign: 'center', fontWeight: 600, color: '#1e3a8a' }}>{item.cantidad}</td>
+                            <td style={{ padding: '10px 12px', color: '#64748b' }}>{item.unidad_medida || 'unidad'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </article>

@@ -92,7 +92,7 @@ export default function SupervisorStatsDashboard({ onNavigate }) {
       </div>
 
       {/* Accesos rápidos */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 24 }}>
         <button type="button" className="secondary" style={{ padding: '12px 14px', minHeight: 'auto' }} onClick={() => onNavigate?.('mis-escuelas')}>
           Ver Mis Escuelas
         </button>
@@ -107,7 +107,7 @@ export default function SupervisorStatsDashboard({ onNavigate }) {
       {/* Tarjetas de Métricas */}
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', 
         gap: '20px', 
         marginBottom: '32px' 
       }}>
@@ -136,7 +136,7 @@ export default function SupervisorStatsDashboard({ onNavigate }) {
       {/* Resumen Operativo */}
       <div className="card" style={{ padding: '20px', borderRadius: '14px', border: '1px solid #e2e8f0', marginBottom: '24px', minHeight: 'auto' }}>
         <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', color: '#0f172a' }}>Resumen Operativo</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 }}>
           <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 10, padding: '12px 14px' }}>
             <div style={{ color: '#64748b', fontSize: '0.8rem', fontWeight: 700 }}>ESCUELAS GESTIONADAS</div>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: '#0f172a', marginTop: 4 }}>{resumen.gestionadas}</div>
@@ -197,7 +197,7 @@ export default function SupervisorStatsDashboard({ onNavigate }) {
       </div>
 
       {/* Listas de Movimientos Recientes */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+      <div className="dashboard-charts-grid">
         {/* Pedidos Recientes */}
         <div className="card" style={{ padding: '24px', borderRadius: '12px', border: '1px solid #e2e8f0', minHeight: 'auto' }}>
           <h3 style={{ margin: '0 0 16px 0', fontSize: '1.1rem', color: '#1e293b' }}>Últimas Solicitudes</h3>

@@ -38,15 +38,16 @@ export function MovimientoDetalleModal({
 
   return (
     <div
-      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100 }}
+      className="custom-modal-overlay"
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1100, padding: 16 }}
       onClick={e => { if (e.target === e.currentTarget) setDetalleModalOpen(false) }}
     >
-      <div style={{ background: '#fff', padding: 20, borderRadius: 8, width: 'min(720px, 100%)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+      <div className="custom-modal-sheet custom-modal-body" style={{ background: '#fff', padding: 20, borderRadius: 8, width: 'min(720px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, gap: 10 }}>
           <h3 style={{ margin: 0 }}>Detalle del Movimiento</h3>
-          <button type="button" className="secondary" onClick={() => setDetalleModalOpen(false)}>✕ Cerrar</button>
+          <button type="button" className="secondary" onClick={() => setDetalleModalOpen(false)} style={{ width: 'auto', margin: 0, flexShrink: 0 }}>✕ Cerrar</button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 12 }}>
+        <div className="responsive-grid-2-sm" style={{ marginBottom: 12 }}>
           <div><strong>Proveedor:</strong><div>{detalleData.proveedor || '-'}</div></div>
           <div><strong>Depósito:</strong><div>{detalleData.deposito || '-'}</div></div>
           <div style={{ gridColumn: '1 / -1' }}>
@@ -83,9 +84,9 @@ export function MovimientoDetalleModal({
           <h4 style={{ marginTop: 0 }}>Productos</h4>
           <ul>
             {detalleData.productos.map((p, idx) => (
-              <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid #eee' }}>
+              <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid #eee' }}>
                 <span>{p.producto_nombre || '-'} — Cantidad: {p.cantidad}</span>
-                <div style={{ display: 'flex', gap: 8 }}>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" className="secondary" onClick={() => printMovimiento(p, instituciones, productos)} style={{ width: 'auto', margin: 0, padding: '4px 10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                     <ActionIcon name="imprimir" size={14} />
                     Imprimir

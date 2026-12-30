@@ -40,7 +40,7 @@ export default function ComprasAdjudicacionSection({
       </div>
 
       {licitacionesActivas.length > 0 && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 420px) 1fr', gap: 12, alignItems: 'end', marginBottom: 16 }}>
+        <div className="compras-adjudicacion-header">
           <div>
             <label>Licitación activa</label>
             <select value={selectedLicitacionId} onChange={(e) => setSelectedLicitacionId(e.target.value)}>
@@ -189,7 +189,7 @@ export default function ComprasAdjudicacionSection({
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 14 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginBottom: 14 }}>
                     <div style={{ padding: 10, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
                       <div style={{ color: 'var(--muted)', fontSize: '0.8rem' }}>Productos</div>
                       <div style={{ fontWeight: 800 }}>{licitacion.total_items_snapshot || 0}</div>

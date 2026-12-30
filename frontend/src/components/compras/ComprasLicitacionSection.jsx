@@ -172,7 +172,8 @@ export default function ComprasLicitacionSection({
                 border: '1px solid var(--border)',
                 fontSize: '0.85rem',
                 outline: 'none',
-                minWidth: '200px',
+                minWidth: 0,
+                width: '100%',
                 maxWidth: '300px'
               }}
             />

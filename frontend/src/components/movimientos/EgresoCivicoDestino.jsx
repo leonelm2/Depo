@@ -31,7 +31,7 @@ export default function EgresoCivicoDestino({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Selector Tipo de Destino (Áreas vs Escuelas) */}
-      <div style={{ display: 'flex', gap: 8, background: '#e2e8f0', padding: 4, borderRadius: 10 }}>
+      <div style={{ display: 'flex', gap: 8, background: '#e2e8f0', padding: 4, borderRadius: 10, flexWrap: 'wrap' }}>
         {[
           { key: 'dependencia', icon: '🏛️', label: 'Áreas / Dependencias' },
           { key: 'escuela', icon: '🏫', label: 'Escuelas / Instituciones' },
@@ -73,7 +73,7 @@ export default function EgresoCivicoDestino({
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="responsive-grid-2-sm">
             <div>
               <label style={labelStyle}>Persona que retira / recibe</label>
               <input
@@ -98,7 +98,7 @@ export default function EgresoCivicoDestino({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="responsive-grid-2-sm">
             <div>
               <label style={labelStyle}>Nivel Educativo</label>
               <input
@@ -142,7 +142,7 @@ export default function EgresoCivicoDestino({
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="responsive-grid-2-sm">
             <div>
               <label style={labelStyle}>Persona que retira / recibe *</label>
               <input
@@ -165,7 +165,7 @@ export default function EgresoCivicoDestino({
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="responsive-grid-2-sm">
             <div>
               <label style={labelStyle}>Ubicación interna (Piso / Núcleo / Oficina)</label>
               <input

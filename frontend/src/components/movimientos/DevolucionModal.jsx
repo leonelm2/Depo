@@ -27,15 +27,16 @@ export default function DevolucionModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.60)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16, overflowY: 'auto'
       }}
       onClick={e => { if (e.target === e.currentTarget) setDevolucionModalOpen(false) }}
     >
-      <div style={{
+      <div className="custom-modal-sheet" style={{
         background: '#ffffff', borderRadius: 20, width: 'min(900px, 100%)', maxHeight: '92vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 60px -12px rgba(15,23,42,0.25)', border: '1px solid #e2e8f0', animation: 'modalSlideUp 0.25s ease-out'
       }}>
-        <div style={{
+        <div className="custom-modal-header" style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 24px', borderBottom: '1px solid #e2e8f0', background: 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)', borderRadius: '20px 20px 0 0', flexShrink: 0
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -68,7 +69,7 @@ export default function DevolucionModal({
           >✕</button>
         </div>
 
-        <div style={{ padding: '20px 24px', flex: 1 }}>
+        <div className="custom-modal-body" style={{ padding: '20px 24px', flex: 1 }}>
           {cloneSourceInfo?.tipo === 'devolucion' && (
             <div style={{
               marginBottom: 16,
@@ -172,10 +173,10 @@ export default function DevolucionModal({
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {loteDevolucion.map((item, i) => (
-                    <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#fff', border: '1px solid #e2e8f0', padding: '12px 16px', borderRadius: 10 }}>
-                      <div style={{ flex: 1, paddingRight: 16 }}>
+                    <div key={i} className="mov-lote-item" style={{ justifyContent: 'space-between', background: '#fff', border: '1px solid #e2e8f0', padding: '12px 16px', borderRadius: 10 }}>
+                      <div style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
                         <div style={{ fontWeight: 600, color: '#0f172a', fontSize: '0.9rem', marginBottom: 8 }}>{item.nombre}</div>
-                        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                             <label style={{ fontSize: '0.72rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase' }}>Cant:</label>
                             <input
@@ -214,8 +215,8 @@ export default function DevolucionModal({
           </form>
         </div>
 
-        <div style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', borderRadius: '0 0 20px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <div className="custom-modal-footer" style={{ padding: '16px 24px', borderTop: '1px solid #e2e8f0', background: '#f8fafc', borderRadius: '0 0 20px 20px' }}>
+          <div className="custom-modal-footer-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
             <button type="button" onClick={() => setDevolucionModalOpen(false)} className="secondary">Cancelar</button>
             <button
               type="button"

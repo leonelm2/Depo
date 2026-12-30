@@ -333,7 +333,7 @@ export default function Instituciones({ supervisorMode = false }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, borderBottom: '1px solid var(--border)' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16, borderBottom: '1px solid var(--border)' }}>
         <button 
           className={activeTab === 'listado' ? '' : 'secondary'}
           style={{ borderRadius: '8px 8px 0 0', margin: 0, padding: '10px 20px', borderBottom: activeTab === 'listado' ? '2px solid var(--blue)' : 'none' }}

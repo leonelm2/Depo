@@ -32,12 +32,12 @@ export default function DashboardCharts({ stats }) {
         </div>
       </div>
 
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px', marginTop: '16px' }}>
+      <div className="dashboard-charts-grid">
         {/* Gráfico de Estado de Stock */}
         <div className="chart-container">
           <h4>Distribución de Stock</h4>
           <div className="chart-wrapper">
-            <ResponsiveContainer width="100%" height={260} minWidth={0} minHeight={250}>
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <PieChart>
                 <Pie
                   data={productData}
@@ -63,7 +63,7 @@ export default function DashboardCharts({ stats }) {
         <div className="chart-container">
           <h4>Movimientos del Mes</h4>
           <div className="chart-wrapper">
-            <ResponsiveContainer width="100%" height={260} minWidth={0} minHeight={250}>
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <BarChart data={movData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e0e0e0" />
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'var(--muted)' }} />

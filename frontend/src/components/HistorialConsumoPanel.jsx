@@ -113,7 +113,7 @@ export default function HistorialConsumoPanel({ institucionId, institucionNombre
   return (
     <div style={{ padding: '20px 0' }}>
       {/* Encabezado */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
           <h2 style={{ margin: 0, fontSize: '1.5rem', color: '#1e293b' }}>Historial de Consumo</h2>
           <p style={{ margin: '4px 0 0 0', color: '#64748b', fontSize: '0.95rem' }}>
@@ -130,7 +130,7 @@ export default function HistorialConsumoPanel({ institucionId, institucionNombre
       {/* Resumen */}
       <div style={{ 
         display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', 
         gap: 16, 
         marginBottom: 32 
       }}>
@@ -190,7 +190,7 @@ export default function HistorialConsumoPanel({ institucionId, institucionNombre
           <h3 style={{ fontSize: '1.1rem', color: '#1e293b', marginBottom: 16 }}>
             Consumo Histórico por Producto
           </h3>
-          <div style={{ overflowX: 'auto' }}>
+          <div className="table-scroll-wrap" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: '#f8fafc' }}>
@@ -227,7 +227,7 @@ export default function HistorialConsumoPanel({ institucionId, institucionNombre
         {pedidos.length === 0 ? (
           <p style={{ color: '#64748b', fontStyle: 'italic' }}>No hay pedidos anteriores registrados.</p>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="table-scroll-wrap" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: '#f8fafc' }}>
@@ -264,7 +264,7 @@ export default function HistorialConsumoPanel({ institucionId, institucionNombre
         {movimientos.length === 0 ? (
           <p style={{ color: '#64748b', fontStyle: 'italic' }}>No hay movimientos de entrega registrados.</p>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
+          <div className="table-scroll-wrap" style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
                 <tr style={{ background: '#f8fafc' }}>

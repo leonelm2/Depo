@@ -199,7 +199,7 @@ export default function DirectivoPedidoAnualHero({
             <div style={{ fontSize: '0.92rem', fontWeight: 800, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: 12 }}>
               Insumos asignados a tu escuela en este pedido:
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: 14 }}>
               {(pedidoAnualVigente.items || []).map((it, idx) => (
                 <div key={idx} style={{
                   background: '#ffffff',

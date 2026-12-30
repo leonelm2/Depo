@@ -286,10 +286,10 @@ export default function Depositos() {
       {depositoSeleccionado && (
         <div className="grid-depositos" style={{ display: 'grid', gridTemplateColumns: '3fr 1.2fr', gap: '24px' }}>
           {/* Panel Principal: Stock */}
-          <div className="card" style={{ padding: '24px' }}>
+          <div className="card depositos-card" style={{ padding: '24px', minWidth: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
               <h3 style={{ margin: 0 }}>Inventario Actual</h3>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap' }}>
+              <div className="depositos-actions">
                 {puedeOperarEnDeposito && (
                   <>
                     <button className="primary" onClick={() => { setModalType('ingreso'); setForm({ ...form, id_producto: '', cantidad: '' }) }} style={{ width: 'auto', padding: '8px 14px', fontSize: '0.85rem', display: 'inline-flex', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', flex: '0 0 auto' }}>
@@ -315,7 +315,7 @@ export default function Depositos() {
             {loading ? (
               <div style={{ textAlign: 'center', padding: '40px' }}>Cargando inventario...</div>
             ) : (
-              <div className="table-responsive">
+              <div className="table-scroll-wrap">
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ borderBottom: '2px solid #f1f5f9', textAlign: 'left' }}>
@@ -367,8 +367,8 @@ export default function Depositos() {
           </div>
 
           {/* Panel Lateral: Información y Actividad */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-            <div className="card" style={{ padding: '20px', background: 'linear-gradient(to bottom, #ffffff, #f8fafc)' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', minWidth: 0 }}>
+            <div className="card depositos-card" style={{ padding: '20px', background: 'linear-gradient(to bottom, #ffffff, #f8fafc)' }}>
               <h4 style={{ margin: '0 0 12px 0' }}>Detalles del Nodo</h4>
               <div style={{ fontSize: '0.85rem', lineHeight: '1.6' }}>
                 <div style={{ marginBottom: '8px' }}><strong>📍 Ubicación:</strong> {depositoSeleccionado.ubicacion}</div>
@@ -377,7 +377,7 @@ export default function Depositos() {
               </div>
             </div>
 
-            <div className="card" style={{ padding: '20px' }}>
+            <div className="card depositos-card" style={{ padding: '20px' }}>
               <h4 style={{ margin: '0 0 16px 0' }}>Actividad Reciente</h4>
               <div className="activity-list" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 {movimientos.map((m, i) => (

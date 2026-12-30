@@ -302,12 +302,12 @@ export default function RecepcionLicitacion() {
         <section>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20, gap: 16, flexWrap: 'wrap' }}>
             <button className="secondary" onClick={() => setDetalle(null)}>⬅ Volver al listado</button>
-            <div style={{ textAlign: 'right' }}>
+            <div style={{ textAlign: 'right', minWidth: 0, maxWidth: '100%' }}>
               <label style={{ display: 'block', fontSize: '0.85rem' }}>Depósito de destino:</label>
               <select 
                 value={selectedDeposito} 
                 onChange={e => setSelectedDeposito(e.target.value)}
-                style={{ padding: '8px 12px', borderRadius: 8, minWidth: 220 }}
+                style={{ padding: '8px 12px', borderRadius: 8, minWidth: 0, width: 'min(260px, 100%)' }}
                 disabled
               >
                 {depositos

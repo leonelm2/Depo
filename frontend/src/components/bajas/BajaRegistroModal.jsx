@@ -22,6 +22,7 @@ export default function BajaRegistroModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed', inset: 0,
         background: 'rgba(0, 0, 0, 0.5)',
@@ -30,13 +31,13 @@ export default function BajaRegistroModal({
       }}
       onClick={e => { if (e.target === e.currentTarget) setModalOpen(false) }}
     >
-      <div style={{
+      <div className="custom-modal-sheet" style={{
         background: '#fff', padding: 0, borderRadius: 14, width: 'min(660px, 100%)',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
         maxHeight: '90vh', overflowY: 'auto'
       }}>
         {/* Header */}
-        <div style={{
+        <div className="custom-modal-header" style={{
           padding: '18px 24px', borderBottom: '1px solid var(--border)',
           background: '#fef2f2', borderRadius: '14px 14px 0 0',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center'
@@ -55,7 +56,7 @@ export default function BajaRegistroModal({
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} style={{ padding: 24 }}>
+        <form className="custom-modal-body" onSubmit={handleSubmit} style={{ padding: 24 }}>
           <div className="grid" style={{ gap: 16 }}>
             {/* Depósito */}
             <div>
@@ -131,7 +132,7 @@ export default function BajaRegistroModal({
             {(parseInt(form.totalInspeccionado, 10) > 0 || parseInt(form.unidadesDanadas, 10) > 0) && (
               <div style={{ gridColumn: '1 / -1' }}>
                 <div style={{
-                  display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10,
+                  display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8,
                   padding: 14, borderRadius: 8, background: '#f8fafc',
                   border: '1px solid var(--border)'
                 }}>
@@ -204,7 +205,7 @@ export default function BajaRegistroModal({
           )}
 
           {/* Actions */}
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
+          <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 20 }}>
             <button type="button" className="secondary" onClick={() => setModalOpen(false)}>Cancelar</button>
             <button
               type="submit"

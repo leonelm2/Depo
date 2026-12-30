@@ -24,17 +24,17 @@ export default function BajasHistoryTable({
   return (
     <>
       {/* Filtros */}
-      <div style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))',
-        gap: 12,
-        padding: 16,
-        background: '#f8fafc',
-        borderRadius: 10,
-        marginBottom: 20,
-        border: '1px solid var(--border)'
-      }}>
-        <div>
+      <div
+        className="mov-filters-bar"
+        style={{
+          padding: 16,
+          background: '#f8fafc',
+          borderRadius: 10,
+          marginBottom: 20,
+          border: '1px solid var(--border)'
+        }}
+      >
+        <div className="mov-filter-field">
           <label style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600, letterSpacing: 0.3 }}>Depósito</label>
           <select value={filterDeposito} onChange={e => setFilterDeposito(e.target.value)} style={{ margin: 0 }}>
             <option value="">Todos</option>
@@ -43,7 +43,7 @@ export default function BajasHistoryTable({
             ))}
           </select>
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600, letterSpacing: 0.3 }}>Producto</label>
           <select value={filterProducto} onChange={e => setFilterProducto(e.target.value)} style={{ margin: 0 }}>
             <option value="">Todos</option>
@@ -52,22 +52,22 @@ export default function BajasHistoryTable({
             ))}
           </select>
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600, letterSpacing: 0.3 }}>Desde</label>
           <input type="date" value={filterDesde} onChange={e => setFilterDesde(e.target.value)} style={{ margin: 0 }} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600, letterSpacing: 0.3 }}>Hasta</label>
           <input type="date" value={filterHasta} onChange={e => setFilterHasta(e.target.value)} style={{ margin: 0 }} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+        <div className="mov-filter-actions">
           <button type="button" onClick={handleFilterApply} style={{ margin: 0, padding: '10px 16px', width: 'auto' }}>Filtrar</button>
           <button type="button" className="secondary" onClick={handleFilterClear} style={{ margin: 0, padding: '10px 16px', width: 'auto' }}>Limpiar</button>
         </div>
       </div>
 
       {/* Tabla de historial */}
-      <div style={{ overflowX: 'auto' }}>
+      <div className="table-scroll-wrap">
         <table>
           <thead>
             <tr>

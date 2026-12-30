@@ -88,13 +88,14 @@ export default function MiStockKitTab({
           </div>
 
           {/* Tablas: Pedido Anual y Refuerzos */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: 16 }}>
+          <div className="responsive-grid-2" style={{ gap: 16 }}>
             {/* Pedido Anual */}
             <div style={{
               background: '#ffffff',
               border: '1px solid #e2e8f0',
               borderRadius: 10,
               overflow: 'hidden',
+              minWidth: 0,
             }}>
               <div style={{
                 padding: '12px 16px',
@@ -165,6 +166,7 @@ export default function MiStockKitTab({
               border: '1px solid #e2e8f0',
               borderRadius: 10,
               overflow: 'hidden',
+              minWidth: 0,
             }}>
               <div style={{
                 padding: '12px 16px',

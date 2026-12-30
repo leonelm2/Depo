@@ -31,18 +31,15 @@ export default function SelectorTrigger({
 
       {hasSelection ? (
         <div
+          className="selector-trigger-selected"
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
             padding: '10px 14px',
             background: '#fff7ed',
             border: '1px solid #ffedd5',
             borderRadius: 8,
-            gap: 12
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflow: 'hidden' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflow: 'hidden', minWidth: 0, flex: 1 }}>
             <span style={{ fontWeight: 700, color: '#0f172a', fontSize: '0.92rem', whiteSpace: 'normal', wordBreak: 'break-word' }}>
               {getDisplayTitle(selectedItem)}
             </span>
@@ -53,7 +50,7 @@ export default function SelectorTrigger({
             )}
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, shrink: 0 }}>
+          <div className="selector-trigger-actions">
             <button
               type="button"
               onClick={onClick}

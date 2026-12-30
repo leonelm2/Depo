@@ -21,6 +21,7 @@ export default function DepositoPedidosModals({
     <>
       {canCreatePedido && createModalOpen && (
         <div
+          className="custom-modal-overlay"
           style={{
             position: 'fixed',
             inset: 0,
@@ -37,7 +38,7 @@ export default function DepositoPedidosModals({
             }
           }}
         >
-          <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(760px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="custom-modal-sheet custom-modal-body" style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(760px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
             <h3 style={{ marginTop: 0 }}>Nuevo pedido</h3>
             <form onSubmit={handleCreate} className="grid">
               <div>
@@ -63,7 +64,7 @@ export default function DepositoPedidosModals({
                   style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', fontFamily: 'inherit', fontSize: '0.9rem', resize: 'vertical' }}
                 />
               </div>
-              <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+              <div className="mobile-stack" style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button
                   type="button"
                   className="secondary"
@@ -83,6 +84,7 @@ export default function DepositoPedidosModals({
 
       {viewingPedido && (
         <div
+          className="custom-modal-overlay"
           style={{
             position: 'fixed',
             inset: 0,
@@ -99,7 +101,7 @@ export default function DepositoPedidosModals({
             }
           }}
         >
-          <div style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(500px, 100%)', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="custom-modal-sheet custom-modal-body" style={{ background: '#f9fafb', padding: 24, borderRadius: 10, width: 'min(500px, 100%)', maxHeight: '90dvh', overflowY: 'auto' }}>
             <h3 style={{ marginTop: 0 }}>Detalle del Pedido #{viewingPedido.id}</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div><b>Institución:</b> {viewingPedido.institucion || '-'}</div>
@@ -173,7 +175,7 @@ export default function DepositoPedidosModals({
               <div><strong>Cantidad:</strong> {pedidoACancelar.cantidad}</div>
             </div>
 
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+            <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
               <button
                 type="button"
                 className="secondary"

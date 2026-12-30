@@ -11,7 +11,7 @@ export function InstitucionesListadoTable({
   setAssignKitModal,
 }) {
   return (
-    <div style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 8, padding: 16, overflowX: 'auto' }}>
+    <div className="table-scroll-wrap" style={{ background: '#fff', border: '1px solid var(--border)', borderRadius: 8, padding: 16, overflowX: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
         <thead>
           <tr style={{ borderBottom: '2px solid var(--border)', textAlign: 'left' }}>
@@ -264,6 +264,7 @@ export function AssignKitModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{ 
         position: 'fixed', 
         inset: 0, 
@@ -277,12 +278,14 @@ export function AssignKitModal({
       }}
       onClick={(e) => { if (e.target === e.currentTarget) setAssignKitModal({ ...assignKitModal, open: false }) }}
     >
-      <div style={{ 
+      <div className="custom-modal-sheet custom-modal-body" style={{ 
         background: '#ffffff', 
         padding: 32, 
         borderRadius: 16, 
         width: '100%',
         maxWidth: '500px',
+        maxHeight: '90dvh',
+        overflowY: 'auto',
         boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
       }}>
         <h3 style={{ marginTop: 0, color: '#1e3a8a' }}>Asignar Kit</h3>
@@ -312,7 +315,7 @@ export function AssignKitModal({
               placeholder="0"
             />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+          <div className="mobile-stack" style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
             <button 
               type="button" 
               className="secondary" 

@@ -236,7 +236,7 @@ export default function Proveedores() {
         </div>
       )}
 
-      <div ref={printRef} style={{ overflowX: 'auto' }}>
+      <div ref={printRef} className="table-scroll-wrap" style={{ overflowX: 'auto' }}>
         <table>
           <thead>
             <tr>
@@ -292,15 +292,16 @@ export default function Proveedores() {
 
       {editModal && (
         <div
-          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
+          className="custom-modal-overlay"
+          style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}
           onClick={e => { if (e.target === e.currentTarget) setEditModal(null) }}
         >
-          <div style={{ background: 'white', padding: 32, borderRadius: 16, width: 'min(850px, 95%)', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="custom-modal-sheet custom-modal-body" style={{ background: 'white', padding: 32, borderRadius: 16, width: 'min(850px, 95%)', maxHeight: '90dvh', overflowY: 'auto' }}>
             <h2 style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 10 }}>
               <ActionIcon name="editar" size={24} /> Editar Proveedor
             </h2>
             
-            <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
+            <div className="responsive-grid-2" style={{ gap: 20 }}>
               <section>
                 <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: 8, marginBottom: 12 }}>Datos Fiscales</h4>
                 <div style={{ marginBottom: 12 }}>
@@ -343,7 +344,7 @@ export default function Proveedores() {
 
               <section style={{ gridColumn: '1 / -1' }}>
                 <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: 8, marginBottom: 12 }}>Categorización y Notas</h4>
-                <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                <div className="responsive-grid-2-sm" style={{ gap: 16 }}>
                   <div>
                     <label>Rubro / Actividad</label>
                     <input value={editModal.rubro} onChange={e => setEditModal({ ...editModal, rubro: e.target.value })} placeholder="Ej: Papelería" style={{ width: '100%' }} />
@@ -364,7 +365,7 @@ export default function Proveedores() {
               </section>
             </div>
 
-            <div style={{ display: 'flex', gap: 12, marginTop: 32, justifyContent: 'flex-end' }}>
+            <div className="mobile-stack" style={{ display: 'flex', gap: 12, marginTop: 32, justifyContent: 'flex-end' }}>
               <button className="secondary" onClick={() => setEditModal(null)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                 <ActionIcon name="cancelar" size={14} />
                 Cancelar
@@ -381,13 +382,14 @@ export default function Proveedores() {
 
       {formOpen && canCreate && (
         <div
+          className="custom-modal-overlay"
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}
           onClick={e => { if (e.target === e.currentTarget) setFormOpen(false) }}
         >
-          <div style={{ background: 'white', padding: 32, borderRadius: 16, width: 'min(850px, 95%)', maxHeight: '90vh', overflowY: 'auto' }}>
+          <div className="custom-modal-sheet custom-modal-body" style={{ background: 'white', padding: 32, borderRadius: 16, width: 'min(850px, 95%)', maxHeight: '90dvh', overflowY: 'auto' }}>
             <h2 style={{ marginBottom: 24 }}>🚀 Nuevo Proveedor</h2>
             <form onSubmit={handleCreate}>
-              <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 20 }}>
+              <div className="responsive-grid-2" style={{ gap: 20 }}>
                 <section>
                   <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: 8, marginBottom: 12 }}>Identificación</h4>
                   <div style={{ marginBottom: 12 }}>
@@ -422,7 +424,7 @@ export default function Proveedores() {
 
                 <section style={{ gridColumn: '1 / -1' }}>
                    <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: 8, marginBottom: 12 }}>Información Adicional</h4>
-                   <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                   <div className="responsive-grid-2-sm" style={{ gap: 16 }}>
                     <div>
                       <label>Rubro / Actividad</label>
                       <input type="text" value={form.rubro} onChange={e => setForm({ ...form, rubro: e.target.value })} />
@@ -439,7 +441,7 @@ export default function Proveedores() {
                 </section>
               </div>
 
-              <div style={{ display: 'flex', gap: 12, marginTop: 32, justifyContent: 'flex-end' }}>
+              <div className="mobile-stack" style={{ display: 'flex', gap: 12, marginTop: 32, justifyContent: 'flex-end' }}>
                 <button type="button" className="secondary" onClick={() => setFormOpen(false)}>Cancelar</button>
                 <button type="submit" style={{ padding: '10px 24px' }}>Guardar Proveedor</button>
               </div>

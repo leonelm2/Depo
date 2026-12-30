@@ -100,8 +100,8 @@ export default function MiStockConsumoTab({
                     )}
 
                     {cantNum > 0 && !excede && (
-                      <div style={{ display: 'flex', gap: 10, marginTop: 10, flexWrap: 'wrap', borderTop: '1px solid #f1f5f9', paddingTop: 10 }}>
-                        <div style={{ flex: 1, minWidth: 180 }}>
+                      <div className="responsive-grid-2-sm" style={{ marginTop: 10, borderTop: '1px solid #f1f5f9', paddingTop: 10 }}>
+                        <div style={{ minWidth: 0 }}>
                           <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: 3 }}>
                             Destino / Área
                           </label>
@@ -117,7 +117,7 @@ export default function MiStockConsumoTab({
                           </select>
                         </div>
 
-                        <div style={{ flex: 2, minWidth: 220 }}>
+                        <div style={{ minWidth: 0 }}>
                           <label style={{ fontSize: '0.75rem', fontWeight: 600, color: '#64748b', display: 'block', marginBottom: 3 }}>
                             Motivo / Detalle (opcional)
                           </label>

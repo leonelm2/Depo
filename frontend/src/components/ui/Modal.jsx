@@ -15,7 +15,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 520
     }
     return () => {
       window.removeEventListener('keydown', handleEsc)
-      document.body.style.overflow = 'auto'
+      document.body.style.overflow = ''
     }
   }, [isOpen, onClose])
 

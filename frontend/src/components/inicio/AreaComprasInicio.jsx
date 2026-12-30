@@ -115,7 +115,7 @@ export default function AreaComprasInicio({ onNavigate, user }) {
         ) : (stats?.stock_bajo || []).length > 0 ? (
           <div style={{ display: 'grid', gap: 12 }}>
             {(stats?.stock_bajo || []).map((producto) => (
-              <div key={producto.id} style={{ display: 'grid', gridTemplateColumns: '1.5fr 0.7fr 0.7fr 0.8fr', gap: 12, alignItems: 'center', padding: '14px 16px', border: '1px solid var(--border)', borderRadius: 10, background: 'white' }}>
+              <div key={producto.id} className="compras-stock-bajo-row">
                 <div>
                   <div style={{ fontWeight: 700, color: 'var(--dark)' }}>{producto.nombre}</div>
                   <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{producto.categoria || 'Sin categoría'}</div>

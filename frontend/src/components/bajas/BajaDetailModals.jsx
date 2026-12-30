@@ -97,8 +97,8 @@ export function BajaFotoModal({
         >×</button>
         {fotoModalError && (
           <div style={{
-            minWidth: 320,
-            maxWidth: 480,
+            minWidth: 0,
+            width: 'min(480px, 85vw)',
             padding: '28px 24px',
             textAlign: 'center',
             color: '#b91c1c'
@@ -130,6 +130,7 @@ export function BajaHistorialModal({
 
   return (
     <div
+      className="custom-modal-overlay"
       style={{
         position: 'fixed', inset: 0,
         background: 'rgba(0, 0, 0, 0.5)',
@@ -138,12 +139,12 @@ export function BajaHistorialModal({
       }}
       onClick={e => { if (e.target === e.currentTarget) setHistoryModalOpen(false) }}
     >
-      <div style={{
+      <div className="custom-modal-sheet" style={{
         background: '#fff', padding: 0, borderRadius: 14, width: 'min(500px, 100%)',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
         maxHeight: '90vh', overflowY: 'auto'
       }}>
-        <div style={{
+        <div className="custom-modal-header" style={{
           padding: '18px 24px', borderBottom: '1px solid var(--border)',
           background: '#f8fafc', borderRadius: '14px 14px 0 0',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center'
@@ -162,7 +163,7 @@ export function BajaHistorialModal({
             }}
           >×</button>
         </div>
-        <div style={{ padding: 24 }}>
+        <div className="custom-modal-body" style={{ padding: 24 }}>
           {loadingHistory ? (
             <p style={{ textAlign: 'center', color: 'var(--muted)' }}>Cargando historial...</p>
           ) : historialBaja.length === 0 ? (

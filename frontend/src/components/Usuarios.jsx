@@ -85,58 +85,60 @@ export default function Usuarios() {
       )}
 
       <h3>{isDirectorArea ? 'Supervisores Registrados' : 'Usuarios Registrados'}</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Email</th>
-            <th>Area</th>
-            <th>Nivel</th>
-            <th>Rol</th>
-            <th>Activo</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visibleUsers.map((u) => (
-            <tr key={u.id}>
-              <td>{[u.nombre, u.apellido].filter(Boolean).join(' ') || u.nombre}</td>
-              <td>{u.email}</td>
-              <td>{u.director_area_nombre ? `${u.director_area_nombre || ''} ${u.director_area_apellido || ''}`.trim() : '-'}</td>
-              <td>{u.nivel_educativo || '-'}</td>
-              <td><span className="badge">{u.role}</span></td>
-              <td>{u.activo ? 'Si' : 'No'}</td>
-              <td>
-                <div className="inline-actions">
-                  {canEditUsers && (
-                    <button onClick={() => openEditModal(u)} className="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <ActionIcon name="editar" size={14} />
-                      Editar
-                    </button>
-                  )}
-                  {canChangeRoleForCurrentUser && (
-                    <button onClick={() => handleChangeRole(u)} className="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      <ActionIcon name="usuario" size={14} />
-                      Rol +
-                    </button>
-                  )}
-                  {canToggleStatus && (
-                    <button onClick={() => handleToggleActive(u.id, u.activo)}>
-                      {u.activo ? 'Desactivar' : 'Activar'}
-                    </button>
-                  )}
-                  {canDeleteUser && Number(u.id) !== Number(user?.id) && (
-                    <button onClick={() => handleDelete(u.id)} className="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderColor: '#fca5a5' }}>
-                      <ActionIcon name="eliminar" size={14} />
-                      Eliminar
-                    </button>
-                  )}
-                </div>
-              </td>
+      <div className="table-scroll-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Email</th>
+              <th>Area</th>
+              <th>Nivel</th>
+              <th>Rol</th>
+              <th>Activo</th>
+              <th>Acciones</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {visibleUsers.map((u) => (
+              <tr key={u.id}>
+                <td>{[u.nombre, u.apellido].filter(Boolean).join(' ') || u.nombre}</td>
+                <td>{u.email}</td>
+                <td>{u.director_area_nombre ? `${u.director_area_nombre || ''} ${u.director_area_apellido || ''}`.trim() : '-'}</td>
+                <td>{u.nivel_educativo || '-'}</td>
+                <td><span className="badge">{u.role}</span></td>
+                <td>{u.activo ? 'Si' : 'No'}</td>
+                <td>
+                  <div className="inline-actions">
+                    {canEditUsers && (
+                      <button onClick={() => openEditModal(u)} className="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <ActionIcon name="editar" size={14} />
+                        Editar
+                      </button>
+                    )}
+                    {canChangeRoleForCurrentUser && (
+                      <button onClick={() => handleChangeRole(u)} className="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <ActionIcon name="usuario" size={14} />
+                        Rol +
+                      </button>
+                    )}
+                    {canToggleStatus && (
+                      <button onClick={() => handleToggleActive(u.id, u.activo)}>
+                        {u.activo ? 'Desactivar' : 'Activar'}
+                      </button>
+                    )}
+                    {canDeleteUser && Number(u.id) !== Number(user?.id) && (
+                      <button onClick={() => handleDelete(u.id)} className="secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderColor: '#fca5a5' }}>
+                        <ActionIcon name="eliminar" size={14} />
+                        Eliminar
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <CreateUsuarioModal
         isOpen={formOpen && canCreateUsers}

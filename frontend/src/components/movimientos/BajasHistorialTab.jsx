@@ -14,16 +14,16 @@ export default function BajasHistorialTab({
 }) {
   return (
     <>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 12 }}>
-        <div>
+      <div className="mov-filters-bar">
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Desde</label>
           <input type="date" value={filterBajaDesde} onChange={e => setFilterBajaDesde(e.target.value)} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Hasta</label>
           <input type="date" value={filterBajaHasta} onChange={e => setFilterBajaHasta(e.target.value)} />
         </div>
-        <div>
+        <div className="mov-filter-field">
           <label style={{ display: 'block', fontSize: '0.8rem' }}>Depósito</label>
           <select value={filterBajaDeposito} onChange={e => setFilterBajaDeposito(e.target.value)}>
             <option value="">Todos</option>
@@ -32,7 +32,7 @@ export default function BajasHistorialTab({
             ))}
           </select>
         </div>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+        <div className="mov-filter-actions">
           <button type="button" onClick={() => loadBajas()}>Buscar</button>
           <button
             type="button"
@@ -48,6 +48,7 @@ export default function BajasHistorialTab({
           </button>
         </div>
       </div>
+      <div className="table-scroll-wrap">
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr>
@@ -114,6 +115,7 @@ export default function BajasHistorialTab({
           })}
         </tbody>
       </table>
+      </div>
     </>
   )
 }

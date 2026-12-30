@@ -13,7 +13,7 @@ export default function MiStockResumenTab({
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 16 }}>
+      <div className="responsive-grid-2" style={{ gap: 16 }}>
         {/* Panel Izquierdo: Saldo del Kit */}
         <div style={{
           background: '#ffffff',
@@ -22,6 +22,7 @@ export default function MiStockResumenTab({
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
+          minWidth: 0,
         }}>
           <div style={{
             padding: '14px 18px',
@@ -30,6 +31,8 @@ export default function MiStockResumenTab({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
           }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: '#0f172a' }}>
@@ -133,6 +136,7 @@ export default function MiStockResumenTab({
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
+          minWidth: 0,
         }}>
           <div style={{
             padding: '14px 18px',
@@ -141,6 +145,8 @@ export default function MiStockResumenTab({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 8,
           }}>
             <div>
               <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: '#0f172a' }}>
@@ -191,6 +197,8 @@ export default function MiStockResumenTab({
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 8,
                         padding: '8px 12px',
                         background: '#f8fafc',
                         borderRadius: 6,
@@ -250,7 +258,7 @@ export default function MiStockResumenTab({
         borderRadius: 10,
         padding: '16px 20px',
       }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
           <div>
             <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700, color: '#0f172a' }}>
               Movimientos recientes

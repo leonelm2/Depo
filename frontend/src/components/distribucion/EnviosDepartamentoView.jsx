@@ -71,12 +71,12 @@ export default function EnviosDepartamentoView(props) {
     <section>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
         <button className="secondary" onClick={() => setDetalleDepartamento(null)} disabled={savingEnvio}>Volver a departamentos</button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', maxWidth: '100%' }}>
           <label style={{ fontSize: '0.85rem' }}>Depósito de origen:</label>
           <select
             value={selectedDeposito}
             onChange={(e) => setSelectedDeposito(e.target.value)}
-            style={{ padding: '8px 12px', borderRadius: 8, minWidth: 220 }}
+            style={{ padding: '8px 12px', borderRadius: 8, minWidth: 0, width: 'min(260px, 100%)' }}
           >
             {depositos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
           </select>
@@ -86,7 +86,7 @@ export default function EnviosDepartamentoView(props) {
       <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: 8, border: '1px solid #e2e8f0', marginBottom: 16, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
         <div>
           <label style={{ fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>Metodología de Envío</label>
-          <div style={{ display: 'flex', gap: 16 }}>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
             <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
               <input type="radio" name="tipoEnvio" value="directo" checked={tipoEnvio === 'directo'} onChange={(e) => setTipoEnvio(e.target.value)} />
               <span>Envío Directo a Escuelas</span>
@@ -98,7 +98,7 @@ export default function EnviosDepartamentoView(props) {
           </div>
         </div>
         {tipoEnvio === 'escuela_sede' && (
-          <div style={{ flex: 1, minWidth: 250 }}>
+          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
             <label style={{ fontSize: '0.9rem', fontWeight: 600, display: 'block', marginBottom: 6 }}>Seleccionar Escuela Sede (Cabecera)</label>
             <select value={selectedSede} onChange={(e) => setSelectedSede(e.target.value)} style={{ padding: '8px 12px', borderRadius: 8, width: '100%', borderColor: '#cbd5e1' }}>
               <option value="">-- Seleccionar Institución Sede --</option>

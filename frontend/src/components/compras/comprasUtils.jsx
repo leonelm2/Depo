@@ -27,8 +27,8 @@ export function buildQuery(filters) {
 
 export function Filters({ filters, setFilters, directores, compact = false }) {
   const wrapperStyle = compact
-    ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }
-    : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 14 }
+    ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10 }
+    : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 10, marginTop: 14 }
 
   return (
     <div style={wrapperStyle}>

@@ -77,7 +77,7 @@ export default function DirectorAreaDashboard({ escuelas = [], supervisores = []
       </section>
 
       {/* Métricas */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '20px', marginBottom: '28px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: '20px', marginBottom: '28px' }}>
 
         <div className="dashboard-stat-card dashboard-stat-card-clickable" onClick={() => onNavigate('gestion-escuelas')}>
           <div className="dashboard-stat-icon" style={{ background: 'rgba(30, 58, 138, 0.08)', color: '#1e3a8a' }}>
@@ -163,9 +163,16 @@ export default function DirectorAreaDashboard({ escuelas = [], supervisores = []
       </div>
 
       {/* Barra de avance + alerta */}
-      <div style={{ display: 'grid', gridTemplateColumns: solicitudesPendientesDirector.length > 0 ? '1fr 1fr' : '1fr', gap: '20px', marginBottom: '28px' }}>
+      <div
+        className={solicitudesPendientesDirector.length > 0 ? 'responsive-grid-2' : undefined}
+        style={{
+          ...(solicitudesPendientesDirector.length > 0 ? {} : { display: 'grid', gridTemplateColumns: '1fr' }),
+          gap: '20px',
+          marginBottom: '28px',
+        }}
+      >
 
-        <div className="dashboard-section-card" style={{ padding: '24px', borderRadius: '16px', background: 'white', border: '1px solid var(--border)', minHeight: 'auto' }}>
+        <div className="dashboard-section-card" style={{ padding: '24px', borderRadius: '16px', background: 'white', border: '1px solid var(--border)', minHeight: 'auto', minWidth: 0 }}>
           <h3 style={{ margin: '0 0 4px', fontSize: '1.1rem', color: 'var(--dark)', fontWeight: 700 }}>Estado de Solicitudes Anuales</h3>
           <p style={{ margin: '0 0 20px', color: 'var(--muted)', fontSize: '0.85rem' }}>Distribución del ciclo lectivo {anioActual} para {nivelEducativo}</p>
           
@@ -204,7 +211,8 @@ export default function DirectorAreaDashboard({ escuelas = [], supervisores = []
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            minHeight: 'auto'
+            minHeight: 'auto',
+            minWidth: 0
           }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -285,21 +293,7 @@ export default function DirectorAreaDashboard({ escuelas = [], supervisores = []
               const progressColor = isComplete ? '#10b981' : '#1e3a8a'
               
               return (
-                <div key={sup.id} 
-                  style={{ 
-                    display: 'grid', 
-                    gridTemplateColumns: '220px 1fr 100px 120px', 
-                    alignItems: 'center', 
-                    gap: 16, 
-                    padding: '12px 16px', 
-                    borderRadius: 12, 
-                    border: '1px solid rgba(29, 37, 45, 0.04)',
-                    background: 'rgba(29, 37, 45, 0.01)',
-                    transition: 'background 0.15s ease' 
-                  }}
-                  onMouseOver={e => e.currentTarget.style.background = 'rgba(29, 37, 45, 0.03)'}
-                  onMouseOut={e => e.currentTarget.style.background = 'rgba(29, 37, 45, 0.01)'}
-                >
+                <div key={sup.id} className="director-sup-row">
                   <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--dark)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {sup.nombre}
                   </div>
@@ -339,7 +333,7 @@ export default function DirectorAreaDashboard({ escuelas = [], supervisores = []
       {/* Accesos Rápidos */}
       <div>
         <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem', color: 'var(--dark)', fontWeight: 700 }}>Accesos Rápidos</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))', gap: '16px' }}>
           {[
             { key: 'gestion-escuelas', icon: <MapIcon />, label: 'Zonas y Supervisores' },
             { key: 'solicitud-anual', icon: <ClipboardIcon />, label: 'Solicitud Anual', badge: metrics.pendientesDirector > 0 ? metrics.pendientesDirector : null },

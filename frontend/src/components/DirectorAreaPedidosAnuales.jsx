@@ -188,7 +188,7 @@ export default function DirectorAreaPedidosAnuales({ solicitudes, isSent, onUpda
         {/* Contenedor de filtros */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(155px, 1fr))',
           gap: '16px',
           background: 'white',
           padding: '20px',
@@ -309,8 +309,8 @@ export default function DirectorAreaPedidosAnuales({ solicitudes, isSent, onUpda
 
       {/* Modal o Detalle */}
       {detalle && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-          <div className="card fade-in" style={{ width: 'min(600px, 95%)', minHeight: 'auto', padding: 32, borderRadius: 20 }}>
+        <div className="custom-modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
+          <div className="card fade-in custom-modal-sheet custom-modal-body" style={{ width: 'min(600px, 100%)', minHeight: 'auto', maxHeight: '90dvh', overflowY: 'auto', padding: 32, borderRadius: 20 }}>
              <h3>Detalle de Solicitud #{detalle.id}</h3>
              <p><strong>Escuela:</strong> {detalle.escuela_nombre || detalle.institucion}</p>
              <p><strong>Kit Solicitado:</strong> {detalle.producto || '-'}</p>
@@ -318,7 +318,7 @@ export default function DirectorAreaPedidosAnuales({ solicitudes, isSent, onUpda
              <div className="msg show" style={{ background: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0', marginTop: 16 }}>
                ℹ️ Al aprobar, la solicitud pasará automáticamente al estado <b>Habilitada para retiro</b> para que la escuela pueda retirar sus insumos en el depósito.
              </div>
-             <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
+             <div className="mobile-stack" style={{ display: 'flex', gap: 12, marginTop: 24 }}>
                 {user?.role !== 'master' && (
                   <button 
                     style={{ flex: 1, background: '#16a34a', color: '#fff', fontWeight: 700 }} 

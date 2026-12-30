@@ -82,7 +82,7 @@ export default function DiagnosticoStock() {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <div>
           <h2 style={{ margin: 0 }}>
             {isCivico ? '🏛️ Diagnóstico de Stock - Centro Cívico' : 'Diagnóstico de Stock'}
@@ -93,7 +93,7 @@ export default function DiagnosticoStock() {
               : 'Audita y corrige discrepancias entre el stock global y la suma del stock en los depósitos.'}
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button
             type="button"
             className="secondary"
@@ -131,7 +131,7 @@ export default function DiagnosticoStock() {
       )}
 
       {diagnostico && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: 16, marginBottom: 24 }}>
           <div style={{ padding: 16, borderRadius: 10, background: '#f8fafc', border: '1px solid var(--border)', textAlign: 'center' }}>
             <div style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--muted)', fontWeight: 600 }}>
               {isCivico ? 'Productos en Centro Cívico' : 'Total Productos'}

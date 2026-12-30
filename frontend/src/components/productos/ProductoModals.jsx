@@ -10,7 +10,7 @@ export function CreateProductoModal({
 }) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Crear nuevo producto" maxWidth={760}>
-      <form onSubmit={onSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
+      <form onSubmit={onSubmit} className="responsive-grid-2-sm" style={{ gap: 14 }}>
         <div>
           <label>Código / SKU</label>
           <input type="text" value={form.codigo_sku} onChange={e => setForm({ ...form, codigo_sku: e.target.value })} placeholder="Ej: ART-001" />
@@ -78,7 +78,7 @@ export function CreateProductoModal({
             style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', fontFamily: 'Ubuntu, sans-serif', fontSize: '0.9rem' }}
           />
         </div>
-        <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 10 }}>
+        <div className="mobile-stack" style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 10 }}>
           <button type="button" className="secondary" onClick={onClose}>Cancelar</button>
           <button type="submit" style={{ width: 'auto', margin: 0, padding: '8px 18px' }}>Guardar producto</button>
         </div>
@@ -99,7 +99,7 @@ export function EditProductoModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Editar producto" maxWidth={760}>
       {editModal && (
-        <form onSubmit={onSubmit} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 14 }}>
+        <form onSubmit={onSubmit} className="responsive-grid-2-sm" style={{ gap: 14 }}>
           <div>
             <label>Código / SKU</label>
             <input type="text" value={editModal.codigo_sku} onChange={e => setEditModal({ ...editModal, codigo_sku: e.target.value })} placeholder="Ej: ART-001" />
@@ -167,7 +167,7 @@ export function EditProductoModal({
               style={{ width: '100%', padding: '8px 12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)', fontFamily: 'Ubuntu, sans-serif', fontSize: '0.9rem' }}
             />
           </div>
-          <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 10 }}>
+          <div className="mobile-stack" style={{ gridColumn: '1 / -1', display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 10 }}>
             <button type="button" className="secondary" onClick={onClose}>Cancelar</button>
             <button type="submit" style={{ width: 'auto', margin: 0, padding: '8px 18px' }}>Guardar cambios</button>
           </div>
@@ -190,7 +190,7 @@ export function DeleteProductoModal({
           <p style={{ marginTop: 8, marginBottom: 20 }}>
             ¿Está seguro que quiere eliminar "{deleteModal.nombre}"?
           </p>
-          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+          <div className="mobile-stack" style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
             <button type="button" className="secondary" onClick={onClose}>No</button>
             <button type="button" onClick={confirmDelete} style={{ width: 'auto', margin: 0, padding: '10px 18px', background: 'var(--red)' }}>Sí, eliminar</button>
           </div>

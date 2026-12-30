@@ -160,7 +160,7 @@ export default function EditarMovimientoModal({
           <div className="msg show msg-error" style={{ marginBottom: 14 }}>{error}</div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div className="responsive-grid-2-sm" style={{ gap: 14 }}>
           <div style={{ gridColumn: '1 / -1' }}>
             <label style={labelStyle}>Producto</label>
             {stockEditable ? (
@@ -282,7 +282,7 @@ export default function EditarMovimientoModal({
           </p>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
+        <div className="mobile-stack" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 16 }}>
           <button type="button" className="secondary" onClick={onClose} disabled={saving} style={{ width: 'auto', margin: 0 }}>
             Cancelar
           </button>

@@ -34,7 +34,7 @@ export default function OperadorDirectoView(props) {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 16, background: '#f8fafc', padding: 16, borderRadius: 10, border: '1px solid #e2e8f0' }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ flex: 1, minWidth: 200 }}>
+          <div style={{ flex: '1 1 200px', minWidth: 0 }}>
             <label style={{ fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Departamento:</label>
             <select
               value={opDepartamento}
@@ -52,7 +52,7 @@ export default function OperadorDirectoView(props) {
             </select>
           </div>
 
-          <div style={{ flex: 1, minWidth: 220 }}>
+          <div style={{ flex: '1 1 200px', minWidth: 0 }}>
             <label style={{ fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Buscar Escuela (Nombre o CUE):</label>
             <input
               type="text"
@@ -77,12 +77,12 @@ export default function OperadorDirectoView(props) {
         </div>
 
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'center', paddingTop: 8, borderTop: '1px dashed #cbd5e1' }}>
-          <div>
+          <div style={{ flex: '1 1 220px', minWidth: 0 }}>
             <label style={{ fontSize: '0.85rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Depósito Origen:</label>
             <select
               value={selectedDeposito}
               onChange={(e) => setSelectedDeposito(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: 8, minWidth: 220 }}
+              style={{ padding: '8px 12px', borderRadius: 8, width: '100%', minWidth: 0 }}
             >
               {depositos.map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
             </select>
@@ -117,6 +117,7 @@ export default function OperadorDirectoView(props) {
                 </div>
               </div>
 
+              <div className="table-scroll-wrap">
               <table>
                 <thead>
                   <tr style={{ background: '#f8fafc' }}>
@@ -169,6 +170,7 @@ export default function OperadorDirectoView(props) {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
           ))}
 

@@ -28,7 +28,7 @@ export default function KitModal({
       className="modal-overlay"
       onClick={(e) => { if (e.target === e.currentTarget) closeModal() }}
     >
-      <div className="modal-content" style={{ padding: 32, maxWidth: 850, overflowY: 'auto' }}>
+      <div className="modal-content custom-modal-body" style={{ padding: 32, maxWidth: 850, overflowY: 'auto' }}>
         <h3 style={{ marginTop: 0, color: '#1e3a8a', fontSize: '1.4rem', fontWeight: 800 }}>{form.id ? 'Editar kit' : 'Nuevo kit'}</h3>
         <form onSubmit={handleSubmit} className="grid">
           <div>
@@ -55,7 +55,7 @@ export default function KitModal({
             <label style={{ fontWeight: 600, color: '#334155', marginBottom: 10, display: 'block' }}>Productos del kit</label>
             <div style={{ display: 'grid', gap: 12 }}>
               {form.items.map((item, index) => (
-                <div key={`kit-item-${index}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 2fr) minmax(120px, 150px) auto', gap: 10, alignItems: 'end' }}>
+                <div key={`kit-item-${index}`} className="kit-item-row">
                   <div>
                     <select
                       value={item.producto_id}
@@ -134,7 +134,7 @@ export default function KitModal({
             </button>
           </div>
 
-          <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24, borderTop: '1px solid #e2e8f0', paddingTop: 20 }}>
+          <div className="mobile-stack" style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24, borderTop: '1px solid #e2e8f0', paddingTop: 20 }}>
             <button 
               type="button" 
               className="secondary" 
